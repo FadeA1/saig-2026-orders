@@ -58,6 +58,28 @@ def latest_commit():
     return 'main'
 
 
+def clip(s, n=64):
+    s = str(s or '').strip()
+    return s if len(s) <= n else s[:n - 1] + '…'
+
+
+def recent_log(n=3):
+    for repo in REPO_CANDIDATES:
+        if not os.path.isdir(os.path.join(repo, '.git')):
+            continue
+        try:
+            r = subprocess.run(
+                ['git', '-C', repo, 'log', f'-{n}', '--format=%h %cs %s', '--', 'orders/32'],
+                capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=10
+            )
+            lines = [x.strip() for x in (r.stdout or '').splitlines() if x.strip()]
+            if r.returncode == 0 and lines:
+                return lines
+        except Exception:
+            pass
+    return [latest_commit()]
+
+
 # sightline 主题（呼应 #32 砖红 + 米白 + 墨绿）
 C_BG1 = (251, 247, 239)
 C_BG2 = (240, 231, 216)
@@ -231,7 +253,8 @@ segs.append(card_seg([
     L('  stay-api.js             /api/stay/status · /api/stay/chat', 20, C_FG, False, 2, True),
     L('  engine/ + 其它 *-api.js  工作台其它模块与纯函数（本单不依赖）', 20, C_FG, False, 2, True),
     L('test/stay.test.js         14 项自测（node:test）；data/ 运行期数据不入库', 20, C_FG, False, 8, True),
-    L('数据：转接单存 localStorage（bg32_handoffs，住客页/值班台同源共享，最多 50 条）；Key 不落盘、不回显。', 20, C_GOLD, True, 0),
+    L('数据：本项目不依赖数据库；转接单存 localStorage（bg32_handoffs，同源共享，最多 50 条）。', 20, C_GOLD, True, 3),
+    L('Key 只存本机/环境变量/内存，不落盘、不回显；工作台其它模块运行期数据落 data/*.json（不入库）。', 20, C_FG, False, 0),
 ], 23, '② 项目结构与数据', 2, 8, subtitle='Local Folder · 前端 public/orders/32 与后端 server/ 分离'))
 
 # ③ 后端代码与接口
@@ -266,17 +289,18 @@ segs.append(card_seg([
 
 # ⑤ Git 与线上链接
 ref = latest_commit()
+logs = recent_log(3)
 segs.append(card_seg([
-    L('公开 GitHub 仓库：https://github.com/FadeA1/saig-2026-orders', 23, C_ACC, True, 5),
-    L('  本单源码：/tree/main/orders/32', 22, C_FG, True, 4),
-    L(f'  最新 commit：{ref}（本地 git log 与 GitHub 最新提交一致）', 21, C_FG, False, 12),
-    L('线上体验（分享口令已带上，点开即用）', 23, C_ACC, True, 5),
-    L('  住客页：https://guest-guide-67079.app.workbuddy.host/?sharecode=2CHMLCJXU7', 19, C_CODE, False, 4),
-    L('  前台值班台：https://guest-guide-67079.app.workbuddy.host/orders/32/desk.html?sharecode=2CHMLCJXU7', 18, C_CODE, False, 4),
-    L('  源码包：https://guest-guide-67079.app.workbuddy.host/api/source.zip?sharecode=2CHMLCJXU7', 18, C_CODE, False, 12),
-    L('本地自测：cd code && node --test test/stay.test.js → 14 / 14 通过（0 失败）', 21, C_FG, False, 6),
-    L('源码包由 GET /api/source.zip 下载，重新打包：node orders/32/make_source_zip.mjs', 21, C_GOLD, True, 0),
-], 21, '⑤ Git 与线上链接', 5, 8, subtitle='Git & GitHub · 公开仓库 / 最新提交 / 已部署链接'))
+    L('公开 GitHub 仓库：https://github.com/FadeA1/saig-2026-orders/tree/main/orders/32', 21, C_ACC, True, 5),
+    L(f'本地 git log -3 -- orders/32（最新 commit 与 GitHub main 一致：{ref}）', 19, C_FG, True, 3),
+    *[L('  ' + clip(x, 64), 18, C_CODE, False, 2, True) for x in logs],
+    L('线上体验（分享口令已带上，点开即用）', 21, C_ACC, True, 4),
+    L('  住客页：https://guest-guide-67079.app.workbuddy.host/?sharecode=2CHMLCJXU7', 18, C_CODE, False, 3),
+    L('  前台值班台：https://guest-guide-67079.app.workbuddy.host/orders/32/desk.html?sharecode=2CHMLCJXU7', 17, C_CODE, False, 3),
+    L('  源码包：https://guest-guide-67079.app.workbuddy.host/api/source.zip?sharecode=2CHMLCJXU7', 17, C_CODE, False, 5),
+    L('本地自测：cd code && node --test test/stay.test.js → 14 / 14 通过（0 失败）', 20, C_FG, False, 4),
+    L('源码包由 GET /api/source.zip 下载；重新打包：node orders/32/make_source_zip.mjs', 20, C_GOLD, True, 0),
+], 21, '⑤ Git 与线上链接', 5, 8, subtitle='Git & GitHub · 公开仓库 / 本地 git log / 最新提交 / 已部署链接'))
 
 # ⑥ 演示标题卡
 segs.append(card_seg([
