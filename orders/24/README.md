@@ -81,7 +81,7 @@ orders/24/code/
 ```
 
 - 可选环境变量：`PORT`（默认 8787）、`DB_PATH`（默认 `code/data/db.json`）、`LLM_API_KEY` / `LLM_MODEL`（可选，不配就是模板模式）。
-- 数据：单文件 JSON（`code/data/db.json`），首次启动自动写入 seed（3 条内置报名、3 条确认提醒）；页面「复位」或 `POST /api/reset` 回到初始状态。
+- 数据：单文件 JSON（`code/data/db.json`），首次启动自动写入 seed（3 条内置报名、3 条确认提醒）；`curl -X POST http://127.0.0.1:8787/api/reset` 回到初始状态。
 - 现场演示：单机离线即可，海报下载与 CSV 导出都在浏览器本地完成，不依赖网络。
 - 线上：`/api/*` 需要带分享口令访问；不带口令访问页面会返回 403，属正常保护。前后端分工：前端 `frontend/index.html` 只通过 `fetch` 调后端 `/api/*`，**不直接读写数据库**；数据文件只由后端 `backend/server.mjs` 读写。
 

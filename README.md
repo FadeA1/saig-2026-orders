@@ -68,7 +68,7 @@ node backend/server.mjs
 
 - 可选环境变量：`PORT`（默认 8787）、`DB_PATH`（默认 `code/data/db.json`）、`LLM_API_KEY` / `LLM_MODEL`（不配即本地模板模式）。
 - 自测：`npm test` → `# tests 11 / # pass 11 / # fail 0`（`node --test backend/test/acceptance.test.mjs`）。
-- 数据复位：页面「复位」或 `POST /api/reset` → 回到 seed（3 条报名 / 3 条确认提醒）。
+- 数据复位：`POST /api/reset`（或删 `code/data/db.json` 重启）→ 回到 seed（3 条报名 / 3 条确认提醒）。
 
 ### 关键代码位置
 
