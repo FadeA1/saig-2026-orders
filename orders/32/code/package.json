@@ -1,0 +1,15 @@
+{
+  "name": "saig-order-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SAIG·数命SPU 接单交付工作台：接单雷达 / 验收看板 / 数字员工蓝图 / 去同质化风格 / 交付包",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

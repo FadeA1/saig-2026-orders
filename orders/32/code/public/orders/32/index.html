@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>巴公房子住客问询值班台 · Bagong House Guest Desk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/orders/32/stay.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-top">
+      <div class="brand">
+        <div class="seal" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true">
+            <path d="M8 19h8l10-8v26l-10-8H8z"/>
+            <path d="M32 17c3 3 3 11 0 14"/>
+            <path d="M37 12c6 6 6 18 0 24"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <p class="kicker" id="kicker">值班播报 · 住客问询</p>
+          <h1 id="pageTitle">巴公房子住客问询值班台</h1>
+          <p class="sub" id="subtitle">入住 · 早餐 · 设施 · 周边 · 交通 · 这栋楼的历史</p>
+        </div>
+      </div>
+      <div class="mast-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="zh" class="is-on">中文</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <div class="view-switch" role="tablist" aria-label="View / 视图">
+          <button type="button" data-view="guest" class="is-on" role="tab"><span id="tabGuestLabel">住客问询</span></button>
+          <button type="button" data-view="desk" role="tab"><span id="tabDeskLabel">前台值班台</span> <span id="deskBadge" class="badge mono">0</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="onair">
+      <span class="onair-tag" id="onairTag">现在播报</span>
+      <span class="onair-text" id="onairText">入住 15:00 起 · 退房次日 12:00 前 · 早餐 07:00–10:00（示例须知，以酒店前台当日告知为准）</span>
+      <svg class="wave" viewBox="0 0 80 20" aria-hidden="true">
+        <polyline points="0,10 6,10 10,3 14,17 18,6 22,14 26,10 34,10 38,2 42,18 46,8 50,12 56,10 62,10 66,4 70,16 74,10 80,10" fill="none" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <span class="onair-clock mono" id="onairClock">--:--:--</span>
+    </div>
+    <div class="scope-strip" aria-label="Scope">
+      <span class="scope-key" id="scopeKey">本台不做</span>
+      <div class="scope-items" id="scopeItems"></div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="guestView" class="guest-grid">
+      <aside class="panel index-panel" aria-label="Question index">
+        <div class="panel-head">
+          <h2 id="indexTitle">问询目录</h2>
+          <span class="mono count" id="indexCount">0</span>
+        </div>
+        <div id="indexBody" class="index-body"></div>
+      </aside>
+
+      <section class="panel chat-panel" aria-label="Chat">
+        <div class="panel-head chat-head">
+          <h2 id="chatTitle">问询窗口</h2>
+          <div class="chat-tools">
+            <input id="roomInput" class="room-input" maxlength="12" placeholder="房号（可不填）" aria-label="房号">
+            <button type="button" id="handoffBtn" class="btn btn-red">一键转前台</button>
+          </div>
+        </div>
+        <div class="quick-row" aria-label="Quick questions">
+          <span class="quick-label" id="quickLabel">常问</span>
+          <div class="quick-items" id="quickRow"></div>
+        </div>
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <form id="askForm" class="ask-form" autocomplete="off">
+          <label class="sr-only" for="askInput">输入问题</label>
+          <button type="button" id="micBtn" class="mic-btn" aria-label="语音输入" title="语音输入">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11"/>
+              <path d="M5 11a7 7 0 0 0 14 0"/>
+              <path d="M12 18v3"/>
+            </svg>
+          </button>
+          <input id="askInput" type="text" placeholder="输入问题，比如：几点可以入住？">
+          <button type="submit" id="askBtn" class="btn btn-ink">问一下</button>
+        </form>
+      </section>
+
+      <aside class="side-panel">
+        <section class="side-card">
+          <div class="panel-head"><h2 id="scopeTitle">本台说明</h2></div>
+          <div class="side-body">
+            <p class="side-lead" id="scopeLead">能答什么、不做什么，先写在前面。</p>
+            <ul class="scope-list" id="scopeList"></ul>
+            <p class="fine" id="scopeFine"></p>
+          </div>
+        </section>
+        <section class="side-card">
+          <div class="panel-head">
+            <h2 id="sourcesTitle">资料出处</h2>
+            <span class="mono count" id="sourceCount">0</span>
+          </div>
+          <div class="side-body">
+            <p class="fine" id="sourcesHint"></p>
+            <ol class="sources-list" id="sourcesList"></ol>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <section id="deskView" class="desk-view" hidden>
+      <div class="panel desk-panel">
+        <div class="panel-head">
+          <h2 id="deskTitle">前台值班台</h2>
+          <div class="chat-tools">
+            <span class="mono count" id="deskCount">0</span>
+            <a id="deskOpenLink" class="btn btn-ghost btn-sm" href="/orders/32/desk.html" target="_blank" rel="noopener">独立前台页 ↗</a>
+          </div>
+        </div>
+        <div class="desk-body">
+          <p class="desk-sub" id="deskSub"></p>
+          <p class="desk-demo" id="deskDemoHint"></p>
+          <div id="deskBoard" class="desk-grid"></div>
+        </div>
+      </div>
+      <aside class="panel phone-panel">
+        <div class="panel-head"><h2 id="deskPhoneTitle">前台联系方式</h2></div>
+        <div class="side-body">
+          <p class="phone-name" id="deskPhoneName"></p>
+          <p class="phone-ext" id="deskPhoneExt"></p>
+          <p class="phone-link"><a id="deskPhoneLink" class="btn btn-green" href="tel:027-00000000"></a></p>
+          <p class="fine" id="deskPhoneNote"></p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <p class="src-link fine"><a href="/api/source.zip" download="saig-32-guest-guide-source.zip">源码下载 · Source code (.zip)</a></p>
+
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/orders/32/app.js"></script>
+</body>
+</html>

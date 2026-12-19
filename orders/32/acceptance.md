@@ -59,7 +59,10 @@
 ## 接力口令（每棒做完在下面加一行，下一棒先看这里）
 
 ① 完成：WorkBuddy · 2026-12-19 05:00 · 拆包：acceptance.md + PROMPT_main/negative/qoder + DESIGN_SPEC + API_PLAN + TEST_PLAN + redcheck.mjs
-② 完成：（Qoder 写码后填）
+② 完成：WorkBuddy · 2026-12-19 17:00 · 发布（来源：实现为 Qoder 在交付工作台 `C:\Users\liush\Documents\Qoder\2026-12-18\bba3f5ee` 所写，与国际版席位无关）· 运行所需已拷入 `orders/32/code/`（server/、plugins/、public/orders/32/、package.json、README.md、test/stay.test.js；未拷 data/，无 `sk-` 真 Key）· 线上 https://guest-guide-67079.app.workbuddy.host/?sharecode=2CHMLCJXU7 （入 /orders/32/，前台 /orders/32/desk.html）· `node --test test/stay.test.js` 12/12 · 线上走查：中英切换、早餐几点/Where is Bagong House 命中、历史带出处、hello/你好/谢谢寒暄、未知给换问法+次要转前台、一键转前台交接单 → 值班台接起回复、390 宽无横向溢出、控制台 0 报错 · 未配 LLM Key（/api/opc/chat 503 走本地知识库）
+② 补（2026-12-19 18:54）：WorkBuddy · 新增在线模型接入接口 `GET /api/stay/status` + `POST /api/stay/chat`（OpenAI 兼容；无 Key 503 回落本地知识库；Key 仅服务端环境变量 STAY_LLM_API_KEY）与源码直链 `GET /api/source.zip`（页面底部「源码下载」）· 线上已重发、链接不变 https://guest-guide-67079.app.workbuddy.host/?sharecode=2CHMLCJXU7 · 线上实测 status=template / chat=503 fallback / source.zip=200(173613B) · `node --test test/stay.test.js` 13/13
+② 补（2026-12-19 19:05）：WorkBuddy · 住客页右上新增「模型设置」：可直接填 API Key（+可选模型），Key 只存本机浏览器 localStorage、经 `/api/stay/chat` 服务端内存转发、不落盘不回显；「清除 Key」回本地知识库 → 线上重发、链接不变 · `node --test test/stay.test.js` 14/14
+② 补（2026-12-19 19:10）：WorkBuddy · 修「链接不完整」：线上网关会消费并剥掉 `?sharecode=`，根路径 / 与 /orders/32 的 302 跳转丢码后被网关 403 → 改为**直接 200 返回住客页**、页面资源改绝对路径 `/orders/32/*`；`/?sharecode=2CHMLCJXU7`、`/orders/32?sharecode=…`、`/orders/32/?sharecode=…` 均 200 · 测试 14/14
 ③ 完成：（dsh 验证后填）
 ④ 完成：（Qoder 回修后填）
 ⑤ 完成：（WorkBuddy 收尾后填）
