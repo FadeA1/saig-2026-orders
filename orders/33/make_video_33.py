@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = r'C:\Users\liush\Desktop'
 OUT = os.path.join(ROOT, '订单33-完整演示.mp4')
-OP_VIDEO = r'C:\Users\liush\Desktop\33.mp4'
+OP_VIDEO = r'C:\Users\liush\Desktop\33改.mp4'
 W, H, FPS = 1280, 720, 15
 FONT = r'C:\Windows\Fonts\msyh.ttc'
 FONTB = r'C:\Windows\Fonts\msyhbd.ttc'
