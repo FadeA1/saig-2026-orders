@@ -72,3 +72,7 @@ $ impeccable detect public --json
 （[] = 0 anti-patterns）
 
 浏览器走查：面板隐藏（NATIVE_BROWSER_VIEWPORT_UNAVAILABLE），已用 node --check 校验内联 JS + curl 实测 /api/try /api/draft /api/send（无 confirm 400 / confirm 200）/api/template /api/review/new（配送中 400）；截图待 WB 发布后补截。
+
+---- 浏览器走查补记（15:23–15:24，面板已打开）----
+实测：改一版→手改保存（标店主手改/还没发出）→已发出页签空→确认发送（✓已发出·店主本人确认·差评提醒10→9）→读入差评o2002（51条/自动切差评提醒页签）→差评模板保存→试分类「等了一个小时，面都凉透了」判差评（依据：凉透、一个小时）→420px iframe scrollWidth 405 无溢出→控制台 error/warn 0 条。
+截图：evidence/01_main / 02_edit / 03_sent / 04_alert / 05_mobile / 05b_mobile_scroll / 06_ledger(模板·AI) / 07_ledger_table 共 8 张，已按柜台工单新版重截。

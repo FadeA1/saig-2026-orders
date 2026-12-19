@@ -51,7 +51,7 @@ MIT（见 `code/package.json` 的 `"license": "MIT"`）。50 条评价、54 张�
 - 红线扫描：`node redcheck.mjs --strict` → **0 命中**（占位词 / 外部 CDN / 硬编码密钥 / 假评价词 / 11 位手机号 / 极限词）
 - 界面反模式扫描（impeccable）：`detect code/public` → **0 anti-patterns**
 - 输出留档：`selftest/run.log`
-- 截图：`evidence/01_main.png`、`02_edit.png`、`03_sent.png`、`04_alert.png`、`05_mobile.png`、`05b_mobile_scroll.png`、`06_ledger.png`
+- 截图（已按「柜台工单」新版重截）：`evidence/01_main.png`（主界面）、`02_edit.png`（改一版·店主手改）、`03_sent.png`（确认发送后）、`04_alert.png`（差评即时提醒页签）、`05_mobile.png` / `05b_mobile_scroll.png`（420px 手机端）、`06_ledger.png`（模板·AI 页签）、`07_ledger_table.png`（台账页签）
 
 **测试覆盖（按验收条）**
 
@@ -105,7 +105,7 @@ orders/19/
 ├─ README.md            本页（模型 / 许可证 / 自测 / 硬件环境 四项）
 ├─ docs/分类与回复规则.md   分类词表与 10 条样本、脱敏规则、回复话术与 6 条检查、草稿状态机、差评提醒、红线、接口、视觉、声明
 ├─ selftest/run.log     测试 + 红线扫描 + 界面扫描 输出留档
-├─ evidence/01..06.png  关键截图（01 主界面 / 02 改一版 / 03 确认发送 / 04 差评提醒 / 05 手机 / 06 台账）
+├─ evidence/01..07.png  关键截图（01 主界面 / 02 改一版 / 03 确认发送 / 04 差评提醒 / 05+05b 手机 / 06 模板·AI / 07 台账）
 ├─ redcheck.mjs         红线 / 反模式扫描（node redcheck.mjs --strict）
 └─ code/
    ├─ server.mjs        服务入口（PORT / DB_PATH，9 条路由 + kit 的 reset/health）
