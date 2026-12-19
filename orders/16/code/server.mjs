@@ -88,6 +88,39 @@ const DETAIL_CHIPS = {
   generic: ['就按你说的办', '都行，你安排'],
 };
 const pickOtherPersona = (mine) => { const o = ['lively', 'steady', 'concise'].filter((x) => x !== mine); return o[Math.floor(Math.random() * o.length)]; };
+// 闲聊接话：按话题答到点上（问在干嘛/吃什么/问好…），不再拿办事模板硬接
+const SMALL_TPL = {
+  doing: {
+    lively: ['嘿嘿，在翻主人的日记本呀～看看今天替你办了啥！', '在琢磨下一趟跑腿路线啦！要不要顺便带点啥呀？'],
+    steady: ['好的，我在整理今天的日记，把办过的事记清楚。', '收到，我在核对明天的安排，稳妥一点。'],
+    concise: ['行，写日记。', '可以，理东西。'],
+  },
+  eat: {
+    lively: ['好呀好呀！我想吃番茄牛腩面啦～不要香菜那种！', '嘿嘿，食堂的糖醋排骨不错呀！要不要我帮你带一份～'],
+    steady: ['好的，我建议一食堂的番茄牛腩面，热乎又稳妥。', '收到，黄焖鸡米饭不错，要带的话我记下。'],
+    concise: ['行，吃面。', '可以，黄焖鸡。'],
+  },
+  greet: {
+    lively: ['嘿嘿，主人来啦！今天想让我办点啥呀～', '好呀好呀！见到你真开心啦！'],
+    steady: ['好的，主人。今天有什么安排，我先记下。', '收到，我在的，有事随时说。'],
+    concise: ['行，在。', '好，说事。'],
+  },
+  mood: {
+    lively: ['无聊呀？找我聊天就好啦！或者说件事让我跑跑腿～', '嘿嘿，那陪我晒晒太阳呀！顺便说说想吃啥～'],
+    steady: ['好的，那我陪你聊会儿。有要办的事也可以交给我。', '收到。歇一会儿也好，事情我来盯着。'],
+    concise: ['行，歇着。', '可以，聊。'],
+  },
+  praise: {
+    lively: ['嘿嘿，被夸啦！尾巴都要翘起来啦～', '好呀好呀！主人开心我就开心啦！'],
+    steady: ['好的，谢谢主人。分内的事，办稳妥是应该的。', '收到夸奖了，我继续努力。'],
+    concise: ['行，应该的。', '好，记下了。'],
+  },
+};
+const smallKind = (t) => /在干什么|在干嘛|在做什么|干什么呢|干嘛呢|忙什么|在忙/.test(t) ? 'doing'
+  : (/吃什么|吃啥|好吃|吃什么好/.test(t) ? 'eat'
+    : (/你好|早上好|晚上好|下午好|嗨|哈喽|在吗/.test(t) ? 'greet'
+      : (/无聊|陪我|聊聊|开心|难过|心情/.test(t) ? 'mood'
+        : (/谢谢|辛苦|真棒|厉害|乖|好样的/.test(t) ? 'praise' : null))));
 function pushHistory(db, diary) {
   const entry = { id: 'h' + Date.now().toString(36) + (db.histSeq = (db.histSeq || 0) + 1).toString(36), savedAt: new Date().toISOString(), diary };
   db.history = [entry, ...(db.history || [])].slice(0, HISTORY_CAP);
@@ -248,6 +281,8 @@ serve({
       const fallback = p[kind][h % p[kind].length].replaceAll('{peer}', '主人').replaceAll('{item}', text).replaceAll('{slot}', '到时候').replaceAll('{place}', '老地方');
       const recent = (db.chat || []).slice(-4).filter((m) => m.by !== 'neg').map((m) => `${m.by === 'owner' ? '主人' : m.name}：${m.text}`).join('\n');
       const isTaskText = TASK_RE.test(text) && text.length >= 4;
+      const sk = (!isTaskText && !(db.pending && !body.personality)) ? smallKind(text) : null;
+      const smallFallback = sk ? SMALL_TPL[sk][personaId][h % SMALL_TPL[sk][personaId].length] : null;
       let said, extra = {};
       if (db.pending && !body.personality) {
         const pend = db.pending;
@@ -281,7 +316,9 @@ serve({
           extra = { goNegotiate: true, task: pend.task, slot: slotAns, item: pend.item || '', peerPersonality: pickOtherPersona(personaId) };
         }
       } else {
-        said = await personaSpeak(personaId, `${recent ? '刚才聊到：\n' + recent + '\n' : ''}主人现在对你说：「${text}」。像聊天一样接一句，可以带心里话。`, fallback);
+        said = smallFallback
+          ? await personaSpeak(personaId, `主人跟你闲聊：「${text}」。像聊天一样按这个话题接一句，可以带心里话，不要答非所问。`, smallFallback)
+          : await personaSpeak(personaId, `${recent ? '刚才聊到：\n' + recent + '\n' : ''}主人现在对你说：「${text}」。像聊天一样接一句，可以带心里话。`, fallback);
         if (isTaskText) {
           // 托付了一件事：先问「办什么」（吃的问口味、快递问取件码…），没说时间的话答完再问时间
           const dk = detailKind(text);

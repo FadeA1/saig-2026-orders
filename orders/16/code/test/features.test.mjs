@@ -310,3 +310,27 @@ test('N13 追问按事情类型问具体的：吃的问口味、快递问取件�
   for (const k of ['DETAIL_CHIPS', '番茄牛腩面，不要香菜', '取件码 8-2-301', 'pending.step']) assert.ok(html.includes(k), `页面缺「${k}」`);
   assert.ok(!/https?:\/\//.test(html), '仍不允许外链');
 });
+test('N14 闲聊接话答到点上：问在干嘛/吃什么/问好/无聊/夸奖都按话题回，三性格不串味、可复现', async () => {
+  const cases = [
+    { text: '你在干什么呀', re: /日记|整理|核对|理东西|路线/ },
+    { text: '今天中午吃什么？', re: /面|排骨|黄焖鸡/ },
+    { text: '你好呀', re: /主人|见到|我在|在的|说事|行，在/ },
+    { text: '好无聊啊', re: /聊天|跑腿|聊聊|歇|聊|晒太阳/ },
+    { text: '谢谢你，辛苦啦', re: /夸|开心|分内|努力|应该的|记下了/ },
+  ];
+  for (const pid of ['lively', 'steady', 'concise']) {
+    for (const c of cases) {
+      await API('POST', '/api/reset');
+      const r = await API('POST', '/api/chat', { text: c.text, personality: pid });
+      assert.equal(r.status, 200);
+      assert.ok(!r.json.pending, '闲聊不触发追问');
+      assert.equal(r.json.reply.tone.ok, true, `${pid} 闲聊不串味`);
+      assert.ok(c.re.test(r.json.reply.text), `${pid} 对「${c.text}」答到点上：「${r.json.reply.text}」`);
+      const again = await API('POST', '/api/chat', { text: c.text, personality: pid });
+      assert.equal(again.json.reply.text, r.json.reply.text, '同句同性格可复现');
+    }
+  }
+  // 闲聊不触发商量：说「你在干什么呀」后聊天里没有商量记录
+  const st = (await API('GET', '/api/state')).json;
+  assert.equal(st.chat.filter((m) => m.by === 'neg').length, 0);
+});
