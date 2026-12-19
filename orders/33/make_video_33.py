@@ -13,6 +13,10 @@ MONO = r'C:\Windows\Fonts\consola.ttf'
 if not os.path.exists(FONTB): FONTB = FONT
 def font(sz, bold=False): return ImageFont.truetype(FONTB if bold else FONT, sz)
 def mono(sz): return ImageFont.truetype(MONO, sz)
+def has_cjk(s): return any('一' <= ch <= '鿿' or ch in '（）：，、·→' for ch in s)
+def codefont(sz, text):
+    # 含中文的代码行用雅黑（Consolas 无中文字形会乱码），纯英文代码用 Consolas
+    return font(sz, False) if has_cjk(text) else mono(sz)
 
 # 暖纸主题（呼应时间胶囊怀旧感）
 C_BG1=(38,32,26); C_BG2=(54,44,34)
@@ -42,7 +46,7 @@ def draw_card(lines, title, idx, total, accent=C_ACC, subtitle=None, code_mode=F
         d.text((60,y),subtitle,font=font(19),fill=C_SUB+(255,)); y+=36
     tmp=Image.new('RGBA',(W,H),(0,0,0,0)); td=ImageDraw.Draw(tmp); cy=y; rendered=[]
     for text,sz,color,bold,gap,iscode in lines:
-        f=mono(sz) if iscode else font(sz,bold); maxw=W-150; cur=''
+        f=codefont(sz,text) if iscode else font(sz,bold); maxw=W-150; cur=''
         for ch in text:
             if td.textlength(cur+ch,font=f)>maxw:
                 rendered.append((cur,cy,sz,color,bold,iscode)); cy+=sz+7; cur=ch
@@ -51,7 +55,7 @@ def draw_card(lines, title, idx, total, accent=C_ACC, subtitle=None, code_mode=F
         cy+=gap
     d.rounded_rectangle([48,y-8,W-48,cy+8],radius=14,fill=(255,255,255,12),outline=(255,255,255,30),width=1)
     for txt,ty,sz,color,bold,iscode in rendered:
-        f=mono(sz) if iscode else font(sz,bold)
+        f=codefont(sz,txt) if iscode else font(sz,bold)
         d.text((72,ty),txt,font=f,fill=color+(255,))
     d.text((60,H-38),'SAIG 数命SPU 大赛 · 订单 #33 Mark印时间胶囊',font=font(15),fill=C_SUB+(180,))
     out=Image.alpha_composite(pil,ov).convert('RGB')
