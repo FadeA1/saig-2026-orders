@@ -75,7 +75,7 @@ node backend/server.mjs        # 或 npm start
 ```text
 orders/24/code/
 ├── frontend/          前端：index.html（原生 JS + CSS 单文件）+ package.json
-├── backend/           后端：server.mjs（10 条 API + 静态托管 frontend/）+ lib/{kit,planner}.mjs + test/acceptance.test.mjs + package.json
+├── backend/           后端：server.mjs（11 条 API + 静态托管 frontend/）+ lib/{kit,planner}.mjs + test/acceptance.test.mjs + package.json
 ├── data/              数据：db.json（运行时生成；run.json 为演示数据快照）
 └── package.json       根脚本：npm start / npm test（node backend/server.mjs）
 ```

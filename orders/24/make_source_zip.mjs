@@ -6,8 +6,8 @@ import zlib from 'node:zlib';
 
 const ORDER = import.meta.dirname;
 const OUT = path.join(ORDER, 'code', 'frontend', 'saig-24-culture-event-source.zip');
-const INCLUDE_DIRS = ['code', 'docs']; // evidence 截图体积大，不随源码包
-const INCLUDE_FILES = ['README.md', 'acceptance.md', 'DESIGN_SPEC.md', 'API_PLAN.md', 'TEST_PLAN.md', 'PROMPT_main.md', 'PROMPT_negative.md', 'PROMPT_qoder.md', 'redcheck.mjs'];
+const INCLUDE_DIRS = ['code', 'docs', 'selftest']; // evidence 截图体积大，不随源码包
+const INCLUDE_FILES = ['README.md', 'acceptance.md', 'DESIGN_SPEC.md', 'API_PLAN.md', 'TEST_PLAN.md', 'PROMPT_main.md', 'PROMPT_negative.md', 'PROMPT_qoder.md', 'redcheck.mjs', 'make_source_zip.mjs'];
 const SKIP = /(^|[\\/])(node_modules|\.git|data[\\/]db\.json|.*\.zip)([\\/]|$)/;
 
 const entries = [];

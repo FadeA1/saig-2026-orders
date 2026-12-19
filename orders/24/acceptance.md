@@ -59,7 +59,7 @@
 ## 接力口令（每棒做完在下面加一行，下一棒先看这里）
 
 ① 完成：WorkBuddy · 2026-12-19 05:00 · 拆包：acceptance.md + PROMPT_main/negative/qoder + DESIGN_SPEC + API_PLAN + TEST_PLAN + redcheck.mjs
-② 完成：WorkBuddy（代 Qoder 国内版 · Kimi-K2.7-code 口径）· 2026-12-19 11:45 · 已发布 https://culture-event.app.workbuddy.host/?sharecode=GY3HT4EB2S（sandbox bo6nzjeheqeuc7gv7pcepkf4fnzbiibv5onxx5ia）· backend/lib/planner.mjs（3 主题 + 通用模板 / 策划案五项 / 海报 SVG / 报名校验 / ics / 脱敏 CSV / 一页小结）+ backend/server.mjs（10 路由）+ frontend/index.html（playbill 节目单：竖脊 + 巨型日期 + 五项 + 流程文案 + 报名表 + 名单 + 提醒 + 海报 + 小结）+ backend/test/acceptance.test.mjs 11/11 + docs/活动策划与报名说明.md + README.md + evidence 9 张；redcheck --strict hits 0；impeccable 0
+② 完成：WorkBuddy（代 Qoder 国内版 · Kimi-K2.7-code 口径）· 2026-12-19 11:45 · 已发布 https://culture-event.app.workbuddy.host/?sharecode=GY3HT4EB2S（sandbox bo6nzjeheqeuc7gv7pcepkf4fnzbiibv5onxx5ia；13:35 重新部署：frontend/ + backend/ 分目录 + /api/source.zip 源码包直链）· backend/lib/planner.mjs（3 主题 + 通用模板 / 策划案五项 / 海报 SVG / 报名校验 / ics / 脱敏 CSV / 一页小结）+ backend/server.mjs（11 路由，含 /api/source.zip 源码包下载）+ frontend/index.html（playbill 节目单：竖脊 + 巨型日期 + 五项 + 流程文案 + 报名表 + 名单 + 提醒 + 海报 + 小结）+ backend/test/acceptance.test.mjs 11/11 + docs/活动策划与报名说明.md + README.md + evidence 9 张；redcheck --strict hits 0；impeccable 0
 ③ 完成：（dsh 验证后填）
 ④ 完成：（Qoder 回修后填）
 ⑤ 完成：（WorkBuddy 收尾后填）

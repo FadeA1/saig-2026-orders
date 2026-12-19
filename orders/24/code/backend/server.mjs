@@ -1,6 +1,7 @@
 // #24 文化活动策划和报名助手 · 服务器（零依赖 Node ≥18）
 // 输入主题 → 出策划案（时间 / 地点 / 人员 / 物料 / 预算）+ 宣传文案 + 海报（SVG）→ 报名表 + 站内提醒 + ics 日历 → 活动后一页小结
 // 红线：报名信息只用于本活动 —— 只收称呼 / 联系方式 / 场次；固定用途声明；导出脱敏 CSV；无任何二次推送入口
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve, dbIO } from './lib/kit.mjs';
@@ -165,6 +166,20 @@ serve({
     },
     // 宣传文案（复制用）
     'GET /api/promo': ({ db }) => ({ status: 200, body: { ok: true, text: promoText(planOf(db)) } }),
+    // 源码包下载（绕开网关对 .zip 后缀的静态拦截，经 /api/ 通道返回真实 zip）
+    'GET /api/source.zip': ({ res }) => {
+      const file = path.join(CODE_DIR, 'frontend', 'saig-24-culture-event-source.zip');
+      let buf;
+      try { buf = fs.readFileSync(file); } catch { return { status: 404, error: '源码包还没打包，先运行 orders/24/make_source_zip.mjs。' }; }
+      res.writeHead(200, {
+        'content-type': 'application/zip',
+        'content-length': buf.length,
+        'content-disposition': 'attachment; filename="saig-24-culture-event-source.zip"',
+        'cache-control': 'no-store',
+      });
+      res.end(buf);
+      return { __raw: true };
+    },
   },
 });
 

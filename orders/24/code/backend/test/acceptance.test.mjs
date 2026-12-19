@@ -34,6 +34,16 @@ function req(port, method, p, body, raw) {
   });
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function reqRaw(port, method, p, body) {
+  return new Promise((resolve, reject) => {
+    const data = body === undefined ? null : Buffer.from(JSON.stringify(body));
+    const r = http.request({ host: '127.0.0.1', port, path: p, method, headers: data ? { 'content-type': 'application/json', 'content-length': data.length } : {} }, (res) => {
+      const chunks = []; res.on('data', (c) => chunks.push(c));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, buf: Buffer.concat(chunks) }));
+    });
+    r.on('error', reject); if (data) r.write(data); r.end();
+  });
+}
 async function waitUp(port, tries = 80) {
   for (let i = 0; i < tries; i++) { try { const r = await req(port, 'GET', '/api/health'); if (r.status === 200) return true; } catch { /* 等 */ } await sleep(100); }
   return false;
@@ -556,10 +566,13 @@ test('B3 前端：playbill 节目单结构、关键节点齐全、手机端适�
   assert.ok(home.text.includes('文化活动策划和报名助手'));
   const css = await API('GET', '/index.html');
   assert.equal(css.status, 200);
-  // 源码包随站点静态托管：页面有下载链接，GET 得到真实 zip（PK 头）
+  // 源码包下载：页面有下载链接（经 /api/source.zip 通道，避开网关对静态 .zip 的拦截），GET 得到真实 zip（PK 头）
   assert.ok(html.includes('saig-24-culture-event-source.zip'));
-  const zip = await API('GET', '/saig-24-culture-event-source.zip');
+  assert.ok(html.includes('/api/source.zip'));
+  const zip = await reqRaw(port, 'GET', '/api/source.zip');
   assert.equal(zip.status, 200);
-  assert.equal(zip.text.startsWith('PK'), true);
-  assert.ok(zip.text.length > 50000);
+  assert.equal(zip.headers['content-type'], 'application/zip');
+  assert.ok(String(zip.headers['content-disposition']).includes('saig-24-culture-event-source.zip'));
+  assert.equal(zip.buf.subarray(0, 2).toString('latin1'), 'PK');
+  assert.ok(zip.buf.length > 50000);
 });

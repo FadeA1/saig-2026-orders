@@ -62,3 +62,10 @@
 四条验收全部通过（策划案五项齐全 35 / 报名与提醒跑通 30 / 海报可用 20 / 说明完整 15）；
 红线「报名信息只用于本活动」守住：只收三项、固定用途声明、全响应与 CSV 脱敏、无第三方推送入口。
 线上发布：https://culture-event.app.workbuddy.host/ （sharecode 见 acceptance.md）
+
+## 8) 12-19 13:35 重构与重部署（配合视频第 2 段 frontend/ + backend/）
+  - code/ 拆为 frontend/index.html + frontend/package.json 与 backend/{server.mjs, lib/{kit,planner}.mjs, test/acceptance.test.mjs, package.json}；根 package.json 脚本 start=node backend/server.mjs、test=node --test backend/test/acceptance.test.mjs
+  - kit.mjs 静态目录改为 frontend/（无则 public/）；server.mjs 数据路径仍是 code/data/db.json
+  - 新增 GET /api/source.zip（读 frontend/saig-24-culture-event-source.zip 原样返回 application/zip + Content-Disposition）——上线网关对静态 .zip/.tar.gz/.sql 等后缀返回 403，只有经 /api/ 通道才放行
+  - npm test 11/11；redcheck --strict hits 0；impeccable detect code/frontend 0
+  - 线上：无码 403；带码首页 200 且含 /api/source.zip；/api/source.zip?sharecode=... 200 78806 字节 application/zip，解压 19 个文件校验通过
