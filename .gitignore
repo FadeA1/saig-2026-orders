@@ -16,3 +16,16 @@ orders/24/video/shots/
 # 录制试验帧与临时标记文件
 orders/17/record-test/
 *.miora
+# 实录剪辑中间素材（体积大，不入库）
+orders/24/video/raw/
+orders/24/video/frames_r/
+orders/24/video/frames_r2/
+orders/24/video/frames_j/
+orders/24/video/steps/
+orders/24/video/check/
+orders/24/video/chk2/
+orders/24/video/chk3/
+orders/24/video/_concat_final.txt
+orders/24/video/_test_out.mp4
+orders/24/video/clip_manifest.json
+orders/24/video/saig-24-culture-event-demo.miora

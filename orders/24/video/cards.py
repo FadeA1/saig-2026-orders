@@ -226,10 +226,13 @@ def main():
 
     # ---- 第 4 段 Git 与 GitHub ----
     gl = open(os.path.join(LOGS, '04_gitlog.txt'), encoding='utf-8').read().strip().split('\n')
-    mono_lines_card('s4_a.png', '第 4 段 · Git 与 GitHub 0:30', '本地 git log（最新 commit 与公开仓库 main 对应）', gl[:12] + [''] + ['$ git status', 'On branch main / nothing to commit, working tree clean'], note='总仓 657 个文件：34 单拆包 + #11–#24 代码 / 文档 / 测试 / 截图', size=20, lh=28)
+    mono_lines_card('s4_a.png', '第 4 段 · Git 与 GitHub 0:30', '本地 git log  ·  GitHub 公开仓库 FadeA1/saig-2026-orders（main）',
+                    gl[:12] + ['', '$ git remote -v', 'origin  git@github.com:FadeA1/saig-2026-orders.git (fetch/push)'], note='公开仓库 Public：https://github.com/FadeA1/saig-2026-orders · 670 个文件（34 单拆包 + #11–#24 代码/文档/测试）', size=20, lh=28)
     dl = open(os.path.join(LOGS, '05_download.txt'), encoding='utf-8').read().strip().split('\n')
-    mono_lines_card('s4_b.png', '第 4 段 · Git 与 GitHub 0:30', '公开可下载：源码直链（curl 实测 200，application/zip）', dl[:9] + ['', '$ curl -L -o src.zip "https://culture-event.app.workbuddy.host/api/source.zip?sharecode=..."',
-                  '  21 files · 192.8 KB unpacked · zip 84 KB', '', '$ git status --short', '  (clean)  657 files tracked'], note='页面页脚同一入口：「下载源码包 saig-24-culture-event-source.zip」；README 写明启动与关键代码位置', size=19, lh=26)
+    mono_lines_card('s4_b.png', '第 4 段 · Git 与 GitHub 0:30', '公开可下载：GitHub 仓库 + 线上源码直链（curl 实测 200，application/zip）',
+                    ['# GitHub 公开仓库（浏览器直接打开）', 'https://github.com/FadeA1/saig-2026-orders', ''] + dl[:9] + ['',
+                     '$ curl -L -o src.zip "https://culture-event.app.workbuddy.host/api/source.zip?sharecode=..."',
+                     '  21 files · 192.8 KB unpacked · zip 84 KB'], note='页面页脚同一入口「下载源码包 saig-24-culture-event-source.zip」；README 写明启动方式与关键代码位置', size=19, lh=25)
 
     # ---- 第 5 段 完整演示 2:30 ----
     caps = [
