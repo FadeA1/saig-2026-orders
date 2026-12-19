@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>订单 #01 · 现场演示速查卡</title>
+<style>
+@page{size:A4 portrait;margin:9mm}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0d151c; --paper:#f4f7f9; --line:#c9d6df; --soft:#5c7385;
+  --sig:#0e6d80; --sig-l:#e2f1f4; --blue:#3f82c8; --yellow:#d6b23c;
+  --orange:#d98037; --red:#cf453f;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+body{background:var(--paper);color:var(--ink);font:9.6px/1.4 "Microsoft YaHei","PingFang SC",sans-serif;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{width:192mm;margin:0 auto;padding:4mm 0}
+header{border-bottom:2px solid var(--ink);padding-bottom:5px;margin-bottom:6px;display:flex;align-items:flex-end;justify-content:space-between}
+.brand{font:600 19px/1.1 "Microsoft YaHei",sans-serif;letter-spacing:.5px}
+.brand b{color:var(--sig)}
+.sub{font:10px var(--mono);color:var(--soft);letter-spacing:.06em;margin-top:4px}
+.stamp{font:9px var(--mono);color:var(--sig);border:1px solid var(--sig);padding:3px 7px;letter-spacing:.1em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.card{border:1px solid var(--line);background:#fff;padding:6px 8px}
+.card.full{grid-column:1/-1}
+h2{font:600 11px/1 "Microsoft YaHei",sans-serif;letter-spacing:.08em;color:var(--sig);
+  border-left:3px solid var(--sig);padding-left:7px;margin-bottom:5px}
+h2 span{font:9px var(--mono);color:var(--soft);letter-spacing:.05em;margin-left:6px}
+.row{display:flex;gap:7px;padding:2px 0;border-bottom:1px dotted var(--line)}
+.row:last-child{border:0}
+.k{flex:0 0 62px;font:600 9.5px var(--mono);color:var(--sig);letter-spacing:.03em;padding-top:1px}
+.v{flex:1;font-size:10px}
+.v em{font-style:normal;color:var(--sig);font-weight:600}
+code{font:9.5px var(--mono);background:var(--sig-l);padding:0 3px;color:var(--sig)}
+table{width:100%;border-collapse:collapse;font-size:9.8px}
+th{text-align:left;font:9px var(--mono);color:var(--soft);letter-spacing:.06em;
+  border-bottom:1px solid var(--line);padding:2px 5px 2px 0}
+td{border-bottom:1px dotted var(--line);padding:2.5px 5px 2.5px 0;vertical-align:top}
+td:first-child{font:9px var(--mono);color:var(--sig);white-space:nowrap;width:70px}
+tr:last-child td{border:0}
+ul{list-style:none}
+li{padding:1.8px 0 1.8px 12px;position:relative;font-size:10px;border-bottom:1px dotted var(--line)}
+li:last-child{border:0}
+li:before{content:"";position:absolute;left:2px;top:9px;width:4px;height:4px;background:var(--sig)}
+.warn{background:#fdf0ee;border:1px solid var(--red);color:#8c2f2a;padding:5px 8px;font-size:9.6px;line-height:1.45}
+.warn b{color:var(--red)}
+.ok{background:var(--sig-l);border:1px solid var(--sig);padding:5px 7px;font-size:9.4px}
+.badge{display:inline-block;font:9px var(--mono);color:#fff;background:var(--sig);padding:1px 5px;margin-right:5px}
+.badge.b{background:var(--blue)}.badge.y{background:var(--yellow)}.badge.o{background:var(--orange)}.badge.r{background:var(--red)}
+footer{margin-top:5px;border-top:1px solid var(--line);padding-top:4px;display:flex;justify-content:space-between;
+  font:8.5px var(--mono);color:var(--soft);letter-spacing:.05em}
+@media print{body{background:#fff}.sheet{width:auto;padding:0}}
+@media screen{.sheet{padding:12px 0}}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <div>
+    <div class="brand">大客流风险识别与预警 <b>· 现场速查卡</b></div>
+    <div class="sub">ORDER #01 / T01 / S·100分 / 5 MIN DEMO / 全本地离线</div>
+  </div>
+  <div class="stamp">LOCAL OFFLINE · 127.0.0.1</div>
+</header>
+
+<div class="grid">
+
+  <div class="card full">
+    <h2>入口与准备 <span>OPENING CHECKLIST</span></h2>
+    <div class="row"><div class="k">主展示</div><div class="v"><code>http://127.0.0.1:8791</code> — 本地交付版看板，<em>导师换图测与全部功能演示都在这里</em></div></div>
+    <div class="row"><div class="k">辅助展示</div><div class="v"><code>http://127.0.0.1:8899/order-01/index.html</code> — 深色指挥台展示版，讲「实时图片检测 + 本地离线简报/追问」；同样只连 <code>127.0.0.1:8791</code></div></div>
+    <div class="row"><div class="k">断网兜底</div><div class="v">双击 <code>standalone.html</code> — 界面与配置完整，但内嵌的是<em>预计算结果，不能现场换图检测</em></div></div>
+    <div class="row"><div class="k">换电脑交付</div><div class="v">解压 <code>order-01-submission.zip</code> → 直接双击 <code>start.bat</code>（无 <code>.venv</code> 会自动调 <code>create_venv.bat</code> 建环境，首次约 300 MB、需联网一次；zip 不含 <code>.venv</code>）</div></div>
+    <div class="row"><div class="k">开场前</div><div class="v">双击 <code>start.bat</code> 起服务（黑窗口<b>别关</b>，关了服务就停）→ 等出现「模型预热完成 / 服务已启动」（约 30–60 秒），浏览器会自动打开 <code>http://127.0.0.1:8791</code>，没弹就手动输 → 窗口 1440×900、字号调大 → 投屏不稳就把 <code>screenshots/</code> 6 张图按顺序备好</div></div>
+    <div class="row"><div class="k">导入图片</div><div class="v">在 8791 界面左侧「图片输入」点 <b>「导入图片（导师换图测）」</b>选图，约 380–500 ms 出人数/等级/耗时；<em>不要双击 public/index.html</em></div></div>
+    <div class="row"><div class="k">手机同网段</div><div class="v"><code>set ORDER01_HOST=0.0.0.0</code> 后再运行 <code>start.bat</code>，手机开 <code>http://&lt;电脑IP&gt;:8791</code>；图片只到这台电脑</div></div>
+  </div>
+
+  <div class="card full warn">
+    <b>⚠ 三条不能踩的线</b><br>
+    1. <b>别用线上分享链接讲「本地离线」</b> —— 线上版仍是旧版（带云端 SDK 与视觉估计通道），与承诺矛盾，且当前不可达。<br>
+    2. <b>公网 https 页面访问 127.0.0.1 会被 Chrome 拦「本地网络访问」</b>，桌面可点「允许」，手机不可靠 —— 所以现场一律用本机 http 地址。<br>
+    3. <b>standalone.html 不能现场换图</b>，导师换图测必须走 8791 服务。<br>
+    4. <b>不要双击 public/index.html</b> —— 页面要 POST 本机 <code>/api/analyze</code> 与 <code>/api/brief</code>，<code>file://</code> 下会失败；服务已把页面挂在 8791 上，输地址即可。只有 <code>standalone.html</code> 是能直接双击的 html。
+  </div>
+
+  <div class="card full">
+    <h2>5 分钟时间轴 <span>RUN OF SHOW</span></h2>
+    <table>
+      <tr><th>时间</th><th>动作（控件名照着点）</th><th>口播要点</th></tr>
+      <tr><td>00:00–00:30</td><td>打开 8791，指顶部红线声明与状态栏</td><td>「不做人脸识别、不做身份比对，只出 person 提示框；数字都是提示值须人工复核，系统不自动定性、不自动处置。全部在本机跑，图片不出本机。」<span class="badge">图 1</span></td></tr>
+      <tr><td>00:30–01:10</td><td>点左侧样例切稀疏 → 中密度 → 高密度</td><td>三张都是 AI 生成的虚构步行街，非真实监控画面；<code>人数 / 等级 / 耗时</code>随图变，耗时在顶部状态栏</td></tr>
+      <tr><td>01:10–01:50</td><td>「划定统计区域」拖矩形；「划定出入口线」拖线</td><td>坐标 0–1 归一化，与分辨率无关；进出用相邻两帧提示框中心点跨线方向统计，只作提示 <span class="badge">图 4</span></td></tr>
+      <tr><td>01:50–02:30</td><td>切「密度热力图」「检测提示框」，看四级色阶</td><td>32×18 网格高斯核；热力图色块与蓝黄橙红四级同一套色阶，一眼对得上 <span class="badge y">图 2</span></td></tr>
+      <tr><td>02:30–03:10</td><td>改 <code>t-yellow / t-orange / t-red</code>（例：红阈值 0.45）</td><td>阈值在界面改，等级与趋势即时重算，<em>不重新推理</em>；四级触发是峰值网格密度跨阈值 <span class="badge o">图 3</span></td></tr>
+      <tr><td>03:10–03:40</td><td>指「未来 10 分钟趋势」，改每分钟净流入与容量</td><td>基于可调假设的确定性外推，<em>不是预测承诺</em>；虚线是阈值换算到人数口径，每点按等级着色</td></tr>
+      <tr><td>03:40–04:20</td><td><b>导师现场换图测</b>：「导入图片」选评委给的 3 张图，逐张看人数/等级/耗时</td><td>同一套流程跑导师的图，实测约 380–500 ms；远景小人漏检就切 <code>fine</code>（1920 复核）或降置信度，再人工复核 <span class="badge r">图 6</span></td></tr>
+      <tr><td>04:20–04:40</td><td>「人工复核」填确认人数 → 点「确认复核」</td><td>复核后数值才用于预警与趋势；<em>这一步是红线要求，不是补丁</em> <span class="badge r">图 5</span></td></tr>
+      <tr><td>04:40–05:00</td><td>切 8899 展示版：导入图片 →「生成本地态势简报」→ 追问；再跑 <code>python verify.py</code></td><td>「AI 简报是本机的确定性规则引擎，不是大语言模型，结论可对照统计值复算；全程零外部请求。」</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>红线话术 <span>THREE LINES</span></h2>
+    <ul>
+      <li>「没有人脸、没有身份、没有属性字段，输出只有 person 框坐标与置信度。」</li>
+      <li>「所有数字标的是提示值，最终要人工复核，系统不自动定性、不自动处置。」</li>
+      <li>「检测模型与简报引擎都在本机，权重随包，运行期断网可用，图片不出本机。」</li>
+    </ul>
+    <div class="ok" style="margin-top:6px">AI 构成口径：检测侧 = 本地 COCO 预训练 YOLO11s（Ultralytics）；简报侧 = 本地确定性规则引擎 <code>brief.py</code>。<b>不调用任何云端模型。</b></div>
+  </div>
+
+  <div class="card">
+    <h2>评委追问速答 <span>Q&amp;A</span></h2>
+    <ul>
+      <li><b>凭什么说没做人脸？</b> 只用 COCO <code>person</code> 类；<code>verify.py</code> 当场扫 <code>detector.py / app.py / brief.py</code>，无 face / 身份 / 处置实现。</li>
+      <li><b>误差怎么算？</b> <code>samples/ground_truth.json</code> 人工逐张数真值，<code>tools/selftest.py</code> 复算 → 平均误差 <em>3.0%</em>、最大 <em>7.1%</em>，图随包可当场数。</li>
+      <li><b>1 秒够吗？</b> 默认 <code>fast</code> 整图一次推理，实测约 380–500 ms，耗时显示在顶部并写入自测报告；<code>fine</code> 1920 复核本就允许更久。</li>
+      <li><b>改阈值要重跑模型？</b> 不用。分级是确定性比较，前端即时重算。</li>
+      <li><b>趋势是不是瞎猜？</b> 基于界面可调「净流入 + 容量」的确定性外推，图上标了假设与「不是预测承诺」。</li>
+      <li><b>图片会外传？</b> 服务只监听 127.0.0.1，权重本地，前端无 CDN 无外链，代码无上传路径；CDP 实测外部请求为空。</li>
+    </ul>
+  </div>
+
+  <div class="card full">
+    <h2>评委要材料时递这些 <span>HANDOUTS</span></h2>
+    <div class="row"><div class="k">一页说明</div><div class="v"><code>MODEL_CARD.md</code> — 模型 / AGPL-3.0 许可证 / 权重 18.4 MB / 准确率自测 / 硬件要求，一页说完</div></div>
+    <div class="row"><div class="k">逐条对照</div><div class="v"><code>SUBMISSION.md</code>、<code>DEPLOY.md</code>、<code>README.md</code> — 评分项、接口、离线与合规保证</div></div>
+    <div class="row"><div class="k">当场自检</div><div class="v"><code>python verify.py</code>（含 <code>/api/brief</code> 在线探测与简报引擎联网关键词扫描）</div></div>
+    <div class="row"><div class="k">投屏兜底</div><div class="v"><code>screenshots/01</code>–<code>06</code> 六张按新界面重截：看板首页 / 热力图 / 四级阈值 / 区域与趋势 / 人工复核 / 实时导入检测</div></div>
+    <div class="row"><div class="k">交付包</div><div class="v"><code>order-01-submission.zip</code>（27.1 MB / 36 文件）；不含 <code>.venv</code></div></div>
+  </div>
+
+</div>
+
+<footer>
+  <span>ORDER #01 · CROWD RISK SENTINEL · LOCAL OFFLINE</span>
+  <span>服务 8791 · 展示 8899 · 自检 verify.py</span>
+</footer>
+
+</div>
+</body>
+</html>

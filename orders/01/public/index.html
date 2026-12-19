@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大客流风险识别与预警 · 订单 #01</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="shell">
+
+  <header class="masthead">
+    <div class="mast-l">
+      <div class="brand-t">大客流风险识别与预警</div>
+      <div class="brand-s">ORDER #01 · 江岸区公安分局 · T01 公共安全视觉 AI</div>
+    </div>
+    <div class="mast-r">
+      <div class="stat"><span>当前等级</span><b id="level-badge" class="lv lv-blue">蓝</b></div>
+      <div class="stat"><span>画面人数</span><b id="head-count">—</b></div>
+      <div class="stat"><span>处理耗时</span><b id="head-time">—</b></div>
+      <div class="stat"><span>运行模式</span><b id="head-mode">本地离线</b></div>
+    </div>
+  </header>
+
+  <div class="notice">全部结果为<b>提示值，须进入人工复核</b>；系统不自动定性、不自动处置。不输出任何人的身份信息，不做人脸识别与身份比对，图片仅在本机处理。</div>
+
+  <main class="grid">
+
+    <section class="panel panel-stage">
+      <div class="panel-h"><span>01 画面 · 划定区域与热力图</span><div class="acts">
+        <button id="btn-roi" class="btn">划定统计区域</button>
+        <button id="btn-gate" class="btn">划定出入口线</button>
+        <button id="btn-boxes" class="btn on">检测提示框</button>
+        <button id="btn-heat" class="btn on">密度热力图</button>
+      </div></div>
+      <div class="stage" id="stage">
+        <img id="stage-img" alt="待分析画面">
+        <canvas id="stage-canvas"></canvas>
+        <div id="stage-hint" class="stage-hint">在画面上按住鼠标拖动即可划定</div>
+      </div>
+      <div class="stage-foot">
+        <span id="img-name">未载入图片</span>
+        <span id="roi-info">统计区域：整幅画面</span>
+        <span id="gate-info">出入口线：未划定</span>
+      </div>
+      <div class="legend">
+        <span class="lg lg-blue">蓝 · 通畅</span><span class="lg lg-yellow">黄 · 关注</span>
+        <span class="lg lg-orange">橙 · 较拥挤</span><span class="lg lg-red">红 · 接近饱和</span>
+        <span class="lg-note">热力图按划定网格显示相对密度，色阶与四级预警一致</span>
+      </div>
+    </section>
+
+    <section class="panel panel-console">
+      <div class="panel-h"><span>02 控制台</span></div>
+
+      <div class="block">
+        <div class="lbl">图片输入</div>
+        <div class="row">
+          <label class="btn file">导入图片（导师换图测）<input id="file" type="file" accept="image/*" hidden></label>
+        </div>
+        <div class="row samples" id="sample-list"></div>
+        <div class="hint">只处理图片；导入的图仅发往本机 127.0.0.1，不上传任何第三方接口。</div>
+      </div>
+
+      <div class="block">
+        <div class="lbl">四级预警阈值（密度 0–1，界面可改）</div>
+        <div class="thr">
+          <label><span class="lg lg-blue">蓝 → 黄</span><input id="t-yellow" type="number" min="0" max="1" step="0.01" value="0.30"></label>
+          <label><span class="lg lg-yellow">黄 → 橙</span><input id="t-orange" type="number" min="0" max="1" step="0.01" value="0.55"></label>
+          <label><span class="lg lg-orange">橙 → 红</span><input id="t-red" type="number" min="0" max="1" step="0.01" value="0.80"></label>
+        </div>
+        <div class="hint">低于黄阈值为蓝；改动即时重算等级与趋势，不重新推理。</div>
+      </div>
+
+      <div class="block">
+        <div class="lbl">推理参数</div>
+        <div class="row">
+          <label class="mini">置信度 <input id="score" type="number" min="0.05" max="0.95" step="0.05" value="0.30"></label>
+          <label class="mini">模式
+            <select id="mode"><option value="fast">快速（≤1 秒）</option><option value="fine">精细（1920 复核）</option></select>
+          </label>
+          <button id="btn-run" class="btn primary">重新分析</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="lbl">人工复核（红线要求）</div>
+        <div class="row">
+          <label class="mini">系统提示值 <b id="sys-count">—</b></label>
+          <label class="mini">复核确认人数 <input id="review-count" type="number" min="0" step="1" placeholder="由人填写"></label>
+          <button id="btn-review" class="btn">确认复核</button>
+        </div>
+        <div class="hint" id="review-note">未经人工复核前，所有数值仅为提示，不作为处置依据。</div>
+      </div>
+
+      <div class="block">
+        <div class="lbl">推演假设</div>
+        <div class="row">
+          <label class="mini">每分钟净流入（人） <input id="flow" type="number" step="0.5" value="0"></label>
+          <label class="mini">区域容量（人） <input id="cap" type="number" step="10" value="120"></label>
+        </div>
+        <div class="hint">未来 10 分钟为基于假设的确定性外推，不是预测承诺。</div>
+      </div>
+    </section>
+
+    <section class="panel panel-metrics">
+      <div class="panel-h"><span>03 预警与出入口</span></div>
+      <div class="level-line">
+        <div><span class="lbl">当前等级</span><b id="level-big" class="lv lv-blue">蓝</b></div>
+        <div><span class="lbl">峰值网格密度</span><b id="peak">—</b></div>
+        <div><span class="lbl">区域内人数（复核后）</span><b id="roi-count">—</b></div>
+      </div>
+      <table class="tbl">
+        <tr><th>网格密度</th><th>等级</th><th>含义</th></tr>
+        <tr><td class="num" id="r-blue">—</td><td><span class="lg lg-blue">蓝</span></td><td>通畅，常规巡视</td></tr>
+        <tr><td class="num" id="r-yellow">—</td><td><span class="lg lg-yellow">黄</span></td><td>关注，提示复核</td></tr>
+        <tr><td class="num" id="r-orange">—</td><td><span class="lg lg-orange">橙</span></td><td>较拥挤，提示复核</td></tr>
+        <tr><td class="num" id="r-red">—</td><td><span class="lg lg-red">红</span></td><td>接近饱和，提示复核</td></tr>
+      </table>
+      <div class="gates" id="gate-list">未划定出入口线；划一条线后，用相邻两帧图片的提示框中心点跨线方向统计进出（仅提示）。</div>
+    </section>
+
+    <section class="panel panel-forecast">
+      <div class="panel-h"><span>04 未来 10 分钟人数趋势（推演）</span></div>
+      <canvas id="trend" height="230"></canvas>
+      <div class="trend-foot" id="trend-foot">等待分析</div>
+    </section>
+
+  </main>
+
+  <footer class="foot">订单 #01 交付 · 本地离线运行 · 模型与许可证、硬件要求、准确率自测见 MODEL_CARD.md 与 DEPLOY.md · 全部结论仅作提示</footer>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

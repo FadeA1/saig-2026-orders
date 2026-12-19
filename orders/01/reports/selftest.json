@@ -1,0 +1,165 @@
+{
+  "dataset": [
+    {
+      "file": "稀疏步行街.jpg",
+      "people": 11,
+      "note": "AI 生成演示图；人工逐张数出，含 1 名儿童，用于参数标定"
+    },
+    {
+      "file": "selftest/自测图A.jpg",
+      "people": 8,
+      "note": "AI 生成留出测试图（独立生成，未参与参数标定）；人工数出 8 人"
+    },
+    {
+      "file": "selftest/自测图B.jpg",
+      "people": 14,
+      "note": "AI 生成留出测试图（独立生成，未参与参数标定）；人工数出 14 人"
+    },
+    {
+      "file": "selftest/自测图C.jpg",
+      "people": 20,
+      "note": "AI 生成留出测试图（独立生成，未参与参数标定）；人工数出 20 人"
+    }
+  ],
+  "modes": [
+    {
+      "mode": "fast",
+      "scoreThreshold": 0.3,
+      "rows": [
+        {
+          "file": "稀疏步行街.jpg",
+          "truth": 11,
+          "count": 11,
+          "error": 0.0,
+          "level": "蓝",
+          "peak": 0.245,
+          "elapsedMs": 615
+        },
+        {
+          "file": "selftest/自测图A.jpg",
+          "truth": 8,
+          "count": 8,
+          "error": 0.0,
+          "level": "蓝",
+          "peak": 0.167,
+          "elapsedMs": 511
+        },
+        {
+          "file": "selftest/自测图B.jpg",
+          "truth": 14,
+          "count": 14,
+          "error": 0.0,
+          "level": "蓝",
+          "peak": 0.283,
+          "elapsedMs": 498
+        },
+        {
+          "file": "selftest/自测图C.jpg",
+          "truth": 20,
+          "count": 19,
+          "error": 0.05,
+          "level": "蓝",
+          "peak": 0.167,
+          "elapsedMs": 512
+        }
+      ],
+      "meanError": 0.0125,
+      "maxError": 0.05,
+      "maxElapsedMs": 615,
+      "meanElapsedMs": 534
+    },
+    {
+      "mode": "fast",
+      "scoreThreshold": 0.25,
+      "rows": [
+        {
+          "file": "稀疏步行街.jpg",
+          "truth": 11,
+          "count": 12,
+          "error": 0.0909,
+          "level": "蓝",
+          "peak": 0.283,
+          "elapsedMs": 508
+        },
+        {
+          "file": "selftest/自测图A.jpg",
+          "truth": 8,
+          "count": 8,
+          "error": 0.0,
+          "level": "蓝",
+          "peak": 0.167,
+          "elapsedMs": 562
+        },
+        {
+          "file": "selftest/自测图B.jpg",
+          "truth": 14,
+          "count": 14,
+          "error": 0.0,
+          "level": "蓝",
+          "peak": 0.283,
+          "elapsedMs": 508
+        },
+        {
+          "file": "selftest/自测图C.jpg",
+          "truth": 20,
+          "count": 19,
+          "error": 0.05,
+          "level": "蓝",
+          "peak": 0.167,
+          "elapsedMs": 490
+        }
+      ],
+      "meanError": 0.0352,
+      "maxError": 0.0909,
+      "maxElapsedMs": 562,
+      "meanElapsedMs": 517
+    },
+    {
+      "mode": "fine",
+      "scoreThreshold": 0.3,
+      "rows": [
+        {
+          "file": "稀疏步行街.jpg",
+          "truth": 11,
+          "count": 11,
+          "error": 0.0,
+          "level": "蓝",
+          "peak": 0.283,
+          "elapsedMs": 1134
+        },
+        {
+          "file": "selftest/自测图A.jpg",
+          "truth": 8,
+          "count": 8,
+          "error": 0.0,
+          "level": "蓝",
+          "peak": 0.167,
+          "elapsedMs": 1014
+        },
+        {
+          "file": "selftest/自测图B.jpg",
+          "truth": 14,
+          "count": 14,
+          "error": 0.0,
+          "level": "蓝",
+          "peak": 0.283,
+          "elapsedMs": 1039
+        },
+        {
+          "file": "selftest/自测图C.jpg",
+          "truth": 20,
+          "count": 19,
+          "error": 0.05,
+          "level": "蓝",
+          "peak": 0.167,
+          "elapsedMs": 1082
+        }
+      ],
+      "meanError": 0.0125,
+      "maxError": 0.05,
+      "maxElapsedMs": 1134,
+      "meanElapsedMs": 1067.2
+    }
+  ],
+  "note": "提示值 vs 人工数出的真值；导师现场换图测时以现场结果为准"
+}
