@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>企业 AI 转型快速诊断 · 订单 #31</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="shell">
+
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-t">企业 AI 转型<br>快速诊断</div>
+      <div class="brand-s">ORDER #31 · 数命SPU社区</div>
+    </div>
+
+    <div class="side-block">
+      <div class="lbl">会话信息</div>
+      <label class="field-l">企业名称（选填）</label>
+      <input id="company" class="inp" placeholder="例：某某有限公司" autocomplete="off" aria-label="企业名称（选填）">
+      <div class="kv"><span>诊断用时</span><b id="clock">00:00</b></div>
+      <div class="kv"><span>对话问题</span><b id="qcount">— / 8</b></div>
+      <div class="kv"><span>会话编号</span><b id="sid">—</b></div>
+    </div>
+
+    <div class="side-block">
+      <div class="lbl">视图</div>
+      <button class="nav active" data-view="chat">01 诊断对话</button>
+      <button class="nav" data-view="report">02 诊断报告</button>
+      <button class="nav" data-view="cases">03 样例报告</button>
+      <button class="nav" data-view="settings">04 设置</button>
+      <button class="nav" id="themeToggle" type="button">◐ 切换主题</button>
+    </div>
+
+    <div class="side-block note">
+      <div class="lbl">交付约束</div>
+      <p>8 个问题 · 20 分钟内出报告</p>
+      <p>建议含输入、流程、输出、验收、工期与价格依据</p>
+      <p class="red">不对收益数字做预测或承诺</p>
+    </div>
+
+    <div class="side-foot">离线运行 · 零依赖 Node<br>数据只在本机内存</div>
+  </aside>
+
+  <main class="main">
+
+    <section id="view-chat" class="view">
+      <div class="topbar">
+        <div>
+          <div class="eyebrow">DIAGNOSIS / 诊断对话</div>
+          <h1>先问清，再给方案</h1>
+        </div>
+        <div class="progress"><span id="pbar"></span></div>
+      </div>
+
+      <div id="thread" class="thread"></div>
+
+      <div id="current" class="qcard">
+        <div class="qno" id="qno">问题 01 / 08</div>
+        <div class="qtitle" id="qtitle">正在载入…</div>
+        <div class="qopts" id="qopts"></div>
+        <div class="qact">
+          <button id="next" class="btn primary">确认并下一题</button>
+          <span id="qhint" class="hint"></span>
+        </div>
+      </div>
+
+      <div id="done" class="donecard hidden">
+        <div class="qno">QUESTIONS COMPLETE</div>
+        <h2>8 个问题已问完，可以出报告了</h2>
+        <p>报告包含现状、3 个可落地智能体建议、工期与价格区间及逐项计价依据。</p>
+        <button id="gen" class="btn primary">生成诊断报告</button>
+      </div>
+    </section>
+
+    <section id="view-report" class="view hidden">
+      <div class="topbar">
+        <div>
+          <div class="eyebrow">REPORT / 诊断报告</div>
+          <h1 id="report-title">诊断报告</h1>
+        </div>
+        <div class="acts">
+          <button id="dl-md" class="btn">下载 Markdown</button>
+          <button id="dl-html" class="btn">下载 HTML</button>
+          <button id="print" class="btn">打印 / 存 PDF</button>
+        </div>
+      </div>
+      <div id="report-meta" class="meta"></div>
+      <iframe id="report-frame" class="frame" title="诊断报告"></iframe>
+    </section>
+
+    <section id="view-cases" class="view hidden">
+      <div class="topbar">
+        <div>
+          <div class="eyebrow">SAMPLES / 样例报告</div>
+          <h1>3 份样例报告</h1>
+        </div>
+      </div>
+      <p class="lead">订单不提供素材，以下 3 家企业为虚构；报告由同一诊断引擎按预置答案生成，与实际对话出的报告格式完全一致。</p>
+      <div id="case-list" class="case-list"></div>
+      <div class="meta" id="case-foot">样例报告存放于 reports/ 目录，可直接下载 Markdown 与 HTML 两种格式。</div>
+    </section>
+
+    <section id="view-settings" class="view hidden">
+      <div class="topbar">
+        <div>
+          <div class="eyebrow">SETTINGS / 设置</div>
+          <h1>AI 接口设置</h1>
+        </div>
+      </div>
+      <p class="lead">可选在线增强：配置后「现状判断」可由 AI 润色措辞，输出过红线闸（无收益数字）才采用，否则回本地模板。<b>无 Key 全流程照跑</b>；Key 只存服务端内存，掩码回显，不进前端与报告。</p>
+      <div class="qcard" style="max-width:640px">
+        <div class="qtitle" style="font-size:15px">当前状态：<span id="ai-status">读取中…</span></div>
+        <div style="display:grid;gap:12px;margin-top:14px">
+          <label class="fld"><span>管理口令</span><input id="ai-pass" class="inp" type="password" placeholder="默认 dx2026"></label>
+          <label class="fld"><span>API 地址（OpenAI 兼容，如 https://…/v1）</span><input id="ai-base" class="inp" placeholder="留空不修改"></label>
+          <label class="fld"><span>API Key</span><input id="ai-key" class="inp" type="password" placeholder="留空不修改"></label>
+          <label class="fld"><span>模型名</span><input id="ai-model" class="inp" placeholder="如 qwen3.8-max，留空不修改"></label>
+        </div>
+        <div class="qfoot" style="margin-top:14px">
+          <button id="ai-save" class="btn primary">保存设置</button>
+          <span id="ai-msg" class="hint"></span>
+        </div>
+        <p class="hint" style="margin-top:10px">分类、建议、工期、价格、整改方案全部由本地确定性规则生成，不依赖 AI；AI 仅润色现状判断措辞。</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
