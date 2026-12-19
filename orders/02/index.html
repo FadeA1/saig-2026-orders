@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 360/QQ/搜狗等双核浏览器对本地页面默认走 IE 内核，强制 WebKit -->
+<meta name="renderer" content="webkit">
+<meta name="force-rendering" content="webkit">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<title>车流统计与穿行识别 · 江岸区公安分局</title>
+<style>
+:root {
+  --bg:#080c14; --panel:#0f1521; --border:#1a2740;
+  --cyan:#00ccff; --green:#00f088; --red:#ff3355; --amber:#f0a030;
+  --text:#c8d0dc; --dim:#5a6478; --mono:"JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);font-family:"Inter","PingFang SC","Microsoft YaHei",sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;
+}
+.topbar{
+  display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:var(--panel);border-bottom:1px solid var(--border);
+}
+.topbar .logo{
+  font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--cyan);
+  border-right:1px solid var(--border);padding-right:14px;
+}
+.topbar h1{font-size:15px;font-weight:600;letter-spacing:.04em}
+.topbar .badge{
+  font-size:10px;padding:3px 8px;border:1px solid var(--border);border-radius:3px;
+  font-family:var(--mono);letter-spacing:.05em
+}
+.badge.offline{color:var(--green);border-color:var(--green)}
+.badge.live{color:var(--red);border-color:var(--red);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.5}}
+.main{
+  flex:1;display:grid;grid-template-columns:1fr 320px;grid-template-rows:1fr;gap:0;overflow:hidden;
+}
+@media (max-width:860px){.main{grid-template-columns:1fr;grid-template-rows:1fr auto}}
+.canvas-wrap{
+  position:relative;background:#000;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;min-height:460px;
+}
+.canvas-wrap canvas{max-width:100%;max-height:100%;display:block}
+.canvas-wrap .drop-hint{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;color:var(--dim);font-size:14px;pointer-events:none;
+  background:rgba(8,12,20,.7)
+}
+.canvas-wrap .drop-hint span{font-size:36px;opacity:.6}
+.canvas-wrap .empty-state{pointer-events:none}
+.canvas-wrap.has-image .empty-state{display:none}
+.sidebar{
+  background:var(--panel);border-left:1px solid var(--border);overflow-y:auto;
+  display:flex;flex-direction:column;gap:12px;padding:14px;
+}
+.section{
+  border:1px solid var(--border);border-radius:4px;overflow:hidden;
+}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px;background:rgba(255,255,255,.03);
+  font-size:12px;font-family:var(--mono);letter-spacing:.04em;color:var(--cyan);
+  border-bottom:1px solid var(--border);
+}
+.section-body{padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.stat-row{
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--mono);font-size:12px;
+}
+.stat-val{font-size:18px;font-weight:700}
+.stat-val.motor{color:var(--red)}.stat-val.nonmotor{color:var(--amber)}.stat-val.ped{color:var(--green)}
+.alert-row{
+  display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);
+  font-size:11px;font-family:var(--mono);
+}
+.alert-dot{width:8px;height:8px;border-radius:50%;flex:none;margin-top:3px}
+.alert-dot.red{background:var(--red)}.alert-dot.amber{background:var(--amber)}
+.btn{
+  padding:7px 14px;font:inherit;font-size:12px;border:1px solid var(--border);
+  background:var(--panel);color:var(--text);cursor:pointer;border-radius:3px;
+  font-family:var(--mono);letter-spacing:.03em;transition:all .12s
+}
+.btn:hover{background:#1a2740;border-color:var(--cyan)}
+.btn.accent{border-color:var(--cyan);color:var(--cyan)}
+.btn.accent:hover{background:rgba(0,204,255,.1)}
+.btn.warn{border-color:var(--amber);color:var(--amber)}
+.btn-group{display:flex;gap:6px;flex-wrap:wrap}
+.toggle-row{display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer}
+.toggle-row input[type=checkbox]{accent-color:var(--cyan)}
+.zone-legend{display:flex;gap:12px;font-size:11px;font-family:var(--mono)}
+.zone-legend span{display:flex;align-items:center;gap:4px}
+.zone-legend i{display:inline-block;width:12px;height:12px;border-radius:2px}
+.zone-legend i.pedestrian{background:rgba(0,240,136,.35);border:1px solid var(--green)}
+.zone-legend i.noentry{background:rgba(255,51,85,.35);border:1px solid var(--red)}
+.model-bar{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;
+  border:1px solid var(--border);border-radius:4px;font-size:11px;font-family:var(--mono)
+}
+.model-bar .progress-track{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.model-bar .progress-fill{height:100%;background:var(--cyan);transition:width .4s;width:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.proc-time{font-family:var(--mono);font-size:11px;padding:4px 8px;background:rgba(0,204,255,.08);border-radius:3px;align-self:flex-start}
+.file-label{cursor:pointer;display:inline-block}
+#fileInput{display:none}
+.tooltip{
+  position:absolute;background:var(--panel);border:1px solid var(--cyan);padding:4px 8px;
+  font-family:var(--mono);font-size:10px;color:var(--cyan);pointer-events:none;white-space:nowrap;
+  border-radius:2px;z-index:10
+}
+.zone-hint{font-size:11px;color:var(--dim);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">TRAFFIC<span style="color:var(--green)">//</span>EYE</div>
+  <h1>车流统计与穿行识别</h1>
+  <span class="badge offline" id="statusBadge">离线就绪</span>
+  <span style="flex:1"></span>
+  <span class="badge" style="color:var(--dim)" id="fpsLabel">-- fps</span>
+</div>
+<div class="main">
+  <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="mainCanvas"></canvas>
+    <div class="drop-hint empty-state" id="dropHint"><span>📁</span>拖入图片或视频，或点击下方加载</div>
+  </div>
+  <div class="sidebar">
+    <div class="model-bar" id="modelBar">
+      <div class="spinner"></div><span id="modelStatus">加载模型中…</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="section">
+      <div class="section-head">📊 实时统计 <span id="procTime" class="proc-time">--ms</span></div>
+      <div class="section-body">
+        <div class="stat-row"><span>🚗 机动车</span><span class="stat-val motor" id="countMotor">0</span></div>
+        <div class="stat-row"><span>🛵 非机动车</span><span class="stat-val nonmotor" id="countNonMotor">0</span></div>
+        <div class="stat-row"><span>🚶 行人</span><span class="stat-val ped" id="countPed">0</span></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-head">⚠ 事件日志 <span style="color:var(--dim);font-size:10px" id="alertCount">0</span></div>
+      <div class="section-body" id="alertList" style="max-height:180px;overflow-y:auto">
+        <div style="color:var(--dim);font-size:11px">暂无事件</div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-head">🎯 区域管理</div>
+      <div class="section-body">
+        <div class="zone-legend"><span><i class="pedestrian"></i>步行区</span><span><i class="noentry"></i>禁行区</span></div>
+        <div class="btn-group">
+          <button class="btn accent" id="btnDrawPed">画步行区</button>
+          <button class="btn warn" id="btnDrawNoEntry">画禁行区</button>
+          <button class="btn" id="btnClearZones">清除全部</button>
+        </div>
+        <div class="zone-hint" id="zoneHint">点击「画步行区」后在画面上点四个角</div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-head">📷 数据源</div>
+      <div class="section-body">
+        <div class="btn-group">
+          <label class="file-label btn accent" for="fileInput">📂 选择图片</label>
+          <input type="file" id="fileInput" accept="image/*,video/*" multiple>
+          <label class="file-label btn" for="testImport" style="cursor:pointer;border-color:var(--amber);color:var(--amber)">＋ 导入测试图</label>
+          <input type="file" id="testImport" accept="image/*" multiple style="display:none">
+          <button class="btn" id="btnCamera">📹 摄像头</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <select id="demoSelect" style="flex:1;background:var(--panel);color:var(--text);border:1px solid var(--border);font:10px var(--mono);padding:4px 6px;border-radius:3px">
+            <option value="demo/scene1.png">AI·十字路口</option>
+            <option value="demo/scene2.png">AI·拥堵车流</option>
+            <option value="demo/scene3.png">AI·市场街道</option>
+            <option value="demo/scene4.png">AI·林荫大道</option>
+            <option value="demo/real1.jpg">实拍·东京街景</option>
+            <option value="demo/real2.jpg">实拍·城市通勤</option>
+          </select>
+          <button class="btn" id="btnDemo">加载</button>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" id="toggleBox" checked><label for="toggleBox">显示检测框</label>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" id="toggleZone" checked><label for="toggleZone">显示区域</label>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" id="toggleDebug"><label for="toggleDebug">🐛 调试：显示全部原始检测</label>
+        </div>
+        <div id="debugDump" style="display:none;font-size:10px;font-family:var(--mono);line-height:1.5;max-height:200px;overflow-y:auto;border:1px solid var(--border);padding:6px;margin-top:4px;color:var(--text);word-break:break-all"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="env-check.js?v=1"></script>
+<script src="tf.min.js"></script>
+<script src="coco-ssd.min.js"></script>
+<script src="detect-core.js?v=4"></script>
+<script>
+/* 主脚本能否被内核解析，由 env-check.js 的看门狗读取此标记判断 */
+window.__mainBooted = true;
+/* ── 状态 ──────────────────────────────── */
+const state = {
+  model: null,
+  image: null,        // HTMLImageElement or HTMLVideoElement
+  imgW: 0, imgH: 0,
+  detections: [],
+  zones: { pedestrian: [], noentry: [] },
+  drawing: null,      // 'pedestrian' | 'noentry' | null
+  drawPts: [],
+  alerts: [],
+  alertId: 0,
+  totalMotor: 0, totalNonMotor: 0, totalPed: 0,
+  lastCenters: new Map(), // track_id → {x,y}
+  trackNext: 0,
+  cameraStream: null,
+  animating: false,
+  fpsTimes: []
+};
+
+/* ── 元素引用 ──────────────────────────── */
+const $ = id => document.getElementById(id);
+const canvas = $('mainCanvas');
+const ctx = canvas.getContext('2d');
+const wrap = $('canvasWrap');
+
+/* ── 模型加载 ──────────────────────────── */
+// 纯离线交付：绝不回退 CDN。断网时 fetch 既不成功也不报错，会永远停在"加载中"，
+// 所以每一步都加超时，失败就明确报错，不留转圈。
+function withTimeout(p, ms, tag) {
+  return Promise.race([
+    p,
+    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout:' + tag)), ms))
+  ]);
+}
+async function loadModel() {
+  const t0 = performance.now();
+  $('modelStatus').textContent = '初始化推理引擎…';
+  await withTimeout(tf.ready(), 30000, 'tfjs');
+  const backend = tf.getBackend();
+  state.tier = 'none';
+  // 真实渲染器：Edge 关掉硬件加速后 backend 仍是 webgl 但走 SwiftShader，速度差几十倍
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl');
+    const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    state.renderer = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)).slice(0, 60) : 'unknown';
+  } catch { state.renderer = 'n/a'; }
+  // SwiftShader 属于软件模拟，与 CPU 一样不能承受 5 遍分块推理
+  state.cpu = backend !== 'webgl' || /swiftshader|software|basic render/i.test(state.renderer);
+
+  const fail = (why) => {
+    window.__modelFailed = true;
+    $('modelBar').innerHTML = '<span style="color:var(--red)">✕</span> <span>模型加载失败（' + why + '）。请确认在解压后的文件夹里运行，勿在压缩包里直接打开。</span>';
+    $('statusBadge').textContent = '模型不可用';
+    $('statusBadge').className = 'badge live';
+    throw new Error(why);
+  };
+  // 实时显示已耗时，避免"看起来像卡死"
+  const tick = setInterval(() => {
+    const el = $('modelStatus');
+    if (el && el.dataset.stage) el.textContent = el.dataset.stage + ' · ' + ((performance.now() - t0) / 1000).toFixed(1) + 's';
+  }, 300);
+  const stage = (txt) => { const el = $('modelStatus'); if (el) { el.dataset.stage = txt; el.textContent = txt + ' · 0.0s'; } };
+
+  // 分两级：先 18MB 的 Lite 版让页面立刻可用，再后台换 67MB 全量版提升非机动车召回。
+  // 之前先等全量版，慢机器上要转几十秒才动，看起来就是"卡死"。
+  const setBar = (color, label) => {
+    $('modelBar').innerHTML = '<span style="color:' + color + '">●</span> <span>' + label
+      + ' · ' + backend.toUpperCase() + (state.cpu ? ' · 建议开启浏览器硬件加速' : '') + ' · 本地推理</span>';
+  };
+  try {
+    stage('加载 Lite 模型 18MB…');
+    state.model = await withTimeout(cocoSsd.load({ modelUrl: 'model/model.json' }), 120000, 'lite');
+    state.tier = 'lite';
+    // Lite 版分数偏低，阈值由 detectAndRender 按 tier 自动取 0.15
+    setBar('var(--amber)', 'COCO-SSD · Lite 版');
+    window.__modelReady = true;
+    $('statusBadge').textContent = '就绪';
+    $('statusBadge').className = 'badge offline';
+    clearInterval(tick);
+    if (state.image) detectAndRender();
+  } catch (e) {
+    clearInterval(tick);
+    fail('Lite 版：' + String((e && e.message) || e).slice(0, 50));
+    return;
+  }
+
+  // 后台升级全量版，失败就保持 Lite，不影响已可用的页面
+  (async () => {
+    // CPU/软件渲染下实测 Lite 反而更优：每帧 14s vs 全量 25s，
+    // 且 scene1 整图召回 Lite@0.15 = 10/5/12 高于全量 8/4/14，因此不升级
+    if (state.cpu) {
+      const el0 = $('modelStatus');
+      if (el0) el0.textContent = 'GPU 加速不可用，已用轻量模型保证速度';
+      console.log('[upgrade] skipped: CPU/software rendering');
+      return;
+    }
+    try {
+      const el = $('modelStatus');
+      const up = setInterval(() => {
+        if (state.tier !== 'lite') return clearInterval(up);
+        if (el && el.dataset.upStage) el.textContent = el.dataset.upStage + ' · ' + ((performance.now() - t0) / 1000).toFixed(0) + 's';
+      }, 500);
+      const probe = await withTimeout(fetch('model_full/model.json', { method: 'HEAD' }), 10000, 'probe');
+      if (!probe.ok) { clearInterval(up); return; }
+      if (el) { el.dataset.upStage = '正在后台升级全量版 67MB…'; el.textContent = el.dataset.upStage; }
+      const full = await withTimeout(cocoSsd.load({ modelUrl: 'model_full/model.json' }), 180000, 'full');
+      clearInterval(up);
+      state.model = full;
+      state.tier = 'full';
+      setBar('var(--green)', 'COCO-SSD · MobileNetV2 全量版');
+      const st2 = $('modelStatus'); if (st2) { st2.dataset.upStage = ''; st2.textContent = ''; }
+      console.log('[upgrade] full model ready, total ' + ((performance.now() - t0) / 1000).toFixed(1) + 's');
+      if (state.image) detectAndRender();
+    } catch (e) {
+      console.warn('[upgrade] skipped:', e.message);
+    }
+  })();
+  const secs = ((performance.now() - t0) / 1000).toFixed(1);
+  $('statusBadge').textContent = '就绪';
+  $('statusBadge').className = 'badge offline';
+  console.log('[load] backend=' + backend + ' elapsed=' + secs + 's');
+}
+
+/* ── 分类映射 ──────────────────────────── */
+const MOTOR = new Set(['car','truck','bus','train','van','suv']);
+const NONMOTOR = new Set(['bicycle','motorcycle','motorbike','scooter','bike','moped']);
+const PEDESTRIAN = new Set(['person','pedestrian']);
+function classify(cocoClass) {
+  if (MOTOR.has(cocoClass)) return 'motor';
+  if (NONMOTOR.has(cocoClass)) return 'nonmotor';
+  if (PEDESTRIAN.has(cocoClass)) return 'pedestrian';
+  return null;
+}
+
+/* ── 区域绘制 ──────────────────────────── */
+function startDraw(type) {
+  state.drawing = type;
+  state.drawPts = [];
+  $('zoneHint').textContent = type==='pedestrian' ? '在画面上点步行区的顶点 · 右键结束' : '在画面上点禁行区的顶点 · 右键结束';
+  canvas.style.cursor = 'crosshair';
+}
+$('btnDrawPed').onclick = () => startDraw('pedestrian');
+$('btnDrawNoEntry').onclick = () => startDraw('noentry');
+$('btnClearZones').onclick = () => {
+  state.zones = { pedestrian: [], noentry: [] };
+  $('zoneHint').textContent = '区域已清除';
+  if (state.image) renderFrame();
+};
+
+canvas.addEventListener('click', (e) => {
+  if (!state.drawing || !state.image) return;
+  const r = canvas.getBoundingClientRect();
+  const sx = canvas.width / r.width;
+  const sy = canvas.height / r.height;
+  const x = (e.clientX - r.left) * sx;
+  const y = (e.clientY - r.top) * sy;
+  state.drawPts.push({x, y});
+  renderFrame();
+  // draw dots
+  ctx.fillStyle = state.drawing==='pedestrian'?'#00f088':'#ff3355';
+  state.drawPts.forEach(p => { ctx.beginPath(); ctx.arc(p.x,p.y,4,0,6.28); ctx.fill(); });
+  if (state.drawPts.length > 1) {
+    ctx.strokeStyle = state.drawing==='pedestrian'?'rgba(0,240,136,.6)':'rgba(255,51,85,.6)';
+    ctx.lineWidth = 1.5; ctx.setLineDash([6,4]);
+    ctx.beginPath(); ctx.moveTo(state.drawPts[0].x,state.drawPts[0].y);
+    for (let i=1;i<state.drawPts.length;i++) ctx.lineTo(state.drawPts[i].x,state.drawPts[i].y);
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+});
+canvas.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  if (!state.drawing) return;
+  if (state.drawPts.length < 3) { state.drawPts = []; state.drawing = null; canvas.style.cursor = ''; renderFrame(); $('zoneHint').textContent = '至少点 3 个顶点，已取消'; return; }
+  state.zones[state.drawing] = [...state.drawPts];
+  state.drawPts = [];
+  const label = state.drawing==='pedestrian'?'步行区':'禁行区';
+  $('zoneHint').textContent = label + '已保存（' + state.zones[state.drawing].length + ' 个顶点）';
+  state.drawing = null;
+  canvas.style.cursor = '';
+  renderFrame();
+});
+
+/* ── 区域碰撞检测 ──────────────────────── */
+function pointInPolygon(px, py, poly) {
+  let inside = false;
+  for (let i=0,j=poly.length-1;i<poly.length;j=i++) {
+    const xi=poly[i].x,yi=poly[i].y, xj=poly[j].x,yj=poly[j].y;
+    if ((yi>py)!==(yj>py) && px<(xj-xi)*(py-yi)/(yj-yi)+xi) inside=!inside;
+  }
+  return inside;
+}
+function bboxInZone(bbox, zone) {
+  if (!zone || zone.length < 3) return false;
+  const cx = bbox[0] + bbox[2]/2, cy = bbox[1] + bbox[3]/2;
+  return pointInPolygon(cx, cy, zone);
+}
+
+/* ── 事件记录 ──────────────────────────── */
+function addAlert(type, detail) {
+  const now = new Date();
+  const time = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+  state.alerts.unshift({id:++state.alertId,type,detail,time});
+  if (state.alerts.length > 50) state.alerts.length = 50;
+  renderAlerts();
+}
+function renderAlerts() {
+  const list = $('alertList');
+  if (!state.alerts.length) { list.innerHTML = '<div style="color:var(--dim);font-size:11px">暂无事件</div>'; $('alertCount').textContent = '0'; return; }
+  $('alertCount').textContent = state.alerts.length;
+  list.innerHTML = state.alerts.slice(0,20).map(a =>
+    `<div class="alert-row">
+      <span class="alert-dot ${a.type==='noentry'?'red':'amber'}"></span>
+      <span style="flex:1"><b style="color:var(--dim)">${a.time}</b> ${a.detail}</span>
+    </div>`
+  ).join('');
+}
+
+/* ── 速度估算（帧间位移）───────────────── */
+const SPEED_THRESHOLD_LOOSE = 12; // 宽松：轻微位移也算快速
+function estimateSpeed(det) {
+  const cx = det.bbox[0] + det.bbox[2]/2;
+  const cy = det.bbox[1] + det.bbox[3]/2;
+  const cls = classify(det.class);
+  if (cls !== 'nonmotor') return { speed: 0, id: null };
+  let bestId = null, bestDist = 160;
+  for (const [id, pt] of state.lastCenters) {
+    const d = Math.hypot(cx-pt.x, cy-pt.y);
+    if (d < bestDist) { bestDist = d; bestId = id; }
+  }
+  return { speed: bestId ? bestDist : 0, id: bestId };
+}
+
+/* ── 检测 + 渲染 ────────────────────────── */
+async function detectAndRender() {
+  if (!state.model || !state.image) return;
+  const t0 = performance.now();
+  // 检测阈值：Lite 版分数偏低，需更低阈值才能保住非机动车召回（实测见 README）
+  const defThr = state.tier === 'full' ? '0.30' : '0.15';
+  const minScore = parseFloat((new URLSearchParams(location.search)).get('thresh') || defThr);
+  state.minScore = minScore;
+  let detections;
+  try {
+    // 修正版：整图 + 2x2 重叠分块推理 → 类别内 NMS，找回被跨类 NMS 吞掉的自行车/电动车
+    // 视频流只跑整图单遍（保帧率）；CPU 后端单遍约 5–25s，分块 5 遍慢到像卡死 → 不分块
+    const isVideo = !!state.image.videoWidth;
+    const useTiles = !isVideo && !state.cpu;
+    detections = await TrafficDetect.detect(state.model, state.image, { score: minScore, iou: 0.45, tiles: useTiles });
+  } catch(e) {
+    // 降级：官方 detect（存在跨类 NMS 缺陷，仅在修正版异常时兜底）
+    try {
+      detections = await state.model.detect(state.image, 200, Math.max(0.5, minScore));
+    } catch(e2) {
+      console.warn('detect failed:', e2.message);
+      return;
+    }
+  }
+  const ms = performance.now() - t0;
+  $('procTime').textContent = Math.round(ms)+'ms';
+  state.fpsTimes.push(performance.now());
+  while (state.fpsTimes.length && state.fpsTimes[0] < performance.now()-1000) state.fpsTimes.shift();
+  $('fpsLabel').textContent = state.fpsTimes.length + ' fps';
+
+  state.detections = detections;
+  renderFrame();
+
+  let motor=0, nonmotor=0, ped=0;
+  const debugDiv = document.getElementById('debugDump');
+  if (debugDiv && debugDiv.style.display !== 'none') {
+    debugDiv.innerHTML = '<b>原始检测输出 (' + detections.length + ' 个)</b><br>' +
+      detections.map(d => d.class + ' ' + (d.score*100).toFixed(1) + '% → ' + (classify(d.class)||'未分类')).join('<br>');
+  }
+  for (const d of detections) {
+    if (d.score < minScore) continue;
+    const cls = classify(d.class);
+    if (!cls) continue;
+    if (cls==='motor') motor++; else if (cls==='nonmotor') nonmotor++; else ped++;
+
+    // zone check
+    const inNoEntry = bboxInZone(d.bbox, state.zones.noentry);
+    const inPed = bboxInZone(d.bbox, state.zones.pedestrian);
+    if (inNoEntry && cls!=='pedestrian') {
+      const label = cls==='motor'?'机动车':'非机动车';
+      addAlert('noentry', label + '驶入禁行区 · 坐标('+Math.round(d.bbox[0])+','+Math.round(d.bbox[1])+') · 置信度'+(d.score*100).toFixed(0)+'%');
+    }
+    // non-motor in pedestrian zone → speed check
+    let est = { speed: 0, id: null };
+    if (inPed && cls==='nonmotor') {
+      est = estimateSpeed(d);
+      if (est.speed > 12) {
+        addAlert('speed', '非机动车高速穿过人群 · 位移' + Math.round(est.speed) + 'px');
+      }
+    }
+    // tracking update
+    if (cls === 'nonmotor') {
+      const cx = d.bbox[0] + d.bbox[2]/2;
+      const cy = d.bbox[1] + d.bbox[3]/2;
+      state.lastCenters.set(est.id || ++state.trackNext, {x:cx, y:cy});
+    }
+  }
+  // cleanup tracking
+  if (state.lastCenters.size > 40) {
+    const keys = [...state.lastCenters.keys()];
+    for (let i=0;i<keys.length-30;i++) state.lastCenters.delete(keys[i]);
+  }
+  state.totalMotor += motor; state.totalNonMotor += nonmotor; state.totalPed += ped;
+  $('countMotor').textContent = motor;
+  $('countNonMotor').textContent = nonmotor;
+  $('countPed').textContent = ped;
+}
+
+function renderFrame() {
+  if (!state.image) return;
+  canvas.width = state.imgW;
+  canvas.height = state.imgH;
+  ctx.drawImage(state.image, 0, 0, state.imgW, state.imgH);
+  drawZones();
+  drawDetections();
+}
+
+function drawZones() {
+  if (!$('toggleZone').checked) return;
+  for (const [type, color] of [['pedestrian','#00f088'],['noentry','#ff3355']]) {
+    const zone = state.zones[type];
+    if (!zone || zone.length < 3) continue;
+    ctx.fillStyle = color==='#00f088'?'rgba(0,240,136,.12)':'rgba(255,51,85,.12)';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2; ctx.setLineDash([8,3]);
+    ctx.beginPath(); ctx.moveTo(zone[0].x, zone[0].y);
+    for (let i=1;i<zone.length;i++) ctx.lineTo(zone[i].x, zone[i].y);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+    // label
+    const cx = zone.reduce((s,p)=>s+p.x,0)/zone.length;
+    const cy = zone.reduce((s,p)=>s+p.y,0)/zone.length;
+    ctx.fillStyle = color; ctx.font = 'bold 11px "JetBrains Mono",monospace';
+    ctx.fillText(type==='pedestrian'?'步行区':'禁行区', cx-20, cy);
+  }
+}
+
+function hexToRgba(hex, a) {
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function drawDetections() {
+  if (!$('toggleBox').checked) return;
+  const drawThr = (typeof state.minScore === 'number') ? state.minScore : 0.30;
+  for (const d of state.detections) {
+    if (d.score < drawThr) continue;
+    const cls = classify(d.class);
+    if (!cls) continue;
+    const [x,y,w,h] = d.bbox;
+    let color;
+    if (cls==='motor') color='#ff3355';
+    else if (cls==='nonmotor') color='#f0a030';
+    else color='#00f088';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = hexToRgba(color, 0.18);
+    ctx.fillRect(x, y, w, h);
+    const labels = {motor:'机动车',nonmotor:'非机动车',pedestrian:'行人'};
+    ctx.fillStyle = hexToRgba(color, 0.85);
+    const txt = labels[cls] + ' ' + (d.score*100).toFixed(0)+'%';
+    const tw = ctx.measureText(txt).width;
+    ctx.fillRect(x, y-18, tw+8, 18);
+    ctx.fillStyle = '#080c14';
+    ctx.fillText(txt, x+4, y-5);
+  }
+}
+
+/* ── 图片加载 ──────────────────────────── */
+function loadImageFile(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    state.image = img;
+    state.imgW = img.naturalWidth;
+    state.imgH = img.naturalHeight;
+    canvas.width = state.imgW;
+    canvas.height = state.imgH;
+    ctx.drawImage(img, 0, 0);
+    wrap.classList.add('has-image');
+    state.totalMotor=0;state.totalNonMotor=0;state.totalPed=0;state.alerts=[];
+    $('countMotor').textContent='0';$('countNonMotor').textContent='0';$('countPed').textContent='0';
+    renderAlerts();
+    detectAndRender();
+  };
+  img.src = url;
+}
+
+$('toggleDebug').addEventListener('change', function() {
+  document.getElementById('debugDump').style.display = this.checked ? 'block' : 'none';
+  if (this.checked && state.detections.length) detectAndRender();
+});
+$('fileInput').addEventListener('change', () => {
+  const files = $('fileInput').files;
+  if (files.length) loadImageFile(files[0]);
+});
+
+/* ── 拖放 ──────────────────────────────── */
+wrap.addEventListener('dragover', e => { e.preventDefault(); });
+wrap.addEventListener('drop', e => {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (file && (file.type.startsWith('image/') || file.type.startsWith('video/'))) loadImageFile(file);
+});
+
+/* ── 演示图 ────────────────────────────── */
+function loadDemoImage(src) {
+  const img = new Image();
+  img.onload = () => {
+    state.image = img;
+    state.imgW = img.naturalWidth;
+    state.imgH = img.naturalHeight;
+    canvas.width = state.imgW;
+    canvas.height = state.imgH;
+    ctx.drawImage(img, 0, 0);
+    wrap.classList.add('has-image');
+    state.totalMotor=0;state.totalNonMotor=0;state.totalPed=0;state.alerts=[];
+    $('countMotor').textContent='0';$('countNonMotor').textContent='0';$('countPed').textContent='0';
+    renderAlerts();
+    detectAndRender();
+  };
+  img.src = src;
+}
+$('btnDemo').onclick = () => { loadDemoImage($('demoSelect').value); };
+
+/* ── 评委自行导入测试图 ────────────────── */
+$('testImport').addEventListener('change', () => {
+  const sel = $('demoSelect');
+  let added = 0;
+  for (const file of $('testImport').files) {
+    const label = file.name.length > 28 ? file.name.slice(0,25)+'…' : file.name;
+    const url = URL.createObjectURL(file);
+    const opt = document.createElement('option');
+    opt.value = url;
+    opt.textContent = '🔹 ' + label;
+    sel.appendChild(opt);
+    added++;
+  }
+  if (added) { sel.value = sel.lastChild.value; loadDemoImage(sel.value); }
+  $('testImport').value = '';
+});
+
+/* ── 摄像头 ────────────────────────────── */
+$('btnCamera').onclick = async () => {
+  if (state.cameraStream) {
+    state.cameraStream.getTracks().forEach(t=>t.stop());
+    state.cameraStream = null;
+    state.image = null;
+    state.animating = false;
+    $('btnCamera').textContent = '📹 摄像头';
+    $('statusBadge').textContent = '就绪';
+    $('statusBadge').className = 'badge offline';
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({video:{width:640,height:480}});
+    state.cameraStream = stream;
+    const video = document.createElement('video');
+    video.srcObject = stream;
+    video.play();
+    state.image = video;
+    video.addEventListener('loadeddata', () => {
+      state.imgW = video.videoWidth;
+      state.imgH = video.videoHeight;
+      wrap.classList.add('has-image');
+      state.totalMotor=0;state.totalNonMotor=0;state.totalPed=0;state.alerts=[];
+      renderAlerts();
+      $('statusBadge').textContent = '实时';
+      $('statusBadge').className = 'badge live';
+      $('btnCamera').textContent = '⏹ 停止摄像头';
+      if (!state.animating) {
+        state.animating = true;
+        (function loop() {
+          if (!state.animating || !state.cameraStream) return;
+          detectAndRender().then(() => requestAnimationFrame(loop));
+        })();
+      }
+    });
+  } catch(e) {
+    alert('摄像头不可用: ' + e.message);
+  }
+};
+
+/* ── 启动 ──────────────────────────────── */
+loadModel().catch(e => {
+  // loadModel 内部已给出具体原因，这里只兜底未捕获的情况，别覆盖成模糊的"请检查网络"
+  if ($('modelBar').querySelector('.spinner')) {
+    $('modelBar').innerHTML = '<span style="color:var(--red)">✕ 模型加载失败：' + String((e && e.message) || e).slice(0, 60) + '</span>';
+  }
+  console.error(e);
+});
+</script>
+</body>
+</html>
