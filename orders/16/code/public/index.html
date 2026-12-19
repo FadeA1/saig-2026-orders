@@ -247,15 +247,15 @@
   .npchat .turn .tx{display:inline-block;max-width:86%;background:var(--pink-soft);padding:8px 13px;border-radius:16px;border-bottom-left-radius:6px;font-size:13.5px}
   .npchat .turn.peer{align-self:flex-end;text-align:right}
   .npchat .turn.peer .tx{text-align:left;background:var(--green-soft);border-bottom-left-radius:16px;border-bottom-right-radius:6px}
+  .npchat .turn.p-lively .tx{background:var(--pink-soft)}
   .npchat .turn.p-steady .tx{background:var(--green-soft)}
   .npchat .turn.p-concise .tx{background:var(--slate-soft)}
   @media (max-width:640px){
     .wrap{padding:16px 14px 44px}
     .mestage,.chat,.sayrow,.chips,.pacerow{padding-left:16px;padding-right:16px}
     .card > h2{padding-left:16px;padding-right:16px}
-    .tabs,.sec,.page{margin-left:16px;margin-right:16px}
-    .tabs{margin:0;padding-left:16px;padding-right:16px}
-    .pendhint,.viewnote{margin-left:16px;margin-right:16px}
+    .sec,.page,.pendhint,.viewnote{margin-left:16px;margin-right:16px}
+    .tabs{padding-left:16px;padding-right:16px}
     .page{padding:18px 18px 14px}
     .custom .bd,.ai .bd,.shelf .bd{padding-left:16px;padding-right:16px}
   }
@@ -303,9 +303,9 @@
       <div class="viewnote" id="viewNote"><span id="viewNoteTx">正在回看历史日记（只读）</span><button class="btn sm" id="btnBackNow" type="button">回到当前</button></div>
       <div class="page" id="page">
         <svg class="snout" viewBox="0 0 64 56" aria-hidden="true">
-          <ellipse cx="32" cy="28" rx="28" ry="22" fill="#fbe3ea" stroke="#e86a92" stroke-width="2"/>
-          <ellipse cx="22" cy="28" rx="4.2" ry="6.5" fill="#b83c66" transform="rotate(-12 22 28)"/>
-          <ellipse cx="42" cy="28" rx="4.2" ry="6.5" fill="#b83c66" transform="rotate(12 42 28)"/>
+          <ellipse cx="32" cy="28" rx="28" ry="22" fill="#f9e7ee" stroke="#e86a92" stroke-width="2"/>
+          <ellipse cx="22" cy="28" rx="4.2" ry="6.5" fill="#b23a67" transform="rotate(-12 22 28)"/>
+          <ellipse cx="42" cy="28" rx="4.2" ry="6.5" fill="#b23a67" transform="rotate(12 42 28)"/>
         </svg>
         <div class="date" id="dDate"></div>
         <h3 id="dTitle"></h3>
@@ -543,7 +543,7 @@ function renderMe() {
   $('#meTag').textContent = p.name;
 }
 function negTurnsHTML(m, live) {
-  return (m.lines || []).map((l) => `<div class="turn${live ? ' play' : ''}"><div class="who who-p-${esc(l.personality)}">${esc(l.who)}<small>${esc(l.personalityName)}</small></div><div class="tx">${sayHTML(l.text)}</div></div>`).join('');
+  return (m.lines || []).map((l) => `<div class="turn ${l.side === 'peer' ? 'peer' : 'me'} p-${esc(l.personality)}${live ? ' play' : ''}"><div class="who who-p-${esc(l.personality)}">${esc(l.who)}<small>${esc(l.personalityName)}</small></div><div class="tx">${sayHTML(l.text)}</div></div>`).join('');
 }
 function negBlockHTML(m, live) {
   if (live) return `<div class="negblock" id="negNow"><div class="nbhead"><b>${esc(S.me.name)}</b> 去找 <b>${esc(m.peerName || '阿墨')}</b> 商量了，去「商量现场」看它俩聊…</div></div>`;
@@ -738,7 +738,7 @@ async function chatNegotiate(text, opts = {}) {
   const nc = $('#npChat');
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   for (const l of pre.diary.lines) {
-    nc.insertAdjacentHTML('beforeend', `<div class="turn play"><div class="who who-p-${esc(l.personality)}">${esc(l.who)}<small>${esc(l.personalityName)}</small></div><div class="tx">${sayHTML(l.text)}</div></div>`);
+    nc.insertAdjacentHTML('beforeend', `<div class="turn play ${l.side === 'peer' ? 'peer' : 'me'} p-${esc(l.personality)}"><div class="who who-p-${esc(l.personality)}">${esc(l.who)}<small>${esc(l.personalityName)}</small></div><div class="tx">${sayHTML(l.text)}</div></div>`);
     nc.scrollTop = nc.scrollHeight;
     if (!reduceMotion()) await sleep(pace().turn);
   }
@@ -799,7 +799,7 @@ function drawShare() {
   const d = S.diary; const cv = $('#cv'); const ctx = cv.getContext('2d');
   const P = pal(); const dark = theme() === 'dark';
   const W = cv.width, H = cv.height; const meP = S.me.personality; const col = P[meP] || P.lively;
-  const bandInk = dark ? '#2a1e26' : '#ffffff';
+  const bandInk = dark ? '#2b1c24' : '#ffffff';
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = P.cream; ctx.fillRect(0, 0, W, H);
   // 顶部性格色带

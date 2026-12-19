@@ -264,7 +264,7 @@ serve({
       if (body.fromChat) {
         db.pending = null;
         db.chat = [...(db.chat || []), { by: 'neg', at: new Date().toISOString(), peerName, peerPersonality: peerP, aiUsed,
-          lines: r.neg.turns.map((t) => ({ who: t.who, personality: t.personality, personalityName: t.personalityName, text: t.text })),
+          lines: r.neg.turns.map((t) => ({ who: t.who, side: t.side, personality: t.personality, personalityName: t.personalityName, text: t.text })),
           decisions: r.diary.decisions }].slice(-30);
       }
       return { diary: r.diary, savedId: saved.id, aiUsed };
