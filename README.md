@@ -1,5 +1,7 @@
 # SAIG 2026 · 参赛交付仓库（比赛专用 · public）
 
+> **仓库地址**：https://github.com/FadeA1/saig-2026-orders （Public）
+>
 > 本仓库为 **SAIG 比赛专用**，公开可访问；用于提交赛题编号 `#24 文化活动策划和报名助手` 及其它已完成订单的完整源码、文档、测试与截图。
 > 对应提交视频第 4 段（Git 与 GitHub）：本地 `git log` 的最新 commit 即本仓库 `main` 分支的最新 commit。
 

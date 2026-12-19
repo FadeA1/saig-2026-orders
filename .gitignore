@@ -12,3 +12,7 @@ _tmp_*.mjs
 orders/24/video/frames/
 orders/24/video/_concat.txt
 orders/24/video/shots/
+
+# 录制试验帧与临时标记文件
+orders/17/record-test/
+*.miora
