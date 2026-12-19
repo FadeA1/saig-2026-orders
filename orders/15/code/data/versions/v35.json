@@ -1,0 +1,911 @@
+{
+  "v": 1,
+  "seed": 20261215,
+  "createdAt": "2026-12-19T02:24:27.748Z",
+  "helpers": [
+    {
+      "id": "h01",
+      "name": "糯米",
+      "building": "松风2栋",
+      "tag": "爱顺路",
+      "busy": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "willingness": 83,
+      "credit": 69,
+      "capacity": 4,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h02",
+      "name": "芝麻",
+      "building": "松风4栋",
+      "tag": "手速快",
+      "busy": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "willingness": 46,
+      "credit": 73,
+      "capacity": 3,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h03",
+      "name": "团子",
+      "building": "梧桐1栋",
+      "tag": "午休有空",
+      "busy": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "willingness": 80,
+      "credit": 94,
+      "capacity": 2,
+      "taken": 2,
+      "takenSlots": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": "h04",
+      "name": "豆包",
+      "building": "梧桐3栋",
+      "tag": "晚课结束晚",
+      "busy": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "willingness": 68,
+      "credit": 84,
+      "capacity": 2,
+      "taken": 2,
+      "takenSlots": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "id": "h05",
+      "name": "芋圆",
+      "building": "荷塘1栋",
+      "tag": "早八在",
+      "busy": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "willingness": 81,
+      "credit": 97,
+      "capacity": 4,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h06",
+      "name": "桃酥",
+      "building": "松风1栋",
+      "tag": "周末常在",
+      "busy": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "willingness": 86,
+      "credit": 71,
+      "capacity": 3,
+      "taken": 1,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h07",
+      "name": "年糕",
+      "building": "荷塘2栋",
+      "tag": "爱跑腿",
+      "busy": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "willingness": 56,
+      "credit": 77,
+      "capacity": 1,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h08",
+      "name": "米糕",
+      "building": "梧桐2栋",
+      "tag": "图书馆党",
+      "busy": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "willingness": 54,
+      "credit": 85,
+      "capacity": 4,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h09",
+      "name": "春卷",
+      "building": "松风3栋",
+      "tag": "夜猫子",
+      "busy": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "willingness": 62,
+      "credit": 73,
+      "capacity": 1,
+      "taken": 1,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h10",
+      "name": "汤圆",
+      "building": "荷塘3栋",
+      "tag": "饭点方便",
+      "busy": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true
+      ],
+      "willingness": 74,
+      "credit": 78,
+      "capacity": 3,
+      "taken": 2,
+      "takenSlots": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h11",
+      "name": "粽子",
+      "building": "梧桐4栋",
+      "tag": "午后才起",
+      "busy": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "willingness": 80,
+      "credit": 70,
+      "capacity": 4,
+      "taken": 1,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": "h12",
+      "name": "凉粉",
+      "building": "教学楼",
+      "tag": "课间顺路",
+      "busy": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "willingness": 84,
+      "credit": 75,
+      "capacity": 2,
+      "taken": 1,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "text": "帮我把一食堂的午饭带到荷塘2栋楼下",
+      "building": "荷塘2栋",
+      "slot": 2,
+      "type": "带饭",
+      "id": "r01",
+      "status": "assigned",
+      "acceptor": "h04",
+      "rounds": [
+        {
+          "round": 1,
+          "asked": [
+            {
+              "id": "h05",
+              "name": "芋圆",
+              "total": 91.4,
+              "outcome": "declined",
+              "declineWhy": "来回太远，怕耽误你时间",
+              "why": "距离: 从荷塘1栋到荷塘2栋约 150 米，得 30.6 分；空闲: 12:00–14:00 这个时段空着、今天还剩 4 单额度，得 30 分；意愿: 帮忙意愿 81（满分 100），得 16.2 分；信用: 信用 97（满分 100），得 14.6 分 → 合计 91.4 分"
+            },
+            {
+              "id": "h07",
+              "name": "年糕",
+              "total": 87.8,
+              "outcome": "declined",
+              "declineWhy": "刚接了别的单，腾不出手",
+              "why": "距离: 从荷塘2栋到荷塘2栋约 0 米，得 35 分；空闲: 12:00–14:00 这个时段空着、今天还剩 1 单额度，得 30 分；意愿: 帮忙意愿 56（满分 100），得 11.2 分；信用: 信用 77（满分 100），得 11.6 分 → 合计 87.8 分"
+            },
+            {
+              "id": "h04",
+              "name": "豆包",
+              "total": 85,
+              "outcome": "accepted",
+              "declineWhy": null,
+              "why": "距离: 从梧桐3栋到荷塘2栋约 212 米，得 28.8 分；空闲: 12:00–14:00 这个时段空着、今天还剩 2 单额度，得 30 分；意愿: 帮忙意愿 68（满分 100），得 13.6 分；信用: 信用 84（满分 100），得 12.6 分 → 合计 85 分"
+            }
+          ],
+          "note": "豆包 接了",
+          "accepted": {
+            "id": "h04",
+            "name": "豆包",
+            "total": 85
+          }
+        }
+      ],
+      "askedIds": [
+        "h05",
+        "h07",
+        "h04"
+      ],
+      "createdAt": null
+    },
+    {
+      "text": "快递驿站有个小包裹，帮我取到梧桐3栋",
+      "building": "梧桐3栋",
+      "slot": 5,
+      "type": "取快递",
+      "id": "r02",
+      "status": "assigned",
+      "acceptor": "h11",
+      "rounds": [
+        {
+          "round": 1,
+          "asked": [
+            {
+              "id": "h04",
+              "name": "豆包",
+              "total": 91.2,
+              "outcome": "declined",
+              "declineWhy": "来回太远，怕耽误你时间",
+              "why": "距离: 从梧桐3栋到梧桐3栋约 0 米，得 35 分；空闲: 18:00–20:00 这个时段空着、今天还剩 1 单额度，得 30 分；意愿: 帮忙意愿 68（满分 100），得 13.6 分；信用: 信用 84（满分 100），得 12.6 分 → 合计 91.2 分"
+            },
+            {
+              "id": "h10",
+              "name": "汤圆",
+              "total": 87.1,
+              "outcome": "declined",
+              "declineWhy": "刚接了别的单，腾不出手",
+              "why": "距离: 从荷塘3栋到梧桐3栋约 150 米，得 30.6 分；空闲: 18:00–20:00 这个时段空着、今天还剩 3 单额度，得 30 分；意愿: 帮忙意愿 74（满分 100），得 14.8 分；信用: 信用 78（满分 100），得 11.7 分 → 合计 87.1 分"
+            },
+            {
+              "id": "h11",
+              "name": "粽子",
+              "total": 87.1,
+              "outcome": "accepted",
+              "declineWhy": null,
+              "why": "距离: 从梧桐4栋到梧桐3栋约 150 米，得 30.6 分；空闲: 18:00–20:00 这个时段空着、今天还剩 4 单额度，得 30 分；意愿: 帮忙意愿 80（满分 100），得 16 分；信用: 信用 70（满分 100），得 10.5 分 → 合计 87.1 分"
+            }
+          ],
+          "note": "粽子 接了",
+          "accepted": {
+            "id": "h11",
+            "name": "粽子",
+            "total": 87.1
+          }
+        }
+      ],
+      "askedIds": [
+        "h04",
+        "h10",
+        "h11"
+      ],
+      "createdAt": null
+    },
+    {
+      "text": "下午两点前把打印好的材料从图书馆送到教学楼",
+      "building": "教学楼",
+      "slot": 3,
+      "type": "送文件",
+      "id": "r03",
+      "status": "assigned",
+      "acceptor": "h12",
+      "rounds": [
+        {
+          "round": 1,
+          "asked": [
+            {
+              "id": "h12",
+              "name": "凉粉",
+              "total": 93.1,
+              "outcome": "accepted",
+              "declineWhy": null,
+              "why": "距离: 从教学楼到教学楼约 0 米，得 35 分；空闲: 14:00–16:00 这个时段空着、今天还剩 2 单额度，得 30 分；意愿: 帮忙意愿 84（满分 100），得 16.8 分；信用: 信用 75（满分 100），得 11.3 分 → 合计 93.1 分"
+            }
+          ],
+          "note": "凉粉 接了",
+          "accepted": {
+            "id": "h12",
+            "name": "凉粉",
+            "total": 93.1
+          }
+        }
+      ],
+      "askedIds": [
+        "h12"
+      ],
+      "createdAt": null
+    },
+    {
+      "text": "晚上帮我从松风1栋带一杯热豆浆到图书馆",
+      "building": "图书馆",
+      "slot": 6,
+      "type": "带饭",
+      "id": "r04",
+      "status": "assigned",
+      "acceptor": "h04",
+      "rounds": [
+        {
+          "round": 1,
+          "asked": [
+            {
+              "id": "h12",
+              "name": "凉粉",
+              "total": 88.7,
+              "outcome": "declined",
+              "declineWhy": "这个时段临时有事，走不开",
+              "why": "距离: 从教学楼到图书馆约 150 米，得 30.6 分；空闲: 20:00–22:00 这个时段空着、今天还剩 1 单额度，得 30 分；意愿: 帮忙意愿 84（满分 100），得 16.8 分；信用: 信用 75（满分 100），得 11.3 分 → 合计 88.7 分"
+            },
+            {
+              "id": "h11",
+              "name": "粽子",
+              "total": 87.1,
+              "outcome": "declined",
+              "declineWhy": "刚接了别的单，腾不出手",
+              "why": "距离: 从梧桐4栋到图书馆约 150 米，得 30.6 分；空闲: 20:00–22:00 这个时段空着、今天还剩 3 单额度，得 30 分；意愿: 帮忙意愿 80（满分 100），得 16 分；信用: 信用 70（满分 100），得 10.5 分 → 合计 87.1 分"
+            },
+            {
+              "id": "h04",
+              "name": "豆包",
+              "total": 85,
+              "outcome": "accepted",
+              "declineWhy": null,
+              "why": "距离: 从梧桐3栋到图书馆约 212 米，得 28.8 分；空闲: 20:00–22:00 这个时段空着、今天还剩 1 单额度，得 30 分；意愿: 帮忙意愿 68（满分 100），得 13.6 分；信用: 信用 84（满分 100），得 12.6 分 → 合计 85 分"
+            }
+          ],
+          "note": "豆包 接了",
+          "accepted": {
+            "id": "h04",
+            "name": "豆包",
+            "total": 85
+          }
+        }
+      ],
+      "askedIds": [
+        "h12",
+        "h11",
+        "h04"
+      ],
+      "createdAt": null
+    },
+    {
+      "text": "早上帮我把落在松风4栋的课本带到梧桐1栋",
+      "building": "梧桐1栋",
+      "slot": 0,
+      "type": "送文件",
+      "id": "r05",
+      "status": "assigned",
+      "acceptor": "h03",
+      "rounds": [
+        {
+          "round": 1,
+          "asked": [
+            {
+              "id": "h03",
+              "name": "团子",
+              "total": 95.1,
+              "outcome": "accepted",
+              "declineWhy": null,
+              "why": "距离: 从梧桐1栋到梧桐1栋约 0 米，得 35 分；空闲: 08:00–10:00 这个时段空着、今天还剩 2 单额度，得 30 分；意愿: 帮忙意愿 80（满分 100），得 16 分；信用: 信用 94（满分 100），得 14.1 分 → 合计 95.1 分"
+            }
+          ],
+          "note": "团子 接了",
+          "accepted": {
+            "id": "h03",
+            "name": "团子",
+            "total": 95.1
+          }
+        }
+      ],
+      "askedIds": [
+        "h03"
+      ],
+      "createdAt": null
+    },
+    {
+      "text": "帮我从圆通驿站取两箱书到松风3栋",
+      "building": "松风3栋",
+      "slot": 4,
+      "type": "取快递",
+      "id": "r06",
+      "status": "assigned",
+      "acceptor": "h09",
+      "rounds": [
+        {
+          "round": 1,
+          "asked": [
+            {
+              "id": "h09",
+              "name": "春卷",
+              "total": 88.4,
+              "outcome": "accepted",
+              "declineWhy": null,
+              "why": "距离: 从松风3栋到松风3栋约 0 米，得 35 分；空闲: 16:00–18:00 这个时段空着、今天还剩 1 单额度，得 30 分；意愿: 帮忙意愿 62（满分 100），得 12.4 分；信用: 信用 73（满分 100），得 11 分 → 合计 88.4 分"
+            }
+          ],
+          "note": "春卷 接了",
+          "accepted": {
+            "id": "h09",
+            "name": "春卷",
+            "total": 88.4
+          }
+        }
+      ],
+      "askedIds": [
+        "h09"
+      ],
+      "createdAt": null
+    },
+    {
+      "text": "中午帮我去一食堂排份牛肉面带回来",
+      "building": "梧桐4栋",
+      "slot": 1,
+      "type": "带饭",
+      "id": "r07",
+      "status": "assigned",
+      "acceptor": "h10",
+      "rounds": [
+        {
+          "round": 1,
+          "asked": [
+            {
+              "id": "h10",
+              "name": "汤圆",
+              "total": 85.3,
+              "outcome": "accepted",
+              "declineWhy": null,
+              "why": "距离: 从荷塘3栋到梧桐4栋约 212 米，得 28.8 分；空闲: 10:00–12:00 这个时段空着、今天还剩 3 单额度，得 30 分；意愿: 帮忙意愿 74（满分 100），得 14.8 分；信用: 信用 78（满分 100），得 11.7 分 → 合计 85.3 分"
+            }
+          ],
+          "note": "汤圆 接了",
+          "accepted": {
+            "id": "h10",
+            "name": "汤圆",
+            "total": 85.3
+          }
+        }
+      ],
+      "askedIds": [
+        "h10"
+      ],
+      "createdAt": null
+    },
+    {
+      "text": "帮我借一下图书馆三楼的那本参考书，送到松风3栋",
+      "building": "松风3栋",
+      "slot": 3,
+      "type": "借东西",
+      "id": "r08",
+      "status": "assigned",
+      "acceptor": "h06",
+      "rounds": [
+        {
+          "round": 1,
+          "asked": [
+            {
+              "id": "h11",
+              "name": "粽子",
+              "total": 85.3,
+              "outcome": "declined",
+              "declineWhy": "这个时段临时有事，走不开",
+              "why": "距离: 从梧桐4栋到松风3栋约 212 米，得 28.8 分；空闲: 14:00–16:00 这个时段空着、今天还剩 3 单额度，得 30 分；意愿: 帮忙意愿 80（满分 100），得 16 分；信用: 信用 70（满分 100），得 10.5 分 → 合计 85.3 分"
+            },
+            {
+              "id": "h06",
+              "name": "桃酥",
+              "total": 84.1,
+              "outcome": "accepted",
+              "declineWhy": null,
+              "why": "距离: 从松风1栋到松风3栋约 300 米，得 26.3 分；空闲: 14:00–16:00 这个时段空着、今天还剩 3 单额度，得 30 分；意愿: 帮忙意愿 86（满分 100），得 17.2 分；信用: 信用 71（满分 100），得 10.6 分 → 合计 84.1 分"
+            }
+          ],
+          "note": "桃酥 接了",
+          "accepted": {
+            "id": "h06",
+            "name": "桃酥",
+            "total": 84.1
+          }
+        }
+      ],
+      "askedIds": [
+        "h11",
+        "h06"
+      ],
+      "createdAt": null
+    },
+    {
+      "text": "傍晚下班前帮我打印一叠表格送到教学楼",
+      "building": "教学楼",
+      "slot": 5,
+      "type": "送文件",
+      "id": "r09",
+      "status": "assigned",
+      "acceptor": "h03",
+      "rounds": [
+        {
+          "round": 1,
+          "asked": [
+            {
+              "id": "h12",
+              "name": "凉粉",
+              "total": 93.1,
+              "outcome": "declined",
+              "declineWhy": "来回太远，怕耽误你时间",
+              "why": "距离: 从教学楼到教学楼约 0 米，得 35 分；空闲: 18:00–20:00 这个时段空着、今天还剩 1 单额度，得 30 分；意愿: 帮忙意愿 84（满分 100），得 16.8 分；信用: 信用 75（满分 100），得 11.3 分 → 合计 93.1 分"
+            },
+            {
+              "id": "h10",
+              "name": "汤圆",
+              "total": 85.3,
+              "outcome": "declined",
+              "declineWhy": "刚接了别的单，腾不出手",
+              "why": "距离: 从荷塘3栋到教学楼约 212 米，得 28.8 分；空闲: 18:00–20:00 这个时段空着、今天还剩 2 单额度，得 30 分；意愿: 帮忙意愿 74（满分 100），得 14.8 分；信用: 信用 78（满分 100），得 11.7 分 → 合计 85.3 分"
+            },
+            {
+              "id": "h03",
+              "name": "团子",
+              "total": 79.3,
+              "outcome": "accepted",
+              "declineWhy": null,
+              "why": "距离: 从梧桐1栋到教学楼约 541 米，得 19.2 分；空闲: 18:00–20:00 这个时段空着、今天还剩 1 单额度，得 30 分；意愿: 帮忙意愿 80（满分 100），得 16 分；信用: 信用 94（满分 100），得 14.1 分 → 合计 79.3 分"
+            }
+          ],
+          "note": "团子 接了",
+          "accepted": {
+            "id": "h03",
+            "name": "团子",
+            "total": 79.3
+          }
+        }
+      ],
+      "askedIds": [
+        "h12",
+        "h10",
+        "h03"
+      ],
+      "createdAt": null
+    },
+    {
+      "text": "帮我从快递驿站带个雨伞到梧桐2栋",
+      "building": "梧桐2栋",
+      "slot": 4,
+      "type": "取快递",
+      "id": "r10",
+      "status": "assigned",
+      "acceptor": "h10",
+      "rounds": [
+        {
+          "round": 1,
+          "asked": [
+            {
+              "id": "h08",
+              "name": "米糕",
+              "total": 88.6,
+              "outcome": "declined",
+              "declineWhy": "这个时段临时有事，走不开",
+              "why": "距离: 从梧桐2栋到梧桐2栋约 0 米，得 35 分；空闲: 16:00–18:00 这个时段空着、今天还剩 4 单额度，得 30 分；意愿: 帮忙意愿 54（满分 100），得 10.8 分；信用: 信用 85（满分 100），得 12.8 分 → 合计 88.6 分"
+            },
+            {
+              "id": "h01",
+              "name": "糯米",
+              "total": 87.6,
+              "outcome": "declined",
+              "declineWhy": "这个时段临时有事，走不开",
+              "why": "距离: 从松风2栋到梧桐2栋约 150 米，得 30.6 分；空闲: 16:00–18:00 这个时段空着、今天还剩 4 单额度，得 30 分；意愿: 帮忙意愿 83（满分 100），得 16.6 分；信用: 信用 69（满分 100），得 10.4 分 → 合计 87.6 分"
+            },
+            {
+              "id": "h06",
+              "name": "桃酥",
+              "total": 86.6,
+              "outcome": "declined",
+              "declineWhy": "来回太远，怕耽误你时间",
+              "why": "距离: 从松风1栋到梧桐2栋约 212 米，得 28.8 分；空闲: 16:00–18:00 这个时段空着、今天还剩 2 单额度，得 30 分；意愿: 帮忙意愿 86（满分 100），得 17.2 分；信用: 信用 71（满分 100），得 10.6 分 → 合计 86.6 分"
+            }
+          ],
+          "note": "这一轮问的 3 个都没接，下一轮扩大范围",
+          "accepted": null
+        },
+        {
+          "round": 2,
+          "asked": [
+            {
+              "id": "h10",
+              "name": "汤圆",
+              "total": 85.3,
+              "outcome": "accepted",
+              "declineWhy": null,
+              "why": "距离: 从荷塘3栋到梧桐2栋约 212 米，得 28.8 分；空闲: 16:00–18:00 这个时段空着、今天还剩 2 单额度，得 30 分；意愿: 帮忙意愿 74（满分 100），得 14.8 分；信用: 信用 78（满分 100），得 11.7 分 → 合计 85.3 分"
+            }
+          ],
+          "note": "前 1 轮没人接，扩大到总排序第 4–4 位",
+          "accepted": {
+            "id": "h10",
+            "name": "汤圆",
+            "total": 85.3
+          }
+        }
+      ],
+      "askedIds": [
+        "h08",
+        "h01",
+        "h06",
+        "h10"
+      ],
+      "createdAt": null
+    }
+  ],
+  "batch": {
+    "rows": [
+      {
+        "id": "r01",
+        "text": "帮我把一食堂的午饭带到荷塘2栋楼下",
+        "building": "荷塘2栋",
+        "slot": 2,
+        "rounds": 1,
+        "maxAsked": 3,
+        "status": "assigned",
+        "acceptor": "h04"
+      },
+      {
+        "id": "r02",
+        "text": "快递驿站有个小包裹，帮我取到梧桐3栋",
+        "building": "梧桐3栋",
+        "slot": 5,
+        "rounds": 1,
+        "maxAsked": 3,
+        "status": "assigned",
+        "acceptor": "h11"
+      },
+      {
+        "id": "r03",
+        "text": "下午两点前把打印好的材料从图书馆送到教学楼",
+        "building": "教学楼",
+        "slot": 3,
+        "rounds": 1,
+        "maxAsked": 1,
+        "status": "assigned",
+        "acceptor": "h12"
+      },
+      {
+        "id": "r04",
+        "text": "晚上帮我从松风1栋带一杯热豆浆到图书馆",
+        "building": "图书馆",
+        "slot": 6,
+        "rounds": 1,
+        "maxAsked": 3,
+        "status": "assigned",
+        "acceptor": "h04"
+      },
+      {
+        "id": "r05",
+        "text": "早上帮我把落在松风4栋的课本带到梧桐1栋",
+        "building": "梧桐1栋",
+        "slot": 0,
+        "rounds": 1,
+        "maxAsked": 1,
+        "status": "assigned",
+        "acceptor": "h03"
+      },
+      {
+        "id": "r06",
+        "text": "帮我从圆通驿站取两箱书到松风3栋",
+        "building": "松风3栋",
+        "slot": 4,
+        "rounds": 1,
+        "maxAsked": 1,
+        "status": "assigned",
+        "acceptor": "h09"
+      },
+      {
+        "id": "r07",
+        "text": "中午帮我去一食堂排份牛肉面带回来",
+        "building": "梧桐4栋",
+        "slot": 1,
+        "rounds": 1,
+        "maxAsked": 1,
+        "status": "assigned",
+        "acceptor": "h10"
+      },
+      {
+        "id": "r08",
+        "text": "帮我借一下图书馆三楼的那本参考书，送到松风3栋",
+        "building": "松风3栋",
+        "slot": 3,
+        "rounds": 1,
+        "maxAsked": 2,
+        "status": "assigned",
+        "acceptor": "h06"
+      },
+      {
+        "id": "r09",
+        "text": "傍晚下班前帮我打印一叠表格送到教学楼",
+        "building": "教学楼",
+        "slot": 5,
+        "rounds": 1,
+        "maxAsked": 3,
+        "status": "assigned",
+        "acceptor": "h03"
+      },
+      {
+        "id": "r10",
+        "text": "帮我从快递驿站带个雨伞到梧桐2栋",
+        "building": "梧桐2栋",
+        "slot": 4,
+        "rounds": 2,
+        "maxAsked": 3,
+        "status": "assigned",
+        "acceptor": "h10"
+      }
+    ],
+    "avgRounds": 1.1,
+    "maxRound": 2,
+    "perRoundMax": 3,
+    "assigned": 10,
+    "total": 10,
+    "allAssigned": true,
+    "at": "2026-12-19T02:24:27.748Z"
+  }
+}

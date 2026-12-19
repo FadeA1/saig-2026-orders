@@ -1,0 +1,9 @@
+{
+  "name": "saig-24-culture-event-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "后端：零依赖 Node HTTP 服务（10 条 API 路由 + 静态托管 frontend/），数据存单文件 JSON",
+  "license": "MIT",
+  "engines": { "node": ">=18" }
+}

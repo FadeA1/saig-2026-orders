@@ -1,0 +1,10 @@
+{
+  "name": "saig-13-tuntu-escrow",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "互助单担保结算（沙盒）· 冻结 / 放款 / 退回 / 争议 + 账本对账（零依赖 Node）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" }
+}

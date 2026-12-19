@@ -1,0 +1,46 @@
+{
+  "conflicts": {
+    "noLockParallel": {
+      "expected": 200,
+      "actual": 103,
+      "lost": 97,
+      "lostRate": 0.485
+    },
+    "sequentialLocked": {
+      "expected": 200,
+      "actual": 200,
+      "lost": 0,
+      "lostRate": 0
+    }
+  },
+  "timings": [
+    {
+      "label": "node 进程空转",
+      "ms": 169
+    },
+    {
+      "label": "node 生成 200 条模拟订单",
+      "ms": 146
+    }
+  ],
+  "strategies": [
+    {
+      "name": "A 纯串行：一单四棒做完再做下一单",
+      "meanMin": 489.5,
+      "p50Min": 489.1,
+      "p90Min": 517.8
+    },
+    {
+      "name": "B 流水线+目录隔离：单内接力、单间交错",
+      "meanMin": 367,
+      "p50Min": 368,
+      "p90Min": 391.9
+    },
+    {
+      "name": "C 乱并行：单间交错+同目录同改",
+      "meanMin": 545.7,
+      "p50Min": 545.2,
+      "p90Min": 575.8
+    }
+  ]
+}

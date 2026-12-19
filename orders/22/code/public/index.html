@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>22 · 老街文创图案设计助手 · 江岸</title>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('saig22-theme');
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  } catch (e) { document.documentElement.dataset.theme = 'light'; }
+})();
+</script>
+<style>
+  :root{
+    --brick:#a0522d; --brick-deep:#7d3f22; --tile:#2f6b6b; --tile-deep:#1f4b4b;
+    --paper:#e9e6de; --paper-2:#fbf6ec; --ink:#2a241f; --ink-2:#5c5348; --line:#d8cbb3;
+    --red:#b23a2e; --green:#3f7d4f; --amber:#a86a1f;
+    --serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+    --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+    --bg:#d6dbd8; --stage-bg:#c9d2ce; --frame-bg:#e9dcc4; --bar-bg:#efe4cf; --field-bg:#fff; --row-alt:#f6ecd8; --row-line:#e8dcc6; --on-brick:#fff8ec; --tile-soft:#e9f1ef; --brick-soft:#fbeee4; --green-soft:#edf5ee; --amber-soft:#fbf3e2; --danger-soft:#fbeee9;
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --brick:#c97a4e; --brick-deep:#e09a70; --tile:#5fa3a3; --tile-deep:#8fc4c4;
+    --paper:#241f1a; --paper-2:#2b251e; --ink:#f0e8da; --ink-2:#c9bda9; --line:#4a4034;
+    --red:#e08a7a; --green:#8cc99c; --amber:#d9a441;
+    --bg:#17140f; --stage-bg:#201c16; --frame-bg:#332b21; --bar-bg:#2b251e; --field-bg:#332b21; --row-alt:#332b21; --row-line:#4a4034; --on-brick:#17140f; --tile-soft:#1e3232; --brick-soft:#3a2a1e; --green-soft:#1e3226; --amber-soft:#3a2e14; --danger-soft:#3c221e;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  button{font-family:inherit}
+  :focus-visible{outline:2px solid var(--tile);outline-offset:2px}
+
+  /* ---------- 顶栏 ---------- */
+  header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:13px 26px;background:var(--ink);color:var(--paper);border-bottom:3px solid var(--brick)}
+  .brand{display:flex;align-items:baseline;gap:14px;min-width:0}
+  .brand h1{font-family:var(--serif);font-size:23px;margin:0;letter-spacing:.06em;white-space:nowrap}
+  .brand .sub{font-size:12px;color:var(--paper);opacity:.72;letter-spacing:.04em;white-space:nowrap}
+  .top .status{margin-left:auto;font-size:12.5px;color:var(--paper);opacity:.86;text-align:right;line-height:1.5;min-width:0}
+  .top .status b{color:#f0c98a;font-weight:700}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);border-radius:3px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;letter-spacing:.02em}
+  .btn:hover{background:var(--field-bg)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:var(--brick);border-color:var(--brick);color:var(--on-brick);padding:9px 18px;font-size:14px}
+  .btn.primary:hover{background:var(--brick-deep)}
+  .btn.ghost{background:transparent}
+  .btn.ghost:hover{background:rgba(42,36,31,.06)}
+  .btn.sm{padding:4px 9px;font-size:12px}
+  .btn.on{border-color:var(--tile);color:var(--tile-deep);background:var(--tile-soft)}
+  .btn.danger{color:var(--red);border-color:#d8b3ab;background:var(--danger-soft)}
+  .mode{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--paper);white-space:nowrap}
+
+  main.wrap{max-width:1320px;margin:0 auto;padding:18px 22px 34px;display:grid;gap:16px}
+  .card{background:var(--paper-2);border:1px solid var(--line);border-radius:4px}
+  .card > .head{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .card > .head h2{font-family:var(--serif);font-size:16px;margin:0;letter-spacing:.05em}
+  .card > .head .hint{font-size:12px;color:var(--ink-2);margin-left:auto;text-align:right}
+
+  /* ---------- 主舞台：三版等比例并排 ---------- */
+  .studio{padding:0;overflow:hidden}
+  .studio .bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;background:var(--bar-bg);border-bottom:1px solid var(--line)}
+  .bar .lab{font-size:12px;color:var(--ink-2)}
+  .themeRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .themeRow input{width:170px;padding:6px 9px;border:1px solid var(--line);border-radius:3px;background:var(--field-bg);font-family:inherit;font-size:13px;color:var(--ink)}
+  .themes{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--field-bg);border-radius:999px;padding:3px 11px;font-size:12px;color:var(--ink-2);cursor:pointer}
+  .chip:hover{border-color:var(--brick);color:var(--brick-deep)}
+  .bar .right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .zoom{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+  .zoom input[type=range]{width:110px;accent-color:var(--tile);height:24px}
+
+  .stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px 14px 8px;background:
+    #c9d2ce}
+  .ed{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);background:var(--paper-2);border-radius:3px;cursor:pointer;transition:box-shadow .18s ease, transform .18s ease}
+  .ed:hover{box-shadow:0 6px 18px rgba(42,36,31,.12)}
+  .ed.sel{border-color:var(--brick);box-shadow:0 0 0 2px var(--brick), 0 8px 20px rgba(42,36,31,.14)}
+  .ed .cap{display:flex;align-items:baseline;gap:8px;padding:8px 11px 6px;border-bottom:1px dashed var(--line)}
+  .ed .cap .tag{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--on-brick);background:var(--brick);padding:1px 6px;border-radius:2px}
+  .ed .cap b{font-family:var(--serif);font-size:14px;letter-spacing:.04em}
+  .ed .cap .d{font-size:11.5px;color:var(--ink-2);margin-left:auto;white-space:nowrap}
+  .frame{position:relative;overflow:hidden;background:var(--frame-bg);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+  .frame .pan{position:absolute;left:50%;top:50%;transform-origin:50% 50%;transition:transform .22s ease}
+  .frame .pan svg{display:block;width:100%;height:100%}
+  .frame .bleedNote{position:absolute;left:8px;bottom:6px;font-size:10.5px;color:var(--tile-deep);background:var(--paper-2);padding:1px 6px;border-radius:2px;border:1px solid rgba(47,107,107,.3)}
+  .ed .foot{display:flex;align-items:center;gap:8px;padding:7px 11px;font-size:11.5px;color:var(--ink);border-top:1px solid var(--line);background:var(--paper-2)}
+  .ed .foot .d{opacity:1;color:var(--ink)}
+  .ed .foot .badge{margin-left:auto;font-size:10.5px;color:var(--on-brick);background:var(--brick);padding:1px 6px;border-radius:2px}
+  .ed .notesDot{font-size:11px;color:var(--ink-2)}
+  .ed .notesDot b{color:var(--brick-deep)}
+
+  .exportBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);background:var(--bar-bg)}
+  .exportBar .spec{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--field-bg);border:1px solid var(--line);border-radius:3px;padding:4px 8px}
+  .exportBar .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+  /* ---------- 操作区 ---------- */
+  .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px}
+  .field{padding:12px 14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+  .field .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .field .lab{font-size:12px;color:var(--ink-2);min-width:52px}
+  .prod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .prod button{display:grid;gap:2px;min-width:0;text-align:left;border:1px solid var(--line);background:var(--field-bg);border-radius:3px;padding:8px 10px;cursor:pointer}
+  .prod button b{font-size:13.5px}
+  .prod button span{font-size:11px;color:var(--ink-2);font-family:var(--mono)}
+  .prod button.on{border-color:var(--tile);background:var(--tile-soft)}
+  .prod button.on b{color:var(--tile-deep)}
+  .pal{display:flex;gap:8px;flex-wrap:wrap}
+  .pal button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--field-bg);border-radius:3px;padding:4px 9px 4px 5px;cursor:pointer;font-size:12px;color:var(--ink)}
+  .pal button i{display:inline-block;width:22px;height:16px;border-radius:2px;border:1px solid rgba(42,36,31,.2)}
+  .pal button.on{border-color:var(--brick);box-shadow:0 0 0 1px var(--brick)}
+  .specTable{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+  .specCards{display:none}
+  .specTable td,.specTable th{padding:6px 8px;border-bottom:1px solid var(--row-line);text-align:left}
+  .specTable th{font-weight:600;color:var(--ink-2);font-size:11.5px}
+  .specTable td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:break-all}
+  .specTable tr.mark td{background:var(--row-alt)}
+  .noteList{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .noteList li{border:1px solid var(--line);border-left:3px solid var(--tile);background:var(--field-bg);padding:6px 9px;font-size:12.5px;border-radius:0 2px 2px 0}
+  .noteList li.stale{border-left-color:var(--amber);background:var(--amber-soft);color:var(--ink-2)}
+  .noteList li em{font-style:normal;font-size:11px;color:var(--ink-2);margin-left:6px}
+  .noteList li .staleTag{font-size:10.5px;color:var(--amber);border:1px solid #e0c48c;border-radius:2px;padding:0 4px;margin-left:6px}
+  .noteAdd{display:flex;gap:6px}
+  .noteAdd input{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:3px;font-family:inherit;font-size:13px;background:var(--field-bg);color:var(--ink)}
+  .decision{padding:12px 14px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--row-alt)}
+  .decision .state{font-size:13px}
+  .decision .state b{font-family:var(--serif);font-size:15px}
+  .decision .stale{font-size:11.5px;color:var(--amber);border:1px solid #e0c48c;border-radius:2px;padding:1px 6px}
+  .decision input{flex:1;min-width:160px;padding:6px 9px;border:1px solid var(--line);border-radius:3px;font-family:inherit;font-size:12.5px;background:var(--field-bg);color:var(--ink)}
+
+  /* ---------- 表格 / 记录 ---------- */
+  .tb{width:100%;border-collapse:collapse;font-size:12.5px}
+  .tb th,.tb td{padding:7px 8px;border-bottom:1px solid var(--row-line);text-align:left;vertical-align:top}
+  .tb th{font-size:11.5px;color:var(--ink-2);font-weight:600;background:var(--row-alt);position:sticky;top:0}
+  .tb td.mono{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+  .tb .lic{display:inline-block;font-size:11px;padding:1px 6px;border-radius:2px;border:1px solid var(--line);background:var(--field-bg);white-space:nowrap}
+  .tb .lic.own{color:var(--tile-deep);border-color:#a9c7c1;background:var(--tile-soft)}
+  .tb .lic.ai{color:var(--brick-deep);border-color:#d9b79f;background:var(--brick-soft)}
+  .tb .lic.pd{color:var(--green);border-color:#b4cdb8;background:var(--green-soft)}
+  .scroll{max-height:560px;overflow:auto}
+  .srcForm{display:grid;grid-template-columns:1fr 1.2fr 1fr .7fr auto;gap:6px;padding:10px 14px;border-top:1px solid var(--line);background:var(--row-alt)}
+  .srcForm input,.srcForm select{padding:6px 8px;border:1px solid var(--line);border-radius:3px;font-family:inherit;font-size:12.5px;background:var(--field-bg);color:var(--ink);min-width:0}
+  .srcForm input::placeholder{color:var(--ink-2);opacity:1}
+  .okline{font-size:12px;color:var(--green)}
+  .badline{font-size:12px;color:var(--red)}
+  .exList{list-style:none;margin:0;padding:0;display:grid;gap:0}
+  .exList li{padding:7px 14px;border-bottom:1px solid var(--row-line);font-size:12.5px}
+  .exList li b{font-family:var(--mono);font-weight:600}
+  .exList li time{font-size:11px;color:var(--ink-2);font-family:var(--mono)}
+  .exList li .none{color:var(--ink-2)}
+  .logList{list-style:none;margin:0;padding:0}
+  .logList li{padding:6px 14px;border-bottom:1px solid var(--row-line);font-size:12px;color:var(--ink-2)}
+  .logList li b{color:var(--ink)}
+  footer.foot{padding:12px 22px 22px;font-size:12px;color:var(--ink-2);line-height:1.7}
+  footer.foot b{color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:3px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s ease, transform .18s ease;z-index:50;max-width:88vw}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{background:var(--red)}
+
+  @media (max-width:980px){
+    .cols{grid-template-columns:minmax(0,1fr)}
+    .stage{grid-template-columns:minmax(0,1fr)}
+    .frame{aspect-ratio:auto;height:230px}
+  }
+  @media (max-width:640px){
+    header.top{flex-wrap:wrap;gap:8px 12px;padding:10px 14px}
+    .brand{flex-wrap:wrap;gap:2px 10px}
+    .brand h1{font-size:19px}
+    .brand .sub{white-space:normal}
+    .top .status{order:3;flex-basis:100%;text-align:left;margin-left:0}
+    .btn.primary{order:2;margin-left:auto}
+    main.wrap{padding:12px 12px 26px;gap:12px}
+    .bar{padding:8px 10px}
+    .stage{padding:10px 10px 6px;gap:10px}
+    .frame{height:200px}
+    .prod{grid-template-columns:minmax(0,1fr)}
+    .specScroll{display:none}
+    .specCards{display:grid;gap:8px}
+    .specCards .pc{border:1px solid var(--line);border-radius:3px;padding:8px 10px;background:var(--field-bg)}
+    .specCards .pc.on{border-color:var(--tile);background:var(--tile-soft)}
+    .specCards .pc b{font-size:13px}
+    .specCards .pc .kv{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;color:var(--ink-2)}
+    .specCards .pc .kv b{font-family:var(--mono);font-size:12px;color:var(--ink);font-weight:600}
+    .srcForm{grid-template-columns:minmax(0,1fr);}
+    .tb{table-layout:fixed;width:100%}
+    .tb th:nth-child(1),.tb td:nth-child(1){width:34px}
+    .tb th:nth-child(4),.tb td:nth-child(4){width:58px}
+    .tb th:nth-child(5),.tb td:nth-child(5){display:none}
+    .tb td,.tb th{word-break:break-word;overflow-wrap:anywhere}
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+
+  /* 回修新增：预检 / 打包清单 / 配色对比 */
+  .pf{display:grid;gap:6px}
+  .pf .item{display:flex;gap:8px;align-items:baseline;font-size:12.5px;border-bottom:1px dashed var(--line);padding:4px 0}
+  .pf .item .mark{font-weight:700;flex:none;width:34px}
+  .pf .item.ok .mark{color:var(--green)}
+  .pf .item.bad .mark{color:var(--red)}
+  .pf .item .detail{color:var(--ink-2);font-size:12px}
+  .pf .sum{font-size:13px;font-weight:700;margin-bottom:4px}
+  .pf .sum.ok{color:var(--green)}
+  .pf .sum.bad{color:var(--red)}
+  .packTable{width:100%;border-collapse:collapse;font-size:12.5px}
+  .packTable th,.packTable td{padding:6px 8px;border-bottom:1px solid var(--row-line);text-align:left}
+  .packTable th{font-size:11.5px;color:var(--ink-2)}
+  .packTable td.n{font-family:var(--mono)}
+  .palPreview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+  .palPreview .pv{border:1px solid var(--line);border-radius:3px;overflow:hidden;cursor:pointer;background:var(--field-bg)}
+  .palPreview .pv.on{border-color:var(--brick);box-shadow:0 0 0 1px var(--brick)}
+  .palPreview .pv svg{display:block;width:100%;height:auto}
+  .palPreview .pv .nm{font-size:11px;text-align:center;padding:3px 0;color:var(--ink-2);border-top:1px solid var(--line)}
+  @media (max-width:640px){ .palPreview{grid-template-columns:repeat(2,minmax(0,1fr))} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>老街文创图案设计助手</h1><span class="sub">输入主题 · 出 3 套版次 · 套到明信片 / 帆布袋 / 冰箱贴 · 带 3mm 出血</span></div>
+  <div class="status" id="statusline">正在载入…</div>
+  <span class="mode" id="modeTxt">模板模式</span>
+  <button class="btn" id="btnDark" aria-label="切换明暗主题">深色模式</button>
+  <button class="btn primary" id="btnMain" title="第 N 版定稿">定稿这一版</button>
+</header>
+
+<main class="wrap">
+  <!-- 主舞台 -->
+  <section class="card studio">
+    <div class="bar">
+      <div class="themeRow">
+        <span class="lab">主题</span>
+        <input id="themeInput" placeholder="如 黎黄陂路 / 巴公房子" maxlength="12" aria-label="主题名称"/>
+        <button class="btn sm" id="btnTheme">出 3 套</button>
+        <div class="themes" id="themes"></div>
+      </div>
+      <div class="right">
+        <label class="zoom" title="三版共用同一缩放与位置">缩放
+          <input type="range" id="zoom" min="70" max="150" step="5" value="100" aria-label="三版共用缩放"/>
+          <span class="num" id="zoomTxt">100%</span>
+        </label>
+        <label class="zoom" title="显示成品线与出血淡层"><input type="checkbox" id="chkGuide" checked/> 成品线 / 出血</label>
+      </div>
+    </div>
+    <div class="stage" id="stage" aria-live="polite"></div>
+    <div class="exportBar">
+      <span class="spec" id="specTxt">—</span>
+      <div class="right">
+        <button class="btn sm" id="btnPreflight">印刷预检</button>
+        <button class="btn sm" id="btnPack">三产品打包清单</button>
+        <button class="btn sm" id="btnSvgPrev">导出 SVG 预览稿</button>
+        <button class="btn sm" id="btnSvgPrint">导出 SVG 印刷稿</button>
+        <button class="btn sm" id="btnPng">导出 PNG @300dpi</button>
+      </div>
+    </div>
+    <div id="preflightBox" style="display:none;padding:10px 14px;border-top:1px solid var(--line)"></div>
+    <div id="packBox" style="display:none;padding:10px 14px;border-top:1px solid var(--line)"></div>
+  </section>
+
+  <div class="cols">
+    <!-- 核心操作 -->
+    <section class="card">
+      <div class="head"><h2>套到产品 · 尺寸与出血</h2><span class="hint">换产品 → 三版与尺寸表同步重算</span></div>
+      <div class="field">
+        <div class="prod" id="prodTabs"></div>
+        <div class="specScroll"><table class="specTable" id="specTable"></table></div>
+        <div class="specCards" id="specCards"></div>
+      </div>
+      <div class="field" style="border-top:1px solid var(--line)">
+        <div class="row"><span class="lab">配色</span><div class="pal" id="palRow"></div></div>
+        <div class="palPreview" id="palPreview"></div>
+      </div>
+      <div class="field" style="border-top:1px solid var(--line)">
+        <div class="row"><span class="lab">文案</span>
+          <button class="btn sm" id="btnCopyDesign">设计说明</button>
+          <button class="btn sm" id="btnCopySell">售卖文案</button>
+          <span class="hint" id="copyMode" style="font-size:11px;color:var(--ink-2)"></span>
+        </div>
+        <div id="copyBox" style="display:none;font-size:13px;background:var(--row-alt);border:1px solid var(--line);border-radius:3px;padding:8px 10px"></div>
+      </div>
+      <div class="decision" id="decisionBox"></div>
+    </section>
+
+    <!-- 批注 / 记录 -->
+    <section class="card">
+      <div class="head"><h2>版次批注</h2><span class="hint" id="noteHint">批注挂在当前版次上</span></div>
+      <div class="field">
+        <ul class="noteList" id="notes"></ul>
+        <div class="noteAdd">
+          <input id="noteInput" placeholder="给这一版写一句意见（最多 120 字）" maxlength="120" aria-label="版次批注"/>
+          <button class="btn sm" id="btnNote">加批注</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 素材来源表 -->
+  <section class="card">
+    <div class="head"><h2>素材来源表</h2><span class="hint" id="srcHint">—</span></div>
+    <div class="scroll"><table class="tb" id="sources"></table></div>
+    <div class="srcForm">
+      <input id="fName" placeholder="素材名（如 我拍的檐口）" maxlength="30" aria-label="素材名"/>
+      <input id="fFrom" placeholder="出处（自拍 / 自有 / 公有领域出处）" maxlength="80" aria-label="素材出处"/>
+      <input id="fWhat" placeholder="说明（可选）" maxlength="60" aria-label="素材说明"/>
+      <select id="fLic" aria-label="许可"><option>自绘</option><option>公有领域</option><option>AI 生成</option><option>自有</option></select>
+      <button class="btn sm" id="btnSrc">登记</button>
+    </div>
+  </section>
+
+  <!-- 导出记录 -->
+  <section class="cols" style="gap:16px">
+    <section class="card">
+      <div class="head"><h2>导出记录</h2><span class="hint" id="exHint">—</span></div>
+      <ul class="exList" id="exports"></ul>
+    </section>
+    <section class="card">
+      <div class="head"><h2>改版记录</h2><span class="hint">时间 · 操作人 · 动作</span></div>
+      <ul class="logList" id="log"></ul>
+    </section>
+  </section>
+</main>
+
+<footer class="foot">
+  <b>红线：</b>只用自绘 / 自有 / 公有领域素材（来源表每行都有出处与许可，登记表外链一律拒收）· AI 生成内容三处标识（图上角标「AI 生成」、页面说明、导出元数据 aigc:true / generatedBy / source / license）· 历史建筑按公开资料的形制绘制，不做变形，页脚写明「示意性重绘，非测绘图纸」。<br/>
+  本页图案由本地算法生成 SVG，不引任何外部图片、字体或素材站；不联网。
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = null, zoom = 100, busy = false;
+
+function toast(msg, bad) {
+  const el = $('#toast'); el.textContent = msg; el.className = 'toast on' + (bad ? ' err' : '');
+  clearTimeout(el._t); el._t = setTimeout(() => { el.className = 'toast'; }, 2600);
+}
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('请求失败 ' + r.status));
+  return j;
+}
+const kb = (n) => n >= 1024 ? (n / 1024).toFixed(1) + ' KB' : n + ' B';
+const hm = (iso) => { const d = new Date(iso); if (isNaN(d)) return String(iso); const p = (x) => String(x).padStart(2, '0'); return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const licCls = (l) => l === '自绘' || l === '自有' ? 'own' : l === 'AI 生成' ? 'ai' : 'pd';
+
+/* ---------- 顶栏 ---------- */
+function renderTop() {
+  const a = S.active;
+  const dec = S.decision;
+  const decTxt = dec ? `${dec.choice === 'approve' ? '已定稿' : '已退回'}（第 ${dec.rev} 版）` : '未定稿';
+  $('#statusline').innerHTML = `今天 ${esc(S.today)} · 主题 <b>${esc(S.themeInfo.name)}</b> · 第 <b>${S.rev}</b> 版 · 选中 <b>${a.edition}</b> 版 · ${decTxt}${S.decisionStale ? '（<b>已过期</b>，改版后请重看）' : ''}`;
+  $('#btnMain').textContent = `定稿第 ${S.rev} 版`;
+  $('#btnMain').disabled = !!dec && dec.choice === 'approve' && dec.rev === S.rev && !S.decisionStale;
+}
+
+/* ---------- 舞台：三版等比例 ---------- */
+function renderStage() {
+  const st = S.stage, a = S.active;
+  const order = S.editions.map((e) => e.id);
+  $('#stage').innerHTML = order.map((id) => {
+    const e = S.editions.find((x) => x.id === id), d = st[id];
+    const notes = S.notes.filter((n) => n.edition === id).length;
+    const portrait = d.spec.printH > d.spec.printW;
+    const panSize = portrait ? `height:${zoom}%;width:auto` : `width:${zoom}%;height:auto`;
+    return `<article class="ed${a.edition === id ? ' sel' : ''}" data-ed="${id}" tabindex="0" role="button" aria-pressed="${a.edition === id}">
+      <div class="cap"><span class="tag">版次 ${id}</span><b>${esc(e.name)}</b><span class="d">${d.spec.wPx}×${d.spec.hPx}px · ${d.spec.dpi}dpi</span></div>
+      <div class="frame"><div class="pan" style="transform:translate(-50%,-50%) scale(${zoom / 100});${panSize};aspect-ratio:${d.spec.printW}/${d.spec.printH}"><div style="width:100%;height:100%">${d.svg.replace(/^<svg /, '<svg style="width:100%;height:100%;display:block" ').replace(/id="aigc-badge"/g, 'id="aigc-badge-' + id + '"').replace(/id="aigc-meta"/g, 'id="aigc-meta-' + id + '"').replace(/id="crop-marks"/g, 'id="crop-marks-' + id + '"').replace(/id="pattern-field"/g, 'id="pattern-field-' + id + '"').replace(/id="trim-guide"/g, 'id="trim-guide-' + id + '"').replace(/id="bleed-tint"/g, 'id="bleed-tint-' + id + '"')}</div></div>${$('#chkGuide').checked ? '<span class="bleedNote">成品线 · 外扩 3mm 出血</span>' : ''}</div>
+      <div class="foot"><span class="d">${esc(e.desc)}</span><span class="badge">AI 生成</span></div>
+    </article>`;
+  }).join('');
+  const e = S.editions.find((x) => x.id === a.edition);
+  const p = S.products.find((x) => x.id === a.product);
+  $('#specTxt').textContent = `${S.themeInfo.name} · 版次 ${a.edition} ${e.name} · ${p.name} 成品 ${p.wMm}×${p.hMm}mm + 出血 ${p.bleed}mm = 印刷 ${p.printW}×${p.printH}mm → ${p.wPx}×${p.hPx}px @${p.dpi}dpi`;
+  document.querySelectorAll('.ed').forEach((el) => {
+    const go = () => { if (el.dataset.ed !== S.active.edition) pickEdition(el.dataset.ed); };
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+  });
+}
+
+/* ---------- 产品 / 规格表 ---------- */
+function renderProducts() {
+  const a = S.active;
+  $('#prodTabs').innerHTML = S.products.map((p) => `<button data-prod="${p.id}" class="${a.product === p.id ? 'on' : ''}"><b>${esc(p.name)}</b><span>${p.wMm}×${p.hMm}mm · +${p.bleed}mm 出血</span></button>`).join('');
+  document.querySelectorAll('[data-prod]').forEach((b) => b.addEventListener('click', () => switchProduct(b.dataset.prod)));
+  const rows = S.products.map((p) => `<tr class="${a.product === p.id ? 'mark' : ''}"><td>${esc(p.name)}${a.product === p.id ? ' · 当前' : ''}</td><td class="n">${p.wMm}×${p.hMm}</td><td class="n">+${p.bleed}</td><td class="n">${p.printW}×${p.printH}</td><td class="n">${p.wPx.toLocaleString()}×${p.hPx.toLocaleString()}</td><td class="n">${p.dpi}dpi</td></tr>`).join('');
+  $('#specTable').innerHTML = `<thead><tr><th>产品</th><th>成品 mm</th><th>出血 mm</th><th>印刷尺寸 mm</th><th>像素 @dpi</th><th>分辨率</th></tr></thead><tbody>${rows}</tbody>`;
+  $('#specCards').innerHTML = S.products.map((p) => `<div class="pc ${a.product === p.id ? 'on' : ''}"><b>${esc(p.name)}${a.product === p.id ? ' · 当前' : ''}</b><div class="kv"><span>成品</span><b>${p.wMm}×${p.hMm} mm</b></div><div class="kv"><span>出血</span><b>+${p.bleed} mm</b></div><div class="kv"><span>含出血</span><b>${p.printW}×${p.printH} mm</b></div><div class="kv"><span>像素 @${p.dpi}dpi</span><b>${p.wPx}×${p.hPx}</b></div></div>`).join('');
+}
+
+function renderPalettes() {
+  const a = S.active;
+  $('#palRow').innerHTML = S.palettes.map((p) => `<button data-pal="${p.id}" class="${a.palette === p.id ? 'on' : ''}" title="${esc(p.name)}"><i style="background:${p.accent};border-left:8px solid ${p.paper};border-right:8px solid ${p.ink}"></i>${esc(p.name)}</button>`).join('');
+  document.querySelectorAll('[data-pal]').forEach((b) => b.addEventListener('click', () => switchPalette(b.dataset.pal)));
+  renderPalPreview();
+}
+// 四套色板同一版缩略对比（点选即换）
+function renderPalPreview() {
+  const box = $('#palPreview');
+  if (!box || !S.stage) return;
+  const ed = S.active.edition;
+  box.innerHTML = S.palettes.map((p) => {
+    const svg = S.stage[ed] ? S.stage[ed].svg : '';
+    return `<div class="pv ${S.active.palette === p.id ? 'on' : ''}" data-pv="${p.id}" role="button" tabindex="0" aria-label="换配色 ${esc(p.name)}"><div class="pvsvg" data-pvsvg="${p.id}"></div><div class="nm">${esc(p.name)}</div></div>`;
+  }).join('');
+  // 缩略图用当前版 SVG 的简化色块示意（不重复渲染四份全图，避免开销）
+  for (const p of S.palettes) {
+    const holder = box.querySelector(`[data-pvsvg="${p.id}"]`);
+    if (holder) holder.innerHTML = `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="80" fill="${p.paper}"/><rect x="10" y="14" width="44" height="52" fill="none" stroke="${p.ink}" stroke-width="2"/><rect x="18" y="22" width="12" height="16" fill="${p.accent}"/><rect x="34" y="22" width="12" height="16" fill="${p.accent}"/><rect x="18" y="44" width="28" height="14" fill="${p.ink}" opacity=".8"/><circle cx="86" cy="40" r="20" fill="none" stroke="${p.accent}" stroke-width="3"/><circle cx="86" cy="40" r="9" fill="${p.ink}"/></svg>`;
+  }
+  box.querySelectorAll('[data-pv]').forEach((el) => {
+    const go = () => switchPalette(el.dataset.pv);
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+  });
+}
+
+/* ---------- 批注 ---------- */
+function renderNotes() {
+  const a = S.active;
+  $('#noteHint').textContent = `版次 ${a.edition} 的批注 · 改版后旧批注标「旧版批注」`;
+  const list = S.notes.filter((n) => n.edition === a.edition);
+  $('#notes').innerHTML = list.length ? list.map((n) => `<li class="${n.stale ? 'stale' : ''}">${esc(n.text)}<em>${hm(n.at)} · 第 ${n.rev} 版</em>${n.stale ? '<span class="staleTag">旧版批注</span>' : ''}</li>`).join('') : '<li class="stale" style="border-left-color:var(--line)">这一版还没有批注。写下意见后点「加批注」。</li>';
+  $('#btnNote').textContent = `给 ${a.edition} 版加批注`;
+}
+
+/* ---------- 定稿 / 退回 ---------- */
+function renderDecision() {
+  const dec = S.decision;
+  const a = S.active;
+  let html = '';
+  if (dec) {
+    html += `<span class="state">当前：<b>${dec.choice === 'approve' ? '已定稿' : '退回改'}</b> 第 ${dec.rev} 版${dec.text ? ` · ${esc(dec.text)}` : ''} <em style="font-style:normal;font-size:11.5px;color:var(--ink-2)">${hm(dec.at)} · ${esc(dec.by)}</em></span>`;
+    if (S.decisionStale) html += `<span class="stale">已过期：之后又改过版，请重看</span>`;
+  } else html += `<span class="state">还没定稿 · 选中 <b>${a.edition}</b> 版 · 看完三版再定</span>`;
+  html += `<input id="revInput" placeholder="退回原因（点「退回改」时必填，下一版有据可依）" maxlength="160" aria-label="退回原因"/>`;
+  html += `<button class="btn sm danger" id="btnRevise">退回改</button>`;
+  $('#decisionBox').innerHTML = html;
+  $('#btnRevise').addEventListener('click', () => decide('revise'));
+}
+async function decide(choice) {
+  if (busy) return; busy = true;
+  try {
+    if (choice === 'revise') {
+      const t = ($('#revInput') && $('#revInput').value || '').trim();
+      if (!t) { toast('退回要写一句原因', true); busy = false; return; }
+      const r = await api('POST', '/api/decision', { choice, text: t });
+      toast('已退回 · 现在是第 ' + r.state.rev + ' 版，旧批注已标「旧版批注」');
+    } else {
+      await api('POST', '/api/decision', { choice, text: '三版比对后定稿' });
+      toast('已定稿第 ' + S.rev + ' 版（版次 ' + S.active.edition + '）');
+    }
+    S = await api('GET', '/api/state'); renderAll();
+  } catch (e) { toast(e.message, true); } finally { busy = false; }
+}
+
+/* ---------- 素材来源表 ---------- */
+function renderSources() {
+  const ok = S.sourcesAudit.ok;
+  $('#srcHint').innerHTML = ok ? `<span class="okline">体检通过：${S.sources.length} 行，每行都有出处与许可；A / B / C 三版都有来源</span>` : `<span class="badline">${esc(S.sourcesAudit.errs.join('；'))}</span>`;
+  const rows = S.sources.map((r) => `<tr><td class="mono">${esc(r.id)}</td><td><b>${esc(r.name)}</b><br/><span style="color:var(--ink-2)">${esc(r.what)}</span></td><td>${esc(r.from)}<br/><span style="color:var(--ink-2);font-size:11.5px">${esc(r.note || '')}</span></td><td><span class="lic ${licCls(r.license)}">${esc(r.license)}</span></td><td class="mono">${esc((r.usedBy || []).join(' / '))}</td></tr>`).join('');
+  $('#sources').innerHTML = `<thead><tr><th>编号</th><th>素材 / 说明</th><th>出处</th><th>许可</th><th>用在</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+/* ---------- 导出记录 / 改版记录 ---------- */
+function renderExports() {
+  const ex = S.exports;
+  $('#exHint').textContent = ex.length ? `共 ${ex.length} 次 · 每条带 AI 生成标识字段` : '还没有导出';
+  $('#exports').innerHTML = ex.length ? ex.map((r) => `<li><b>${esc(r.id)}</b> 版次 ${esc(r.edition)} ${esc(r.editionName)} · ${esc(r.productName)} · ${esc(r.format.toUpperCase())} ${r.mode === 'print' ? '印刷稿' : '预览稿'} · 成品 ${r.wMm}×${r.hMm}mm + 出血 ${r.bleed}mm · ${r.pxW}×${r.pxH}px @${r.dpi}dpi · ${kb(r.bytes)}<br/><time>${hm(r.at)} · ${esc(r.by)} · 第 ${r.rev} 版 · aigc:${esc(r.aigc)}</time></li>`).join('') : '<li><span class="none">点舞台下方「导出 SVG / PNG」，这里会出现记录（编号 / 尺寸 / 字节 / 时间 / 操作人）。</span></li>';
+}
+function renderLog() {
+  $('#log').innerHTML = S.log.length ? S.log.map((l) => `<li><b>${esc(l.act)}</b> ${esc(l.detail)}<br/><time>${hm(l.at)} · ${esc(l.by)}</time></li>`).join('') : '<li>还没有记录。</li>';
+}
+function renderThemes() {
+  $('#themes').innerHTML = S.builtinThemes.map((t) => `<button class="chip" data-th="${esc(t.name)}" title="${esc(t.form)}">${esc(t.name)}</button>`).join('');
+  document.querySelectorAll('[data-th]').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.th)));
+}
+
+function renderAll() {
+  $('#themeInput').value = S.themeInfo.name;
+  renderTop(); renderStage(); renderProducts(); renderPalettes(); renderNotes(); renderDecision(); renderSources(); renderExports(); renderLog();
+}
+
+/* ---------- 动作 ---------- */
+async function pickEdition(id) {
+  if (busy) return; busy = true;
+  try { await api('POST', '/api/edition', { id }); S = await api('GET', '/api/state'); renderAll(); toast('已切到版次 ' + id); }
+  catch (e) { toast(e.message, true); } finally { busy = false; }
+}
+async function setTheme(name) {
+  const v = String(name || '').trim();
+  if (!v) { toast('先写一个主题', true); return; }
+  if (busy) return; busy = true;
+  try {
+    const r = await api('POST', '/api/theme', { name: v });
+    S = await api('GET', '/api/state'); renderAll();
+    toast(r.unchanged ? '主题没变' : (S.themeInfo.custom ? '自定主题：走通用街巷纹样（不对应任何具体建筑）' : '已按「' + v + '」重出 3 套，第 ' + S.rev + ' 版'));
+  } catch (e) { toast(e.message, true); } finally { busy = false; }
+}
+async function switchProduct(id) {
+  if (busy) return; busy = true;
+  try { await api('POST', '/api/product', { id }); S = await api('GET', '/api/state'); renderAll(); const p = S.products.find((x) => x.id === id); toast(p.name + '：成品 ' + p.wMm + '×' + p.hMm + 'mm + ' + p.bleed + 'mm 出血 → ' + p.wPx + '×' + p.hPx + 'px'); }
+  catch (e) { toast(e.message, true); } finally { busy = false; }
+}
+async function switchPalette(id) {
+  if (busy) return; busy = true;
+  try { await api('POST', '/api/palette', { id }); S = await api('GET', '/api/state'); renderAll(); }
+  catch (e) { toast(e.message, true); } finally { busy = false; }
+}
+async function addNote() {
+  if (busy) return;
+  const t = $('#noteInput').value.trim();
+  if (!t) { toast('先写一句批注', true); return; }
+  busy = true;
+  try { await api('POST', '/api/note', { text: t, edition: S.active.edition }); $('#noteInput').value = ''; S = await api('GET', '/api/state'); renderAll(); toast('批注已加到版次 ' + S.active.edition); }
+  catch (e) { toast(e.message, true); } finally { busy = false; }
+}
+async function addSource() {
+  if (busy) return; busy = true;
+  try {
+    await api('POST', '/api/source', { name: $('#fName').value, from: $('#fFrom').value, what: $('#fWhat').value, license: $('#fLic').value });
+    ['#fName', '#fFrom', '#fWhat'].forEach((x) => { $(x).value = ''; });
+    S = await api('GET', '/api/state'); renderAll(); toast('素材已登记进来源表');
+  } catch (e) { toast(e.message, true); } finally { busy = false; }
+}
+
+/* ---------- 导出 ---------- */
+function saveBlob(blob, name) {
+  const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+async function exportFile(fmt, marks) {
+  if (busy) return; busy = true;
+  const a = S.active;
+  try {
+    const r = await api('POST', '/api/svg', { edition: a.edition, product: a.product, marks });
+    const sp = r.spec;
+    const base = `oldstreet-${String(a.theme.id || 'theme')}-${a.edition}-${sp.id}-${sp.printW}x${sp.printH}mm`;
+    if (fmt === 'svg') {
+      const blob = new Blob([r.svg], { type: 'image/svg+xml;charset=utf-8' });
+      saveBlob(blob, `${base}${marks ? '-print' : ''}.svg`);
+      await api('POST', '/api/export', { edition: a.edition, product: a.product, format: 'svg', marks, bytes: blob.size });
+      S = await api('GET', '/api/state'); renderAll(); toast(`已下载 SVG ${marks ? '印刷稿（带角线）' : '预览稿'} · 矢量可无损放大`);
+    } else {
+      $('#btnPng').disabled = true; $('#btnPng').textContent = `正在栅格化 ${sp.wPx}×${sp.hPx}…`;
+      await new Promise((x) => setTimeout(x, 30));
+      const img = new Image(); const url = URL.createObjectURL(new Blob([r.svg], { type: 'image/svg+xml;charset=utf-8' }));
+      await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('图没渲染出来')); img.src = url; });
+      const cv = document.createElement('canvas'); cv.width = sp.wPx; cv.height = sp.hPx;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, sp.wPx, sp.hPx); ctx.drawImage(img, 0, 0, sp.wPx, sp.hPx);
+      URL.revokeObjectURL(url);
+      const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+      if (!blob) throw new Error('浏览器内存不够，这张 PNG 没生成，请改用 SVG 导出');
+      saveBlob(blob, `${base}-${sp.dpi}dpi.png`);
+      await api('POST', '/api/export', { edition: a.edition, product: a.product, format: 'png', marks: false, bytes: blob.size });
+      S = await api('GET', '/api/state'); renderAll(); toast(`已下载 PNG ${sp.wPx}×${sp.hPx} @${sp.dpi}dpi（${kb(blob.size)}）`);
+    }
+  } catch (e) { toast(e.message || '导出失败', true); }
+  finally { busy = false; const b = $('#btnPng'); if (b) { b.disabled = false; b.textContent = '导出 PNG @300dpi'; } }
+}
+
+/* ---------- 绑定 ---------- */
+$('#btnTheme').addEventListener('click', () => setTheme($('#themeInput').value));
+$('#themeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') setTheme($('#themeInput').value); });
+$('#btnNote').addEventListener('click', addNote);
+$('#noteInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') addNote(); });
+$('#btnSrc').addEventListener('click', addSource);
+$('#btnMain').addEventListener('click', () => decide('approve'));
+$('#btnSvgPrev').addEventListener('click', () => exportFile('svg', false));
+$('#btnSvgPrint').addEventListener('click', () => exportFile('svg', true));
+$('#btnPng').addEventListener('click', () => exportFile('png', false));
+$('#zoom').addEventListener('input', (e) => { zoom = Number(e.target.value); $('#zoomTxt').textContent = zoom + '%'; renderStage(); });
+$('#chkGuide').addEventListener('change', renderStage);
+
+/* ---------- 回修新增：主题 / 预检 / 打包 / 文案 ---------- */
+$('#btnDark').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('saig22-theme', next); } catch (e) { /* 忽略 */ }
+  syncDarkBtn();
+});
+function syncDarkBtn() { $('#btnDark').textContent = document.documentElement.dataset.theme === 'dark' ? '浅色模式' : '深色模式'; }
+
+$('#btnPreflight').addEventListener('click', async () => {
+  try {
+    const r = await api('POST', '/api/preflight', {});
+    const pf = r.preflight;
+    const box = $('#preflightBox');
+    box.style.display = 'block';
+    box.innerHTML = `<div class="pf"><div class="sum ${pf.ok ? 'ok' : 'bad'}">${pf.ok ? '预检通过：可以直接打样' : '预检有问题：先处理再导出'}</div>` +
+      pf.items.map((i) => `<div class="item ${i.ok ? 'ok' : 'bad'}"><span class="mark">${i.ok ? '通过' : '不通过'}</span><span><b>${esc(i.name)}</b><div class="detail">${esc(i.detail)}</div></span></div>`).join('') + '</div>';
+    toast(pf.ok ? '印刷预检通过' : '预检发现问题，看明细', !pf.ok);
+  } catch (e) { toast(e.message, true); }
+});
+$('#btnPack').addEventListener('click', async () => {
+  try {
+    const r = await api('GET', '/api/packlist');
+    const box = $('#packBox');
+    box.style.display = 'block';
+    box.innerHTML = `<div class="pf"><div class="sum ok">三产品印刷稿清单（版次 ${esc(S.active.edition)} · ${esc(S.themeInfo.name)}）</div>
+      <table class="packTable"><thead><tr><th>产品</th><th>成品 mm</th><th>出血</th><th>含出血 mm</th><th>像素 @dpi</th><th>体检</th><th>标识</th></tr></thead><tbody>` +
+      r.pack.map((p) => `<tr><td><b>${esc(p.productName)}</b></td><td class="n">${p.wMm}×${p.hMm}</td><td class="n">${p.bleed}mm</td><td class="n">${p.printW}×${p.printH}</td><td class="n">${p.pxW}×${p.pxH} @${p.dpi}</td><td>${p.auditOk ? '通过' : '有问题'}</td><td>${esc(p.aigc)}</td></tr>`).join('') +
+      '</tbody></table></div>';
+    toast('打包清单已生成');
+  } catch (e) { toast(e.message, true); }
+});
+async function genCopy(kind) {
+  try {
+    const r = await api('POST', '/api/copy', { kind });
+    const box = $('#copyBox');
+    box.style.display = 'block';
+    box.textContent = r.text;
+    $('#copyMode').textContent = r.mode === 'online' ? 'AI 润色（已过禁词闸）' : '本地模板';
+    toast(kind === 'sell' ? '售卖文案已生成' : '设计说明已生成');
+  } catch (e) { toast(e.message, true); }
+}
+$('#btnCopyDesign').addEventListener('click', () => genCopy('design'));
+$('#btnCopySell').addEventListener('click', () => genCopy('sell'));
+
+async function init() {
+  syncDarkBtn();
+  try {
+    S = await api('GET', '/api/state');
+    $('#modeTxt').textContent = (await api('GET', '/api/health')).mode === 'online' ? '在线模式' : '模板模式';
+    renderThemes(); renderAll();
+  } catch (e) { toast('加载失败：' + e.message, true); }
+}
+init();
+</script>
+</body>
+</html>

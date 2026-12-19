@@ -1,0 +1,10 @@
+{
+  "name": "saig-17-noodle-order",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "扫码点单智能体 · 按品类索引的菜单牌 + 问菜单/听推荐 + 一键下单直达后厨 + 店主后台改价/售罄即时生效（零依赖 Node）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" }
+}

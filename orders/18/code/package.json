@@ -1,0 +1,10 @@
+{
+  "name": "saig-18-voice-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "店主语音记账和备料建议 · 一句话记账（中文数字/金额解析）+ 30 天模拟流水 + 日报周报 + 带理由的备料建议（零依赖 Node）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" }
+}

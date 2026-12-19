@@ -1,0 +1,10 @@
+# 运行期数据（首次启动由 seed 生成）
+orders/*/code/data/db.json
+orders/*/code/backend/data/db.json
+# 临时脚本与日志
+_t.mjs
+_tmp_*.mjs
+.workbuddy/
+.tmp_manual/
+*.log
+!orders/*/selftest/run.log

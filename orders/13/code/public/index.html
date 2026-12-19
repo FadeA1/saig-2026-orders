@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>互助单担保结算（沙盒）· 冻结 / 放款 / 退回 / 争议</title>
+<script>
+// 主题先行：避免闪烁；本地记忆优先，其次跟随系统
+(function () {
+  try {
+    var t = localStorage.getItem('saig13-theme');
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  } catch (e) { document.documentElement.dataset.theme = 'light'; }
+})();
+</script>
+<style>
+  :root{
+    --ivory:#faf7f2; --card:#fffdf9; --ink:#2a2318; --ink-2:#5d5341; --ink-3:#6e6450;
+    --gold:#b7791f; --gold-soft:#f7ecd8; --gold-deep:#8a5a12;
+    --line:#e6ddcc; --line-2:#d3c7b0;
+    --green:#1f7a5c; --green-soft:#e3f2ec; --red:#b3261e; --red-soft:#fbeae8; --blue:#2f5fb3; --blue-soft:#e8eefb;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+    --surface:#fff; --surface-2:#fdfbf7; --track:#f1e9da; --neutral-soft:#efe9de;
+    --margin-bg:#2a2318; --margin-ink:#f7f1e6; --margin-sub:#c9bda6; --margin-line:#4a4030; --margin-bar:#3d3527;
+    --toast-ink:#fff;
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --ivory:#17140f; --card:#201c15; --ink:#f0e9dc; --ink-2:#cfc4ae; --ink-3:#a3987f;
+    --gold:#d99a3d; --gold-soft:#3a2f1a; --gold-deep:#e0a94e;
+    --line:#373023; --line-2:#4c4331;
+    --green:#5cb890; --green-soft:#1d3229; --red:#e07a6f; --red-soft:#3c221e; --blue:#8aa8e0; --blue-soft:#222c40;
+    --surface:#262117; --surface-2:#241f16; --track:#373023; --neutral-soft:#332d22;
+    --margin-bg:#0f0d09; --margin-ink:#f0e9dc; --margin-sub:#a3987f; --margin-line:#373023; --margin-bar:#2c261b;
+    --toast-ink:#17140f;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--ivory);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;font-size:14.5px;line-height:1.55}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .wrap{max-width:1280px;margin:0 auto;padding:16px 18px 44px}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 2px 12px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .mk{width:36px;height:36px;border-radius:9px;background:var(--gold);display:grid;place-items:center;flex:none}
+  .brand h1{margin:0;font-size:19px}
+  .brand small{display:block;font-size:12px;color:var(--ink-3);font-weight:400}
+  .statline{flex:1;min-width:220px;font-size:13px;color:var(--ink-2);border-left:2px solid var(--line-2);padding-left:10px}
+  .statline b{color:var(--ink)}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2)}
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+  .badge.on{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+  .btn{border:1px solid var(--line-2);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:8px;font-size:13px;transition:background .15s,border-color .15s}
+  .btn:hover{background:var(--surface-2)}
+  .btn.primary{background:var(--gold-deep);border-color:var(--gold-deep);color:#fff}
+  .btn.primary:hover{filter:brightness(.92)}
+  html[data-theme="dark"] .btn.primary{color:#17140f}
+  .btn.sm{padding:3px 9px;font-size:12px;border-radius:7px}
+  .btn.danger{border-color:#e0b4b0;color:var(--red)}
+  .btn.ghost{background:transparent}
+  .btn[disabled]{opacity:.42;cursor:not-allowed}
+
+  /* 主舞台：左边实心额度边栏 + 右边四桶分配（Claims on a shared amount） */
+  .stage{display:grid;grid-template-columns:280px minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  @media (max-width:880px){.stage{grid-template-columns:1fr}}
+  .margin{background:var(--margin-bg);color:var(--margin-ink);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+  .margin .k{font-size:11.5px;letter-spacing:.6px;color:var(--margin-sub)}
+  .margin .big{font-size:38px;font-weight:700;line-height:1.05;font-family:var(--mono)}
+  .margin .big small{font-size:14px;font-weight:400;color:var(--margin-sub);margin-left:4px}
+  .margin .sub{font-size:12.5px;color:var(--margin-ink);opacity:.85}
+  .margin .divider{height:1px;background:var(--margin-line)}
+  .margin .kv{display:flex;justify-content:space-between;font-size:12.5px;color:var(--margin-ink);opacity:.92}
+  .margin .kv b{font-family:var(--mono);color:var(--margin-ink);font-weight:600}
+  .margin .bar{height:8px;border-radius:4px;background:var(--margin-bar);overflow:hidden}
+  .margin .bar > i{display:block;height:100%;background:var(--gold)}
+
+  .claims{padding:14px 16px}
+  .claims h2{margin:0 0 2px;font-size:14px}
+  .claims .hint{font-size:12px;color:var(--ink-3);margin-bottom:10px}
+  .bucket{display:grid;grid-template-columns:132px minmax(0,1fr) 108px 62px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .bucket:last-child{border-bottom:none}
+  .bucket .nm{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+  .bucket .nm i{width:9px;height:9px;border-radius:2px;display:inline-block}
+  .bucket .track{height:18px;border-radius:4px;background:var(--track);overflow:hidden;position:relative}
+  .bucket .track > i{display:block;height:100%;transition:width .3s}
+  .bucket .amt{text-align:right;font-family:var(--mono);font-weight:600;font-size:14px}
+  .bucket .cnt{text-align:right;font-size:12px;color:var(--ink-3)}
+  .b-frozen i{background:var(--gold)} .b-released i{background:var(--green)} .b-refund i{background:var(--ink-3)} .b-disputed i{background:var(--red)}
+  @media (max-width:640px){
+    .bucket{grid-template-columns:104px minmax(0,1fr) 86px;}
+    .bucket .cnt{display:none}
+    .claims{padding:12px}
+  }
+
+  /* 两栏：订单 lane + 流水 */
+  .cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+  @media (max-width:980px){.cols{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .card > h2{margin:0;padding:11px 14px;font-size:13.5px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;background:var(--surface-2)}
+  .card > h2 .tag{margin-left:auto;font-size:11.5px;color:var(--ink-3);font-weight:400}
+  .card .bd{padding:12px 14px}
+
+  /* 订单 lane */
+  .lane{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;margin-bottom:10px}
+  .lane .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .lane .id{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .lane .amt{margin-left:auto;font-family:var(--mono);font-weight:700;font-size:16px}
+  .lane .st{font-size:11.5px;padding:1px 8px;border-radius:999px;font-weight:600}
+  .st.frozen,.st.accepted,.st.delivered{background:var(--gold-soft);color:var(--gold-deep)}
+  .st.released{background:var(--green-soft);color:var(--green)}
+  .st.refunded,.st.cancelled{background:var(--neutral-soft);color:var(--ink-2)}
+  .st.disputed{background:var(--red-soft);color:var(--red)}
+  .lane .meta{font-size:12px;color:var(--ink-2);margin-top:3px}
+  .lane .hist{margin-top:6px;display:flex;flex-direction:column;gap:2px}
+  .lane .hist div{font-size:11.5px;color:var(--ink-3);display:flex;gap:6px}
+  .lane .hist time{font-family:var(--mono);white-space:nowrap;color:var(--ink-3)}
+  .lane .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .lane .acts select{border:1px solid var(--line-2);border-radius:7px;padding:3px 6px;font-size:12px;background:var(--surface);color:var(--ink)}
+  .lane .due{font-size:11.5px;color:var(--gold-deep)}
+
+  /* 流水 */
+  table.led{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.led th{text-align:left;font-weight:500;color:var(--ink-3);font-size:11px;padding:4px 6px;border-bottom:1px solid var(--line)}
+  table.led td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.led td.r{text-align:right;font-family:var(--mono)}
+  .pos{color:var(--green)} .neg{color:var(--red)}
+  .ty{font-size:11px;padding:1px 6px;border-radius:5px;background:var(--track);color:var(--ink-2)}
+  .ty.freeze{background:var(--gold-soft);color:var(--gold-deep)}
+  .ty.release{background:var(--green-soft);color:var(--green)}
+  .ty.refund{background:var(--neutral-soft);color:var(--ink-2)}
+  .ledwrap{max-height:420px;overflow:auto}
+
+  /* 对账 + 限额 */
+  .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+  @media (max-width:880px){.row2{grid-template-columns:1fr}}
+  .rec-ok{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:var(--green-soft);color:var(--green);font-size:13px}
+  .rec-ok b{flex:none;white-space:nowrap}
+  .rec-ok span{flex:1;min-width:0}
+  .rec-bad{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:var(--red-soft);color:var(--red);font-size:13px}
+  .rec-bad b{flex:none;white-space:nowrap}
+  .acct{display:grid;grid-template-columns:1.4fr .8fr .8fr .8fr .8fr 40px;gap:6px;font-size:12px;padding:5px 0;border-bottom:1px dashed var(--line);align-items:center}
+  .acct.hd{color:var(--ink-3);border-bottom:1px solid var(--line)}
+  .acct .r{text-align:right;font-family:var(--mono)}
+  .acct .ok{color:var(--green);font-weight:700;text-align:center}
+  .acct .bad{color:var(--red);font-weight:700;text-align:center}
+  .lim{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .lim label{font-size:12px;color:var(--ink-2);display:flex;flex-direction:column;gap:3px}
+  .lim input{border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font-size:13px;font-family:var(--mono);width:110px;background:var(--surface);color:var(--ink)}
+  .warn{font-size:12px;color:var(--red);margin-top:6px;min-height:18px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;background:var(--ink);color:var(--ivory);padding:9px 15px;border-radius:10px;font-size:13px;transition:.18s;z-index:50;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.bad{background:var(--red);color:#fff}
+  html[data-theme="dark"] .toast.bad{color:#17140f}
+  .muted{color:var(--ink-3);font-size:12px}
+  .empty{padding:16px 6px;text-align:center;color:var(--ink-3);font-size:13px}
+  input,select,textarea{background:var(--surface);color:var(--ink)}
+  .ledfilter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+  .ledfilter select{border:1px solid var(--line-2);border-radius:7px;padding:4px 8px;font-size:12px}
+  .ruling{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;background:var(--surface-2)}
+  .ruling textarea{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:inherit;font-size:12.5px;resize:vertical;min-height:44px}
+  .ruling .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .dbinfo{font-size:11.5px;color:var(--ink-3);margin-top:8px}
+  .flowsvg{width:100%;height:auto;display:block;margin-top:6px}
+  .flowsvg text{font-family:inherit}
+  footer{margin-top:20px;text-align:center;color:var(--ink-3);font-size:12px;line-height:1.8}
+  @media (max-width:640px){
+    .wrap{padding:12px 12px 36px}
+    .brand{flex:1 1 100%}
+    .brand h1{font-size:17px}
+    .statline{flex:1 1 100%;border-left:none;padding-left:0}
+    .margin .big{font-size:30px}
+    .lane .amt{font-size:15px}
+    .ledwrap{max-height:320px;overflow:auto}
+    .acct{grid-template-columns:1.3fr .8fr .8fr .8fr 30px}
+    .acct .c-init{display:none}
+    table.led th:nth-child(2),table.led td:nth-child(2){display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mk" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="#fff"/><path d="M3 10h18" stroke="#b7791f" stroke-width="1.6"/><circle cx="16.5" cy="14.5" r="1.6" fill="#b7791f"/></svg></div>
+      <div><h1>互助单担保结算（沙盒）</h1><small>下单冻结跑腿费 · 确认收到放款 · 超时没接单自动退回 · 有争议转人工</small></div>
+    </div>
+    <div class="statline" id="statline">加载中…</div>
+    <span class="badge" id="modeBadge"><i></i><span id="modeText">模板模式</span></span>
+    <button class="btn ghost" id="btnTheme" aria-label="切换明暗主题">深色模式</button>
+    <button class="btn ghost" id="btnReset">重置</button>
+    <button class="btn primary" id="btnDemo">一键演示四种情况</button>
+  </header>
+
+  <!-- 主舞台：实心额度边栏 + 四桶分配 -->
+  <section class="stage" aria-label="额度和四桶分配">
+    <div class="margin" id="margin">
+      <div class="k">今日可用额度 · AVAILABLE TODAY</div>
+      <div class="big" id="avail">—<small>元</small></div>
+      <div class="bar" aria-hidden="true"><i id="availBar" style="width:0"></i></div>
+      <div class="sub" id="availSub">每日上限 — · 已占用 —</div>
+      <div class="divider"></div>
+      <div class="kv"><span>单笔上限（红线）</span><b id="mPer">50.00 元</b></div>
+      <div class="kv"><span>托管池余额</span><b id="mEsc">0.00 元</b></div>
+      <div class="kv"><span>我的钱包余额</span><b id="mMe">—</b></div>
+      <div class="kv"><span>接单超时</span><b id="mTo">— 秒</b></div>
+    </div>
+    <div class="claims">
+      <h2>托管里的这笔钱，分在四个桶里</h2>
+      <div class="hint">每一行都是对同一总额的「主张」：冻结中 / 已放款 / 已退回 / 争议中（单位：元，右侧为对应单数）</div>
+      <div id="buckets"></div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn sm" id="btnRec">立即对账</button>
+        <span class="muted" id="recMini"></span>
+      </div>
+      <details style="margin-top:10px">
+        <summary class="muted" style="cursor:pointer;padding:6px 0">状态流转图（冻结 → 放款 / 退回 / 争议→人工）</summary>
+        <svg class="flowsvg" viewBox="0 0 640 210" role="img" aria-label="状态流转图">
+          <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--ink-3)"/></marker></defs>
+          <g font-size="12" text-anchor="middle">
+            <rect x="20" y="80" width="96" height="34" rx="8" fill="var(--gold-soft)" stroke="var(--gold)"/><text x="68" y="101" fill="var(--ink)">冻结中</text>
+            <rect x="170" y="80" width="96" height="34" rx="8" fill="var(--gold-soft)" stroke="var(--gold)"/><text x="218" y="101" fill="var(--ink)">已接单</text>
+            <rect x="320" y="80" width="96" height="34" rx="8" fill="var(--gold-soft)" stroke="var(--gold)"/><text x="368" y="101" fill="var(--ink)">已送达</text>
+            <rect x="480" y="30" width="120" height="34" rx="8" fill="var(--green-soft)" stroke="var(--green)"/><text x="540" y="51" fill="var(--ink)">已放款</text>
+            <rect x="480" y="130" width="120" height="34" rx="8" fill="var(--neutral-soft)" stroke="var(--line-2)"/><text x="540" y="151" fill="var(--ink)">已退回/取消</text>
+            <rect x="320" y="160" width="96" height="34" rx="8" fill="var(--red-soft)" stroke="var(--red)"/><text x="368" y="181" fill="var(--ink)">争议·人工</text>
+          </g>
+          <g stroke="var(--ink-3)" stroke-width="1.4" fill="none" marker-end="url(#ar)">
+            <path d="M116 97 H168"/><path d="M266 97 H318"/>
+            <path d="M416 90 C450 80 450 55 478 49"/>
+            <path d="M68 114 C68 150 300 150 478 148"/>
+            <path d="M218 114 C218 170 300 176 318 177"/>
+            <path d="M368 114 V158"/>
+            <path d="M416 170 C460 160 470 80 478 52"/>
+            <path d="M416 182 C450 182 460 150 478 150"/>
+          </g>
+          <g font-size="10.5" fill="var(--ink-3)">
+            <text x="142" y="90" text-anchor="middle">接单</text>
+            <text x="292" y="90" text-anchor="middle">送达</text>
+            <text x="448" y="66" text-anchor="middle">确认收到</text>
+            <text x="180" y="146" text-anchor="middle">超时没人接 / 取消</text>
+            <text x="262" y="170" text-anchor="middle">协商退回</text>
+            <text x="380" y="140" text-anchor="start">有争议</text>
+            <text x="470" y="108" text-anchor="middle">判给跑腿方</text>
+            <text x="452" y="196" text-anchor="middle">判给发单方</text>
+          </g>
+        </svg>
+      </details>
+    </div>
+  </section>
+
+  <div class="cols">
+    <!-- 左：订单 lane -->
+    <section class="card">
+      <h2>互助单 · 状态流转 <span class="tag" id="orderTag"></span></h2>
+      <div class="bd">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
+          <label style="font-size:12px;color:var(--ink-2);display:flex;flex-direction:column;gap:3px">新单跑腿费（元）<input id="newAmt" type="number" min="0.01" max="50" step="0.01" value="8" class="num" style="border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;width:110px" /></label>
+          <label style="font-size:12px;color:var(--ink-2);display:flex;flex-direction:column;gap:3px;flex:1;min-width:140px">备注（可不填）<input id="newNote" type="text" placeholder="比如：一食堂炸鸡饭" style="border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px" /></label>
+          <button class="btn primary" id="btnNew">下单并冻结</button>
+        </div>
+        <div class="warn" id="orderWarn" role="alert" aria-live="polite"></div>
+        <div id="orders"></div>
+      </div>
+    </section>
+
+    <!-- 右：账本流水 -->
+    <section class="card">
+      <h2>账目流水 <span class="tag" id="ledTag">逐笔可查</span></h2>
+      <div class="bd">
+        <div class="ledfilter">
+          <label class="muted">账户 <select id="ledAcct" aria-label="按账户筛选流水"><option value="">全部</option></select></label>
+          <label class="muted">类型 <select id="ledType" aria-label="按类型筛选流水"><option value="">全部</option><option value="freeze">冻结</option><option value="release">放款</option><option value="refund">退回</option></select></label>
+          <label class="muted">订单 <select id="ledOrder" aria-label="按订单筛选流水"><option value="">全部</option></select></label>
+        </div>
+        <div class="ledwrap">
+          <table class="led">
+            <thead><tr><th>#</th><th>时间</th><th>类型</th><th>账户</th><th style="text-align:right">变动</th><th style="text-align:right">余额</th><th>订单 / 说明</th></tr></thead>
+            <tbody id="ledger"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="row2">
+    <section class="card">
+      <h2>对账 <span class="tag">余额 = 初始 + 流水累加</span></h2>
+      <div class="bd">
+        <div id="recBox"></div>
+        <div style="margin-top:10px" id="recTable"></div>
+        <div class="dbinfo" id="dbInfo"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>限额与超时 <span class="tag" id="limTag"></span></h2>
+      <div class="bd">
+        <div class="lim">
+          <label>单笔上限（≤50）<input id="limPer" type="number" min="0.01" max="50" step="0.01" /></label>
+          <label>每日上限<input id="limDay" type="number" min="0" step="1" /></label>
+          <label>接单超时（秒）<input id="limTo" type="number" min="1" max="3600" step="1" /></label>
+          <button class="btn" id="btnLim">保存限额</button>
+        </div>
+        <div class="warn" id="limWarn"></div>
+        <div class="muted" style="margin-top:4px">单笔上限是红线（默认 50 元），只能往下调，不能超过 50；超过单笔或每日上限的下单会被直接拒绝并说明原因。</div>
+        <div style="margin-top:12px">
+          <div class="muted" style="margin-bottom:4px">争议裁决区（钱还在托管里，等人工点一下）</div>
+          <div id="disputes"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    本页为 SAIG 比赛演示沙盒：金额单位为虚拟积分「元」，<b>不接任何真实支付渠道</b>，没有卡号、扫码或第三方资金接口；单笔上限默认 50 元。<br/>
+    所有姓名与订单均为虚构数据 · 模型仅在在线模式下润色结算说明，金额与判定永远在本地计算。
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const Y = (n) => Number(n).toFixed(2);
+const fmtT = (iso) => { const d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0'); };
+let S = null;
+async function api(method, url, body) {
+  const res = await fetch(url, { method, headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('请求失败 ' + res.status));
+  return data;
+}
+function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(window.__tt); window.__tt = setTimeout(() => (t.className = 'toast'), 3200); }
+let busy = false;
+async function act(fn) {
+  if (busy) return; busy = true;
+  try { await fn(); } catch (e) {
+    const m = e.message || String(e);
+    toast(m, true);
+    const w = $('#orderWarn'); if (w) w.textContent = '被拒绝：' + m; // 拒因也留在页面上，导师低头就能看到
+  } finally { busy = false; }
+}
+
+function renderHead() {
+  const st = S.stats;
+  $('#statline').innerHTML = `托管池 <b class="num">${Y(st.escrow)}</b> 元 · 进行中 <b>${st.frozen}</b> 单 · 已放款 <b>${st.released}</b> 单 · 已退回 <b>${st.refunded}</b> 单 · 争议中 <b>${st.disputed}</b> 单`;
+  const on = S.mode === 'online';
+  $('#modeText').textContent = on ? '在线模式' : '模板模式';
+  $('#modeBadge').className = 'badge' + (on ? ' on' : '');
+}
+
+function renderMargin() {
+  const day = S.limits.perDay || 0;
+  const used = S.usedToday || 0;
+  const avail = Math.max(0, day - used);
+  $('#avail').innerHTML = `${Y(avail)}<small>元</small>`;
+  $('#availBar').style.width = (day > 0 ? Math.min(100, (used / day) * 100) : 100) + '%';
+  $('#availSub').textContent = `每日上限 ${Y(day)} 元 · 今日已占用 ${Y(used)} 元（冻结中 + 已放款）`;
+  $('#mPer').textContent = Y(S.limits.perOrder) + ' 元';
+  const me = S.accounts.find((a) => a.id === 'me');
+  const esc = S.accounts.find((a) => a.id === 'escrow');
+  $('#mEsc').textContent = Y(esc.balance) + ' 元';
+  $('#mMe').textContent = Y(me.balance) + ' 元';
+  $('#mTo').textContent = S.settings.acceptTimeoutSec + ' 秒';
+}
+
+function renderBuckets() {
+  const os = S.orders;
+  const sum = (fn) => os.filter(fn).reduce((s, o) => s + o.amount, 0);
+  const rows = [
+    { k: 'b-frozen', nm: '冻结中', amt: sum((o) => ['frozen', 'accepted', 'delivered'].includes(o.state)), cnt: os.filter((o) => ['frozen', 'accepted', 'delivered'].includes(o.state)).length, color: '#b7791f' },
+    { k: 'b-released', nm: '已放款', amt: sum((o) => o.state === 'released'), cnt: os.filter((o) => o.state === 'released').length, color: '#1f7a5c' },
+    { k: 'b-refund', nm: '已退回', amt: sum((o) => ['refunded', 'cancelled'].includes(o.state)), cnt: os.filter((o) => ['refunded', 'cancelled'].includes(o.state)).length, color: '#8b8069' },
+    { k: 'b-disputed', nm: '争议中', amt: sum((o) => o.state === 'disputed'), cnt: os.filter((o) => o.state === 'disputed').length, color: '#b3261e' },
+  ];
+  const total = rows.reduce((s, r) => s + r.amt, 0) || 1;
+  $('#buckets').innerHTML = rows.map((r) => `
+    <div class="bucket ${r.k}">
+      <div class="nm"><i style="background:${r.color}"></i>${r.nm}</div>
+      <div class="track" role="img" aria-label="${r.nm} ${Y(r.amt)} 元"><i style="width:${(r.amt / total) * 100}%;background:${r.color}"></i></div>
+      <div class="amt">${Y(r.amt)} 元</div>
+      <div class="cnt">${r.cnt} 单</div>
+    </div>`).join('');
+  $('#recMini').textContent = S.reconcile.ok ? `对账通过 · 总余额 ${Y(S.reconcile.totalBalance)} = 初始 ${Y(S.reconcile.totalInitial)}` : '对账不通过，请看下方明细';
+}
+
+function nextActions(o) {
+  // 返回该状态下可点的操作按钮
+  if (o.state === 'frozen') return `<button class="btn sm primary" data-act="accept" data-o="${o.id}">有人接单</button><button class="btn sm" data-act="refund" data-o="${o.id}">取消并退回</button><button class="btn sm" data-act="dispute" data-o="${o.id}">有争议</button>`;
+  if (o.state === 'accepted') return `<button class="btn sm primary" data-act="deliver" data-o="${o.id}">标记送达</button><button class="btn sm" data-act="refund" data-o="${o.id}">协商退回</button><button class="btn sm" data-act="dispute" data-o="${o.id}">有争议</button>`;
+  if (o.state === 'delivered') return `<button class="btn sm primary" data-act="release" data-o="${o.id}">确认收到 · 放款</button><button class="btn sm" data-act="dispute" data-o="${o.id}">有争议</button>`;
+  return '';
+}
+
+function rulingForm(o) {
+  const d = S.disputes.find((x) => x.orderId === o.id);
+  return `<div class="ruling">
+    <div class="muted">人工裁决 · 争议原因：${esc(d && d.reason ? d.reason : '（没写原因）')}（钱仍锁在托管，裁决理由必填）</div>
+    <textarea data-ruling="${o.id}" placeholder="写一句裁决理由，比如：核实确实准时送达 / 超时且洒漏，全退" aria-label="裁决理由"></textarea>
+    <div class="acts">
+      <button class="btn sm primary" data-act="resolve-payee" data-o="${o.id}">裁决：钱给跑腿方</button>
+      <button class="btn sm" data-act="resolve-payer" data-o="${o.id}">裁决：钱退发单方</button>
+    </div>
+  </div>`;
+}
+
+function renderOrders() {
+  const el = $('#orders');
+  $('#orderTag').textContent = `${S.orders.length} 单`;
+  if (!S.orders.length) { el.innerHTML = `<div class="empty">还没有订单。在上面填个金额（比如 8 元）→「下单并冻结」，或点右上角「一键演示四种情况」。</div>`; return; }
+  const now = Date.now();
+  el.innerHTML = S.orders.map((o) => {
+    const due = o.state === 'frozen' && o.expiresAt ? Math.max(0, Math.round((Date.parse(o.expiresAt) - now) / 1000)) : null;
+    return `<div class="lane">
+      <div class="top">
+        <span class="id">${esc(o.id)}</span>
+        <span class="st ${esc(o.state)}">${esc(S.labels[o.state])}</span>
+        ${o.payeeName ? `<span class="muted">跑腿：${esc(o.payeeName)}</span>` : ''}
+        <span class="amt">${Y(o.amount)} 元</span>
+      </div>
+      ${o.note ? `<div class="meta">${esc(o.note)}</div>` : ''}
+      ${due !== null ? `<div class="due" data-due="${o.id}">${due > 0 ? `还没人接单，${due} 秒后自动退回` : '已超时，下一次刷新会自动退回'}</div>` : ''}
+      <div class="hist">${o.history.slice(-5).map((h) => `<div><time>${fmtT(h.at)}</time><span>${esc(h.text)}</span></div>`).join('')}</div>
+      ${o.state === 'disputed' ? rulingForm(o) : ''}
+      <div class="acts">
+        ${nextActions(o)}
+        ${['frozen', 'accepted', 'delivered'].includes(o.state) ? `<select data-payee="${o.id}" aria-label="选跑腿的人">${S.payees.map((p) => `<option value="${esc(p.id)}" ${o.payeeId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderLedger() {
+  const fa = $('#ledAcct').value, ft = $('#ledType').value, fo = $('#ledOrder').value;
+  const rows = S.ledger.slice().reverse().filter((l) => (!fa || l.account === fa) && (!ft || l.type === ft) && (!fo || l.orderId === fo));
+  $('#ledTag').textContent = `${S.ledger.length} 条 · 显示 ${rows.length} 条`;
+  $('#ledger').innerHTML = rows.length ? rows.map((l) => `<tr>
+    <td class="num muted">${String(l.seq).padStart(2, '0')}</td>
+    <td class="num muted">${fmtT(l.at)}</td>
+    <td><span class="ty ${esc(l.type)}">${esc(l.type)}</span></td>
+    <td>${esc((S.accounts.find((a) => a.id === l.account) || {}).name || l.account)}</td>
+    <td class="r ${l.delta >= 0 ? 'pos' : 'neg'}">${l.delta >= 0 ? '+' : ''}${Y(l.delta)}</td>
+    <td class="r">${Y(l.after)}</td>
+    <td>${esc(l.memo)}</td>
+  </tr>`).join('') : `<tr><td colspan="7"><div class="empty">流水会出现在这里。</div></td></tr>`;
+}
+
+function renderRec() {
+  const r = S.reconcile;
+  $('#recBox').innerHTML = r.ok
+    ? `<div class="rec-ok"><b>对账通过</b><span>全部账户余额 = 初始 + 流水累加；总余额 ${Y(r.totalBalance)} 元 = 初始 ${Y(r.totalInitial)} 元；托管池 ${Y(r.escrowActual)} 元 = 应锁 ${Y(r.escrowExpect)} 元</span></div>`
+    : `<div class="rec-bad"><b>对账不通过</b><span>总余额 ${Y(r.totalBalance)}，初始 ${Y(r.totalInitial)}，托管实际 ${Y(r.escrowActual)}，应锁 ${Y(r.escrowExpect)}</span></div>`;
+  $('#recTable').innerHTML = `<div class="acct hd"><span>账户</span><span class="r c-init">初始</span><span class="r">流水累加</span><span class="r">应有</span><span class="r">实际</span><span></span></div>` +
+    r.rows.map((x) => `<div class="acct"><span>${esc(x.name)}</span><span class="r c-init">${Y(x.initial)}</span><span class="r">${x.sumDelta >= 0 ? '+' : ''}${Y(x.sumDelta)}</span><span class="r">${Y(x.expect)}</span><span class="r">${Y(x.actual)}</span><span class="${x.ok ? 'ok' : 'bad'}">${x.ok ? '✓' : '✗'}</span></div>`).join('');
+}
+
+function renderLimits() {
+  $('#limPer').value = S.limits.perOrder;
+  $('#limDay').value = S.limits.perDay;
+  $('#limTo').value = S.settings.acceptTimeoutSec;
+  $('#limTag').textContent = `单笔 ≤ ${Y(S.limits.perOrder)} · 每日 ${Y(S.limits.perDay)}`;
+}
+
+function renderDisputes() {
+  const ds = S.disputes.slice().reverse();
+  $('#disputes').innerHTML = ds.length ? ds.map((d) => `<div class="lane" style="padding:8px 10px">
+      <div class="top"><span class="id">${esc(d.id)} · 单 ${esc(d.orderId)}</span><span class="muted">${esc(d.by === 'me' ? '发单方' : '跑腿方')}提出</span><span class="amt" style="font-size:13px">${esc(d.ruling ? (d.ruling === 'payee' ? '已判给跑腿方' : '已判给发单方') : '待裁决')}</span></div>
+      <div class="meta">${esc(d.reason || '（没写原因）')}</div>
+    </div>`).join('') : `<div class="muted">暂无争议。</div>`;
+}
+
+function fillLedgerFilters() {
+  const keep = { a: $('#ledAcct').value, t: $('#ledType').value, o: $('#ledOrder').value };
+  $('#ledAcct').innerHTML = '<option value="">全部</option>' + S.accounts.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+  $('#ledOrder').innerHTML = '<option value="">全部</option>' + S.orders.map((o) => `<option value="${esc(o.id)}">${esc(o.id)}</option>`).join('');
+  $('#ledAcct').value = keep.a; $('#ledType').value = keep.t; $('#ledOrder').value = keep.o;
+}
+
+function renderAll() { if (!S) return; renderHead(); renderMargin(); renderBuckets(); renderOrders(); fillLedgerFilters(); renderLedger(); renderRec(); renderLimits(); renderDisputes(); }
+async function refresh(msg) { S = await api('GET', '/api/state'); renderAll(); if (msg) toast(msg); if (S.swept && S.swept.length) toast(`超时自动退回：${S.swept.join('、')}`); }
+
+/* ---------- 事件 ---------- */
+$('#btnNew').onclick = () => act(async () => {
+  const amount = Number($('#newAmt').value);
+  $('#orderWarn').textContent = '';
+  const r = await api('POST', '/api/order', { amount, note: $('#newNote').value.trim() });
+  $('#newNote').value = ''; S = r.state; renderAll();
+  toast(`已冻结 ${Y(amount)} 元，等有人接单；${S.settings.acceptTimeoutSec} 秒没人接会自动退回`);
+});
+$('#orders').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const id = b.dataset.o; const actName = b.dataset.act;
+  const sel = document.querySelector(`select[data-payee="${id}"]`);
+  const payeeId = sel ? sel.value : undefined;
+  act(async () => {
+    let r;
+    if (actName === 'accept') r = await api('POST', '/api/order/accept', { orderId: id, payeeId });
+    else if (actName === 'deliver') r = await api('POST', '/api/order/deliver', { orderId: id });
+    else if (actName === 'release') r = await api('POST', '/api/order/release', { orderId: id });
+    else if (actName === 'refund') r = await api('POST', '/api/order/refund', { orderId: id, reason: '发单方取消，退回' });
+    else if (actName === 'dispute') {
+      const reason = prompt('写一句争议原因（给人工看）：', '说好 12:30 到，快一小时才来');
+      if (reason === null) return;
+      r = await api('POST', '/api/order/dispute', { orderId: id, by: 'me', reason });
+    }
+    else if (actName === 'resolve-payee' || actName === 'resolve-payer') {
+      const ta = document.querySelector(`textarea[data-ruling="${id}"]`);
+      const note = ta ? ta.value.trim() : '';
+      if (!note) { toast('裁决理由必填：先写一句再裁决', true); if (ta) ta.focus(); return; }
+      r = await api('POST', '/api/order/resolve', { orderId: id, winner: actName === 'resolve-payee' ? 'payee' : 'payer', note });
+    }
+    if (r) { S = r.state; renderAll(); toast('已更新：' + S.orders.find((o) => o.id === id).state); }
+  });
+});
+$('#btnRec').onclick = () => act(async () => {
+  const r = await api('POST', '/api/reconcile');
+  await refresh();
+  const it = r.integrity;
+  $('#dbInfo').textContent = `数据库：SQLite（node:sqlite，零依赖）· 表 ${it.tables.length}/5 · 流水 ${it.ledgerRows} 条 seq ${it.seqOk ? '连续' : '断裂'} · 余额与流水${it.drift.length ? '有偏差' : '一致'} · 每笔资金变动在同一事务内提交`;
+  toast(r.ok ? `对账通过：总余额 ${Y(r.reconcile.totalBalance)} 元` : '对账不通过，请看明细', !r.ok);
+});
+$('#btnLim').onclick = () => act(async () => {
+  $('#limWarn').textContent = '';
+  const payload = { perOrder: Number($('#limPer').value), perDay: Number($('#limDay').value), acceptTimeoutSec: Number($('#limTo').value) };
+  const r = await api('POST', '/api/limits', payload);
+  S = r.state; renderAll(); toast('限额已保存');
+});
+$('#btnDemo').onclick = () => act(async () => {
+  toast('正在演示：放款 / 退回 / 争议 / 取消 各走一遍…');
+  const r = await api('POST', '/api/demo');
+  S = r.state; renderAll();
+  toast('演示完成：' + r.log.map((x) => x[0]).join(' → '));
+});
+$('#btnReset').onclick = () => act(async () => { const r = await api('POST', '/api/reset'); S = r.state; renderAll(); toast('已重置'); });
+$('#btnTheme').onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('saig13-theme', next); } catch (e) { /* 隐私模式下忽略 */ }
+  syncThemeBtn();
+};
+function syncThemeBtn() { $('#btnTheme').textContent = document.documentElement.dataset.theme === 'dark' ? '浅色模式' : '深色模式'; }
+['#ledAcct', '#ledType', '#ledOrder'].forEach((s) => $(s).addEventListener('change', renderLedger));
+// 超时倒计时：每秒只更新冻结单的倒计时文案，不整页重绘；到期后刷新触发自动退回
+setInterval(() => {
+  if (!S) return;
+  let expired = false;
+  const now = Date.now();
+  for (const o of S.orders) {
+    if (o.state !== 'frozen' || !o.expiresAt) continue;
+    const el = document.querySelector(`.due[data-due="${o.id}"]`);
+    const left = Math.max(0, Math.round((Date.parse(o.expiresAt) - now) / 1000));
+    if (left <= 0) { expired = true; continue; }
+    if (el) el.textContent = `还没人接单，${left} 秒后自动退回`;
+  }
+  if (expired) refresh().catch(() => {});
+}, 1000);
+window.addEventListener('focus', () => { if (S) refresh().catch(() => {}); });
+
+(async function init() { syncThemeBtn(); try { S = await api('GET', '/api/state'); renderAll(); if (S.swept && S.swept.length) toast(`超时自动退回：${S.swept.join('、')}`); } catch (e) { toast('连不上服务：' + e.message, true); } })();
+</script>
+</body>
+</html>

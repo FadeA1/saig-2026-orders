@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>江岸老街故事讲解智能体 · 10 栋老建筑 · 每条带出处</title>
+<style>
+:root{
+  --bg:#d3d8d2; --paper:#fbf6ec; --paper2:#f4ecdb; --ink:#241f1a; --ink2:#574e43; --ink3:#6b6153;
+  --line:#d9ccb4; --line2:#c3b59a; --brick:#8c3b2e; --brick-deep:#6d2c22; --green:#2f5545; --green-deep:#214034; --amber:#8a5a12;
+  --serif:"Songti SC","STSong","SimSun","Noto Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
+a{color:var(--green-deep)}
+
+/* 顶栏 */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 20px;padding:4px 0 16px;border-bottom:2px solid var(--ink)}
+.brand h1{margin:0;font:700 30px/1.15 var(--serif);letter-spacing:.04em}
+.brand .sub{margin-top:4px;color:var(--ink2);font-size:13px}
+.topmid{flex:1;min-width:240px}
+#statusline{font-size:13px;color:var(--ink2);line-height:1.5}
+.mode{display:inline-block;margin-left:6px;padding:1px 9px;border:1px solid var(--line2);border-radius:2px;background:var(--paper);font-size:12px;color:var(--ink2)}
+.top .act{display:flex;gap:8px;align-items:center}
+.primary{background:var(--brick);color:#fff7ee;border:1px solid var(--brick-deep);padding:9px 20px;border-radius:2px;font-weight:600;letter-spacing:.02em}
+.primary:hover{background:var(--brick-deep)}
+.ghost{background:transparent;border:1px solid var(--line2);padding:8px 14px;border-radius:2px;color:var(--ink)}
+.ghost:hover{border-color:var(--ink);background:var(--paper2)}
+.secondary{background:var(--paper);color:var(--brick-deep);border:1px solid var(--brick);padding:9px 18px;border-radius:2px;font-weight:600}
+.secondary:hover{background:var(--paper2)}
+.secondary:disabled{opacity:.6}
+
+/* 主舞台：书目索引 + 大作品 */
+.stage{display:grid;grid-template-columns:310px 1fr;gap:22px;margin-top:22px;align-items:start}
+.index{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:14px 0 8px;position:sticky;top:14px}
+.index h2{margin:0 16px 8px;font:700 13px/1.3 var(--sans);letter-spacing:.18em;color:var(--brick);text-transform:uppercase}
+.index ul{list-style:none;margin:0;padding:0}
+.index li{border-top:1px dotted var(--line2)}
+.index li:first-child{border-top:0}
+.index button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 16px 9px 16px;line-height:1.35;border-left:3px solid transparent}
+.index button:hover{background:var(--paper2)}
+.index button.on{background:var(--paper2);border-left-color:var(--brick)}
+.index .nm{display:block;font-family:var(--serif);font-weight:700;color:var(--ink)}
+.index .meta{display:block;font-size:12px;color:var(--ink3);margin-top:1px}
+.index li.big .nm{font-size:19px}
+.index li.mid .nm{font-size:16px}
+.index li.small .nm{font-size:14px}
+.index li.small .meta{font-size:11px}
+.index .cnt{display:inline-block;margin-left:6px;font:600 11px/1 var(--sans);color:var(--brick);vertical-align:1px}
+.index button.on .cnt{color:var(--brick-deep)}
+
+.work{background:var(--paper);border:1px solid var(--line);border-radius:0;padding:24px 28px 22px;position:relative;overflow:hidden}
+.work .kicker{font-size:12px;letter-spacing:.2em;color:var(--brick);font-weight:700}
+.work h2{margin:6px 0 2px;font:700 40px/1.18 var(--serif);letter-spacing:.03em}
+.work .en{font:italic 16px/1.4 Georgia,serif;color:var(--ink2)}
+.work .sum{margin:14px 0 0;font-size:16px;line-height:1.75;max-width:62ch}
+.work .enSum{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--ink2);max-width:70ch}
+.work .facets{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.facet{border:1px solid var(--line2);background:var(--paper2);padding:3px 10px;font-size:12px;border-radius:2px;color:var(--ink2)}
+.facet b{color:var(--ink);font-weight:600}
+.work .browse{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.work .browse span{font-size:12px;color:var(--ink3)}
+.work .openAsk{margin-left:auto;background:var(--green-deep);color:#f4f1e4;border:1px solid var(--green-deep);padding:8px 18px;border-radius:2px;font-weight:600}
+.work .openAsk:hover{background:var(--green)}
+
+/* 核心操作：提问 */
+.ask{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:18px 20px 16px}
+.askrow{display:flex;gap:10px;align-items:stretch}
+#q{flex:1;min-width:0;padding:11px 14px;border:1px solid var(--line2);border-radius:2px;background:#fffdf8;font-size:16px}
+#q:focus{outline:2px solid var(--green);outline-offset:-1px}
+#q::placeholder{color:#6b6153;opacity:1}
+#btnAsk{background:var(--brick);color:#fff7ee;border:1px solid var(--brick-deep);padding:0 22px;border-radius:2px;font-weight:600}
+#btnAsk:hover{background:var(--brick-deep)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:2px;overflow:hidden}
+.seg button{background:var(--paper);border:0;padding:5px 14px;font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--green-deep);color:#f4f1e4;font-weight:600}
+#btnSpeak{background:var(--paper);border:1px solid var(--line2);border-radius:2px;padding:5px 12px;font-size:13px;color:var(--ink2)}
+#btnSpeak.on{border-color:var(--brick);color:var(--brick);font-weight:600}
+.tools .hint{font-size:12px;color:var(--ink3)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips .lbl{font-size:12px;color:var(--ink3);align-self:center}
+.chip{background:var(--paper2);border:1px solid var(--line2);border-radius:2px;padding:4px 11px;font-size:13px;color:var(--ink)}
+.chip:hover{border-color:var(--brick);color:var(--brick-deep)}
+.chip.gap{border-style:dashed;border-color:var(--brick);color:var(--brick-deep);background:transparent}
+
+/* 回答区 */
+.ans{margin-top:18px}
+.ansBody{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:20px 22px}
+.ansHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:10px}
+.ansHead .tag{font-size:12px;letter-spacing:.12em;color:var(--brick);font-weight:700}
+.ansHead .qecho{font-size:13px;color:var(--ink3)}
+.ansHead .verdict{font-size:12px;padding:1px 8px;border-radius:2px;background:var(--paper2);border:1px solid var(--line2);color:var(--ink2)}
+.ansHead .verdict.ok{color:var(--green-deep);border-color:var(--green)}
+.ansHead .verdict.no{color:var(--brick-deep);border-color:var(--brick)}
+.lead{font:600 22px/1.65 var(--serif);margin:0 0 4px}
+.leadEn{font:italic 15px/1.6 Georgia,serif;color:var(--ink2)}
+.refuseBox{border:1px dashed var(--brick);background:var(--paper2);padding:18px 20px;border-radius:2px}
+.refuseBox .big{font:700 34px/1.2 var(--serif);color:var(--brick-deep);letter-spacing:.06em}
+.refuseBox p{margin:8px 0 0;font-size:14px;color:var(--ink2)}
+.fact{border-top:1px solid var(--line);padding:14px 0 12px}
+.fact:first-of-type{border-top:0;padding-top:6px}
+.fact .who{font-size:12px;color:var(--ink3);letter-spacing:.04em}
+.fact .tp{display:inline-block;font-size:12px;font-weight:700;color:var(--green-deep);margin-right:8px}
+.fact .tx{margin:4px 0 8px;font-size:16px;line-height:1.75}
+.fact.miss .tx{color:var(--brick-deep)}
+.src{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--ink2)}
+.src .badge{font-size:11px;font-weight:700;letter-spacing:.06em;padding:1px 7px;border-radius:2px;border:1px solid var(--line2);background:var(--paper2);color:var(--ink2)}
+.src .badge.k1{background:#e9eee6;border-color:#8aa090;color:var(--green-deep)}
+.src .badge.k2{background:#f1e6dc;border-color:#c09a86;color:#7a3226}
+.src .badge.k3{background:#e6e9ef;border-color:#94a3bd;color:#2f4062}
+.src .badge.none{background:transparent;border-style:dashed;border-color:var(--brick);color:var(--brick-deep)}
+.src .ttl{font-family:var(--serif);font-weight:700;color:var(--ink)}
+.src .pub{color:var(--ink3)}
+.src .note{color:var(--ink3);font-size:12px}
+.missNote{font-size:12px;color:var(--brick-deep);margin-top:4px}
+.ansFoot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px dotted var(--line2);font-size:12px;color:var(--ink3)}
+.ansFoot .copy{margin-left:auto;background:none;border:1px solid var(--line2);border-radius:2px;padding:4px 12px;font-size:12px;color:var(--ink)}
+.ansFoot .copy:hover{border-color:var(--ink);background:var(--paper2)}
+
+/* 下方两栏：记录 / 出处清单 */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:18px 20px}
+.card h2{margin:0 0 10px;font:700 17px/1.3 var(--serif);letter-spacing:.02em}
+.card .subh{margin:-4px 0 12px;font-size:12px;color:var(--ink3)}
+.quizTop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+.score{font:700 30px/1 var(--serif)}
+.score small{font:400 13px var(--sans);color:var(--ink3)}
+.pass{font-size:12px;padding:2px 9px;border-radius:2px;border:1px solid var(--green);color:var(--green-deep);font-weight:600}
+.pass.no{border-color:var(--brick);color:var(--brick-deep)}
+.qrows{max-height:430px;overflow:auto;border-top:1px solid var(--line)}
+.qrow{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px dotted var(--line2);font-size:13px}
+.qrow .ok{width:16px;flex:none;font-weight:700}
+.qrow .ok.y{color:var(--green-deep)}
+.qrow .ok.n{color:var(--brick-deep)}
+.qrow .qq{flex:1;min-width:0}
+.qrow .qq i{display:block;font-style:normal;color:var(--ink3);font-size:12px}
+.qrow .langs{flex:none;font-size:11px;color:var(--ink3)}
+.recList{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}
+.recList li{border-bottom:1px dotted var(--line2);padding:8px 0;font-size:13px}
+.recList .rq{font-weight:600;color:var(--ink);word-break:break-word}
+.recList .rm{font-size:12px;color:var(--ink3);margin-top:2px}
+.recList .rb{font-size:11px;display:inline-block;padding:0 6px;border-radius:2px;border:1px solid var(--green);color:var(--green-deep);margin-right:6px}
+.recList .rb.no{border-color:var(--brick);color:var(--brick-deep)}
+.empty{font-size:13px;color:var(--ink3);padding:8px 0}
+.srcList{list-style:none;margin:0;padding:0}
+.srcList li{border-bottom:1px dotted var(--line2);padding:9px 0;font-size:13px}
+.srcList .st{font-family:var(--serif);font-weight:700}
+.srcList .sp{color:var(--ink3);font-size:12px}
+.srcList .refs{margin-top:4px;font-size:12px;color:var(--ink2);line-height:1.6}
+.srcBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.srcBar .n{font-size:12px;color:var(--ink3)}
+.audit{font-size:12px;color:var(--green-deep);margin-left:auto}
+.audit.bad{color:var(--brick-deep)}
+.foot{margin-top:34px;padding-top:14px;border-top:2px solid var(--ink);font-size:12px;color:var(--ink2);line-height:1.8}
+.foot b{color:var(--ink)}
+
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:var(--ink);color:#fbf6ec;padding:9px 18px;border-radius:2px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:88vw;text-align:center;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:var(--brick-deep)}
+
+@media (max-width:880px){
+  .wrap{display:flex;flex-direction:column}
+  .stage{display:contents}
+  .top{order:1} .work{order:2;margin-top:18px} .ask{order:3} .ans{order:4} .index{order:5;margin-top:24px} .cols{order:6} .foot{order:7}
+  .index{position:static}
+  .cols{grid-template-columns:1fr}
+  .backTop{display:inline-block}
+}
+.backTop{display:none;margin:0 16px 10px;font-size:12px;color:var(--brick-deep);text-decoration:none;font-weight:600}
+.backWork{display:none;font-size:12px;color:var(--brick-deep);font-weight:600;text-decoration:none}
+@media (max-width:880px){ .backWork{display:inline-block} }
+@media (max-width:640px){
+  .wrap{padding:14px 12px 46px}
+  .brand h1{font-size:24px}
+  .work{padding:20px 18px 18px}
+  .work h2{font-size:30px}
+  .lead{font-size:19px}
+  .askrow{flex-wrap:wrap}
+  #q{flex:1 1 100%}
+  #btnAsk{width:100%;padding:10px 0}
+  .work .openAsk{margin-left:0}
+  .top .act{width:100%}
+  .primary{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1>江岸老街故事讲解智能体</h1>
+      <div class="sub">10 栋老建筑 · 每条史实带出处 · 查不到就说「暂无确切资料」</div>
+    </div>
+    <div class="topmid">
+      <div id="statusline">正在载入史料库…</div>
+      <span class="mode" id="modeTxt">模板模式</span>
+    </div>
+    <div class="act">
+      <button class="secondary" id="btnQuiz">自测 20 题</button>
+    </div>
+  </header>
+
+  <!-- 主舞台：左书目索引 · 右大作品 -->
+  <section class="stage">
+    <aside class="index" id="shelf" aria-label="书目索引">
+      <h2>书目 · 十栋</h2>
+      <a class="backTop" href="#shelf">↑ 回到书目顶部</a>
+      <ul id="index"></ul>
+    </aside>
+
+    <article class="work" id="work">
+      <div class="kicker">正在翻看 <a class="backWork" href="#shelf" style="margin-left:10px">↓ 回到书目</a></div>
+      <h2 id="wName">巴公房子</h2>
+      <div class="en" id="wEn">Bagong House</div>
+      <p class="sum" id="wSum"></p>
+      <p class="enSum" id="wEnSum"></p>
+      <div class="facets" id="wFacets"></div>
+      <div class="browse" id="wBrowse"></div>
+    </article>
+  </section>
+
+  <!-- 核心操作：提问 -->
+  <section class="ask">
+    <div class="askrow">
+      <input id="q" type="text" maxlength="120" placeholder="问一句，比如「巴公房子在哪」「江汉关哪年落成」" autocomplete="off">
+      <button id="btnAsk">问一问</button>
+    </div>
+    <div class="tools">
+      <div class="seg" id="langSeg">
+        <button data-lang="zh" class="on">中文</button>
+        <button data-lang="en">English</button>
+      </div>
+      <button id="btnSpeak" class="on">朗读回答 · 开</button>
+      <span class="hint" id="speakHint">语音用浏览器自带朗读，中英文按当前语言</span>
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <!-- 回答区 -->
+  <section class="ans" id="ans">
+    <div class="ansBody" id="ansBody">
+      <div class="ansHead">
+        <span class="tag">回答</span>
+        <span class="qecho">还没提问 —— 先在上头问一句，或从书目里挑一栋</span>
+      </div>
+      <p class="lead">站在老房子前，想听一个靠谱的故事。</p>
+      <p class="enSum">每条回答都只从史料库里取，取不到就说「暂无确切资料」，不猜、不编。</p>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="card">
+      <h2>自测 20 题</h2>
+      <div class="subh">点顶栏「自测 20 题」跑一遍；答对 = 命中条目对且带出处。17 题过线。</div>
+      <div id="quizBox"><div class="empty">还没自测。跑一次，下面会列出 20 题中英文逐题结果。</div></div>
+      <div class="subh" id="offbookBox" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card">
+      <h2>提问记录</h2>
+      <div class="subh">时间戳 / 提问人 / 命中或拒答 / 出处数，可逐条回看</div>
+      <ul class="recList" id="recList"><li class="empty">还没有记录。</li></ul>
+    </section>
+
+    <section class="card">
+      <h2>出处清单</h2>
+      <div class="subh">按出处归并，列出引用了哪些条目；可一键复制全文</div>
+      <div class="srcBar">
+        <button class="ghost" id="btnCopySrc" style="padding:4px 12px;font-size:12px">复制出处清单</button>
+        <span class="n" id="srcN"></span>
+        <span class="audit" id="auditTxt"></span>
+      </div>
+      <ul class="srcList" id="srcList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>楼层与书目</h2>
+      <div class="subh">十栋里每一栋：几条有出处、几条缺口</div>
+      <ul class="srcList" id="bList"></ul>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <b>红线：不编造史实、不戏说历史人物。</b>本页所有回答都出自 <code>lib/archive.mjs</code> 的史料条目，每条都写明文献 / 公告 / 政府公开资料来源；没有可靠记载的部分固定回「暂无确切资料」。<br>
+    资料口径：据公开出版的地方志、文物保护公告与政府公开资料整理；篇目页码以纸本为准。语音朗读由浏览器自带语音合成完成。
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = null, lang = 'zh', speakOn = true, focusId = 'bagong', lastResult = null, asking = false, quizRunning = false;
+
+function toast(msg, err) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'on' + (err ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, 2600);
+}
+async function api(path, body) {
+  const r = await fetch(path, { method: body === undefined ? 'GET' : 'POST', headers: body === undefined ? {} : { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  let j = null; try { j = await r.json(); } catch (e) { /* 非 JSON */ }
+  if (!r.ok) throw new Error((j && j.error) || ('请求失败 ' + r.status));
+  return j;
+}
+const kindCls = (k) => (k === '文献' ? 'k1' : k === '公告' ? 'k2' : 'k3');
+const cur = () => (S.buildings || []).find((b) => b.id === focusId) || (S.buildings || [])[0];
+
+function renderTop() {
+  const b = cur();
+  $('#statusline').textContent = '今天 ' + S.today + ' · ' + S.buildingTotal + ' 栋老建筑 · ' + S.factTotal + ' 条史实：' + S.sourcedTotal + ' 条带出处，' + S.gapTotal + ' 条缺口明写「暂无确切资料」';
+}
+
+function renderIndex() {
+  const ul = $('#index');
+  ul.innerHTML = S.buildings.map((b, i) => {
+    const sz = i === 0 ? 'big' : i % 3 === 1 ? 'mid' : 'small';
+    return '<li class="' + sz + '"><button data-id="' + b.id + '" class="' + (b.id === focusId ? 'on' : '') + '">' +
+      '<span class="nm">' + esc(b.name) + '<span class="cnt">' + b.factCount + '</span></span>' +
+      '<span class="meta">' + esc(b.era) + ' · ' + esc(b.kind) + '</span></button></li>';
+  }).join('');
+}
+
+function renderWork() {
+  const b = cur();
+  $('#wName').textContent = b.name;
+  $('#wEn').textContent = b.nameEn;
+  $('#wSum').textContent = b.summary;
+  $('#wEnSum').textContent = b.summaryEn;
+  $('#wFacets').innerHTML =
+    '<span class="facet">年代 <b>' + esc(b.era) + '</b></span>' +
+    '<span class="facet">位置 <b>' + esc(b.area) + '</b></span>' +
+    '<span class="facet">形制 <b>' + esc(b.kind) + '</b></span>' +
+    '<span class="facet">条目 <b>' + b.factCount + '</b> 条 · 有出处 <b>' + b.sourced + '</b> · 缺口 <b>' + b.gaps.length + '</b></span>';
+  const qs = [b.name + '在哪', b.name + '是哪一年', b.name + '现在开放吗'];
+  $('#wBrowse').innerHTML = '<span>从这一栋问起：</span>' + (lang === 'zh'
+    ? qs.map((q) => '<button class="chip" data-q="' + esc(q) + '">' + esc(q) + '</button>').join('')
+    : ['Where is ' + b.nameEn + '?', 'When was ' + b.nameEn + ' built?', 'Is ' + b.nameEn + ' open now?'].map((q) => '<button class="chip" data-q="' + esc(q) + '">' + esc(q) + '</button>').join('')) +
+    '<button class="openAsk" id="btnOpenAsk">就这栋，问一句</button>';
+}
+
+function baseChips() {
+  const b = cur();
+  const list = lang === 'zh'
+    ? ['巴公房子在哪？', '江汉关大楼哪一年落成？', '宋庆龄旧居现在开放吗？']
+    : ['Where is Bagong House?', 'When was Jianghan Customs House completed?', 'Is Soong Ching-ling\'s former residence open now?'];
+  $('#chips').innerHTML = '<span class="lbl">试试</span>' + list.map((q) => '<button class="chip" data-q="' + esc(q) + '">' + esc(q) + '</button>').join('') +
+    '<button class="chip gap" data-q="' + esc(lang === 'zh' ? '江汉关的钟是谁捐的？' : 'Who donated the Jianghan Customs clock?') + '">' +
+    esc(lang === 'zh' ? '资料里没有的：江汉关的钟是谁捐的？' : 'Not in the archive: who donated the clock?') + '</button>';
+}
+
+function verdict(r) {
+  if (r.found && !r.refused) return '<span class="verdict ok">命中 · 每条带出处</span>';
+  if (r.found && r.refused) return '<span class="verdict no">命中条目但缺记载 · 回「' + esc(lang === 'zh' ? '暂无确切资料' : 'No confirmed material') + '」</span>';
+  return '<span class="verdict no">资料里没有 · 回「' + esc(lang === 'zh' ? '暂无确切资料' : 'No confirmed material') + '」</span>';
+}
+
+function speak(text, l) {
+  if (!speakOn || !text) return;
+  if (!('speechSynthesis' in window)) { toast('这个浏览器不支持语音朗读，文字照常看', true); return; }
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/暂无确切资料[:：]?/g, '暂无确切资料。'));
+    u.lang = l === 'en' ? 'en-US' : 'zh-CN'; u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  } catch (e) { /* 朗读失败不影响文字 */ }
+}
+
+function renderAnswer(r) {
+  if (!S) return;
+  let h = '<div class="ansHead"><span class="tag">回答</span><span class="qecho">' + esc(r.q) + '</span>' + verdict(r) + '</div>';
+  if (!r.found) {
+    h += '<div class="refuseBox"><div class="big">' + esc(lang === 'zh' ? S.refuse : S.refuseEn) + '</div><p>' + esc(r.text) + '</p></div>';
+    if (r.suggested && r.suggested.length) {
+      h += '<div class="chips"><span class="lbl">' + (lang === 'zh' ? '从这些条目问起' : 'Start from these') + '</span>' +
+        r.suggested.map((s) => '<button class="chip" data-q="' + esc(lang === 'zh' ? s.name + '在哪？' : 'Where is ' + s.nameEn + '?') + '">' + esc(lang === 'zh' ? s.name : s.nameEn) + '</button>').join('') + '</div>';
+    }
+    $('#ansBody').innerHTML = h;
+    return;
+  }
+  if (r.refused) {
+    h += '<div class="refuseBox"><div class="big">' + esc(lang === 'zh' ? S.refuse : S.refuseEn) + '</div><p>' + esc(r.text) + '</p></div>';
+  } else {
+    h += '<p class="lead">' + esc(r.text) + '</p>';
+  }
+  const totalF = r.items.reduce((n, it) => n + it.facts.length, 0);
+  const only = totalF === 1 ? r.items[0].facts[0] : null;
+  for (const it of r.items) {
+    for (const f of it.facts) {
+      h += '<div class="fact' + (f.missing ? ' miss' : '') + '">' +
+        '<div class="who">' + esc(it.name) + ' · <span class="tp">' + esc(f.topic) + '</span>' + (f.missing ? '<span style="color:var(--brick-deep)">暂无确切资料</span>' : '') + '</div>' +
+        (only ? '' : '<div class="tx">' + esc(f.text) + '</div>');
+      if (f.source) {
+        h += '<div class="src"><span class="badge ' + kindCls(f.source.kind) + '">' + esc(f.source.kind) + '</span>' +
+          '<span class="ttl">' + esc(f.source.title) + '</span><span class="pub">/ ' + esc(f.source.publisher) + '</span>' +
+          '<span class="note">' + esc(f.source.note) + '</span></div>';
+      } else {
+        h += '<div class="src"><span class="badge none">无出处</span><span>本库未收到可靠记载，按规矩回「暂无确切资料」</span></div>' +
+          '<div class="missNote">' + esc(f.missingNote) + '</div>';
+      }
+      h += '</div>';
+    }
+  }
+  h += '<div class="ansFoot"><span>' + (lang === 'zh' ? '本答引用出处' : 'Sources cited') + ' ' + r.sources.length + ' 份</span>' +
+    '<span>' + (lang === 'zh' ? '条目' : 'Entries') + ' ' + r.items.reduce((n, it) => n + it.facts.length, 0) + ' 条</span>' +
+    '<span>' + esc(r.at.replace('T', ' ').slice(0, 19)) + '</span>' +
+    '<button class="copy" id="btnCopyAns">' + (lang === 'zh' ? '复制这一答（含出处）' : 'Copy this answer') + '</button></div>';
+  $('#ansBody').innerHTML = h;
+}
+
+function renderQuiz() {
+  const q = S.quiz;
+  if (!q) { $('#quizBox').innerHTML = '<div class="empty">还没自测。跑一次，下面会列出 20 题中英文逐题结果。</div>'; return; }
+  $('#quizBox').innerHTML =
+    '<div class="quizTop"><span class="score">' + q.score + '<small> / ' + q.total + '</small></span>' +
+    '<span class="score">' + q.scoreEn + '<small> / ' + q.total + ' EN</small></span>' +
+    '<span class="pass' + (q.passed ? '' : ' no') + '">' + (q.passed ? '过线 ≥ 17' : '未过线') + '</span>' +
+    '<span style="font-size:12px;color:var(--ink3)">共 ' + q.total + ' 题 · 逐题明细可滚动</span>' +
+    '<span style="font-size:12px;color:var(--ink3)">' + esc(q.at.replace('T', ' ').slice(0, 19)) + '</span></div>' +
+    '<div class="qrows">' + q.rows.map((r) => '<div class="qrow"><span class="ok ' + (r.ok && r.okEn ? 'y' : 'n') + '">' + (r.ok && r.okEn ? '✓' : '✗') + '</span>' +
+      '<span class="qq">' + esc(r.q) + '<i>' + esc(r.qEn) + '</i></span><span class="langs">' + (r.ok ? '中✓' : '中✗') + ' ' + (r.okEn ? 'EN✓' : 'EN✗') + '</span></div>').join('') + '</div>';
+  const ob = S.offbook || [];
+  const okN = ob.filter((o) => o.refused && o.hasPhrase && o.refusedEn && o.hasPhraseEn).length;
+  $('#offbookBox').innerHTML = '拒答题（3 道资料里没有的）：' + ob.map((o) => '<b style="color:' + (o.refused && o.refusedEn ? 'var(--green-deep)' : 'var(--brick-deep)') + '">' + esc(o.q) + '</b>').join('、') + ' —— ' + okN + '/3 老实回了「暂无确切资料」（中英文都对）';
+}
+
+function renderRec() {
+  const list = S.asks || [];
+  if (!list.length) { $('#recList').innerHTML = '<li class="empty">还没有记录。</li>'; return; }
+  $('#recList').innerHTML = list.map((a) => '<li><div class="rq"><span class="rb' + (a.refused ? ' no' : '') + '">' + (a.refused ? '拒答' : '命中') + '</span>' + esc(a.q) + '</div>' +
+    '<div class="rm">' + esc((a.at || '').replace('T', ' ').slice(0, 19)) + ' · ' + esc(a.by) + ' · ' + (a.lang === 'en' ? 'English' : '中文') +
+    ' · 出处 ' + (a.sourceTitles || []).length + ' 份' + (a.buildings && a.buildings.length ? ' · ' + esc(a.buildings.join('、')) : '') + '</div></li>').join('');
+}
+
+function renderSources() {
+  const rows = S.sources || [];
+  $('#srcN').textContent = '共 ' + rows.length + ' 份';
+  $('#auditTxt').textContent = S.audit && S.audit.ok ? '史料库体检通过：' + S.buildingTotal + ' 栋 · ' + S.sourcedTotal + ' 条有出处 · ' + S.gapTotal + ' 条缺口明写暂无' : '史料库体检有问题：' + ((S.audit && S.audit.errs) || []).join('；');
+  $('#auditTxt').className = 'audit' + (S.audit && S.audit.ok ? '' : ' bad');
+  $('#srcList').innerHTML = rows.map((s) => '<li><span class="badge ' + kindCls(s.kind) + '" style="font-size:11px;padding:1px 6px;border:1px solid var(--line2);border-radius:2px;background:var(--paper2)">' + esc(s.kind) + '</span> ' +
+    '<span class="st">' + esc(s.title) + '</span><div class="sp">' + esc(s.publisher) + ' · ' + esc(s.note) + '</div>' +
+    '<div class="refs">引用条目（' + s.refs.length + '）：' + s.refs.map((r) => esc(r.bName + ' ' + r.f)).join('、') + '</div></li>').join('');
+}
+
+function renderBuildings() {
+  $('#bList').innerHTML = S.buildings.map((b) => '<li><span class="st">' + esc(b.name) + '</span> <span class="sp">' + esc(b.era) + ' · ' + esc(b.area) + '</span>' +
+    '<div class="refs">' + b.factCount + ' 条 · 有出处 ' + b.sourced + ' · 缺口 ' + b.gaps.length + (b.gaps.length ? '（' + esc(b.gaps.join('、')) + '，回「暂无确切资料」）' : '') + '</div></li>').join('');
+}
+
+function renderAll() {
+  renderTop(); renderIndex(); renderWork(); baseChips(); renderQuiz(); renderRec(); renderSources(); renderBuildings();
+}
+
+async function doAsk(q) {
+  const text = String(q == null ? $('#q').value : q).trim();
+  if (!text) { toast('先写一个问题', true); return; }
+  if (asking) return;
+  asking = true; $('#btnAsk').disabled = true; $('#btnAsk').textContent = '在查…';
+  try {
+    const r = await api('/api/ask', { q: text, lang });
+    lastResult = r.result;
+    S = r.state;
+    $('#q').value = text;
+    renderAnswer(r.result);
+    renderRec();
+    if (r.result.found && r.result.items && r.result.items[0]) {
+      const bid = r.result.items[0].building;
+      if (bid && S.buildings.some((b) => b.id === bid)) { focusId = bid; renderIndex(); renderWork(); baseChips(); $('#ansBody').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    }
+    speak(r.result.text, lang);
+  } catch (e) { toast(e.message || '出错了', true); }
+  finally { asking = false; $('#btnAsk').disabled = false; $('#btnAsk').textContent = '问一问'; }
+}
+
+async function runQuiz() {
+  if (quizRunning) return;
+  quizRunning = true; $('#btnQuiz').disabled = true; $('#btnQuiz').textContent = '在跑 20 题…';
+  try {
+    const r = await api('/api/quiz', {});
+    S = r.state;
+    renderQuiz(); renderRec(); renderTop();
+    toast('自测完成：中文 ' + r.quiz.score + '/' + r.quiz.total + ' · 英文 ' + r.quiz.scoreEn + '/' + r.quiz.total + ' · ' + (r.quiz.passed ? '过线' : '未过线'));
+  } catch (e) { toast(e.message || '出错了', true); }
+  finally { quizRunning = false; $('#btnQuiz').disabled = false; $('#btnQuiz').textContent = '自测 20 题'; }
+}
+
+function ansText(r) {
+  const srcLine = (f) => (f.source ? '出处：' + f.source.title + ' / ' + f.source.publisher + '（' + f.source.kind + '）' : '出处：暂无确切资料');
+  if (!r.found) return r.q + '\n' + r.text + '\n（' + srcLine({ source: null }) + '）';
+  return [r.q, r.text].concat(r.items.flatMap((it) => it.facts.map((f) => '· ' + it.name + '／' + f.topic + '：' + f.text + '\n  ' + srcLine(f)))).join('\n');
+}
+
+function bind() {
+  $('#btnAsk').addEventListener('click', () => doAsk());
+  $('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter') doAsk(); });
+  $('#btnQuiz').addEventListener('click', runQuiz);
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-q]');
+    if (t) { doAsk(t.dataset.q); return; }
+    const id = e.target.closest('#index button');
+    if (id) { focusId = id.dataset.id; renderIndex(); renderWork(); baseChips(); return; }
+    if (e.target.closest('#btnOpenAsk')) { const b = cur(); doAsk(lang === 'zh' ? b.name + '在哪？' : 'Where is ' + b.nameEn + '?'); return; }
+    if (e.target.closest('#langSeg button')) {
+      lang = e.target.closest('button').dataset.lang;
+      document.querySelectorAll('#langSeg button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
+      renderWork(); baseChips();
+      toast(lang === 'zh' ? '已切到中文' : 'Switched to English');
+      if (lastResult) doAsk(lastResult.q);
+      return;
+    }
+    if (e.target.closest('#btnSpeak')) {
+      speakOn = !speakOn;
+      $('#btnSpeak').classList.toggle('on', speakOn);
+      $('#btnSpeak').textContent = '朗读回答 · ' + (speakOn ? '开' : '关');
+      if (!speakOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      toast(speakOn ? '朗读已开：回答出来会用浏览器语音念一遍' : '朗读已关');
+      return;
+    }
+    if (e.target.closest('#btnCopyAns')) {
+      if (!lastResult) return;
+      const txt = ansText(lastResult);
+      copyText(txt, '这一答已复制（含出处）');
+      return;
+    }
+    if (e.target.closest('#btnCopySrc')) {
+      api('/api/sources-text', {}).then((r) => { S = r.state; renderRec(); copyText(r.text, '出处清单已复制（' + r.lines + ' 行）'); }).catch((e) => toast(e.message, true));
+      return;
+    }
+  });
+}
+
+function copyText(txt, okMsg) {
+  const done = () => toast(okMsg);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done) {
+  try {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done();
+  } catch (e) { toast('复制没成功，可手动选中文字复制', true); }
+}
+
+async function init() {
+  bind();
+  try {
+    S = await api('/api/state');
+    renderAll();
+    // 把默认选中放在第一栋有缺口的书目标题上（书目最前面就是它）
+    focusId = (S.buildings[0] && S.buildings[0].id) || 'bagong';
+    renderAll();
+  } catch (e) { toast('载入失败：' + (e.message || e), true); }
+}
+init();
+</script>
+</body>
+</html>

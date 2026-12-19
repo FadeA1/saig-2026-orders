@@ -1,0 +1,7 @@
+{
+  "name": "saig-24-culture-event-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "前端：单文件前端（index.html，原生 JS + CSS，无构建步骤、无第三方库），由后端静态托管",
+  "license": "MIT"
+}

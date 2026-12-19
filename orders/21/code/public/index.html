@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>21 · 老顾客复购助手 · 陶仙居</title>
+<style>
+  :root{
+    --green:#2f855a; --green-deep:#1f5e3f; --green-soft:#e3f0e8;
+    --cream:#fffbeb; --paper:#f2f5f1; --ink:#1c2a22; --ink-2:#50605a; --line:#d5ded7;
+    --amber:#b7791f; --red:#b23a2b; --kai:"KaiTi","STKaiti","Kaiti SC",serif; --hei:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+    --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--hei);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  header.top{display:flex;align-items:center;gap:18px;padding:14px 26px;background:var(--green-deep);color:var(--cream)}
+  .brand h1{font-family:var(--kai);font-size:24px;margin:0;letter-spacing:.05em;white-space:nowrap}
+  .brand .sub{font-size:12px;color:rgba(255,251,235,.78);letter-spacing:.03em}
+  .top .status{margin-left:auto;font-size:12.5px;text-align:right;line-height:1.55;color:rgba(255,251,235,.88)}
+  .top .status b{color:#f6d98a}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cream);background:var(--cream);color:var(--green-deep);border-radius:4px;padding:8px 15px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.02em}
+  .btn:hover{background:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--green-deep);border-color:var(--green)}
+  .btn.ghost:hover{background:var(--green-soft)}
+  .btn.ghostlight{background:transparent;color:var(--cream);border-color:rgba(255,251,235,.5)}
+  .btn.sm{padding:5px 11px;font-size:12.5px}
+  .btn.warn{background:var(--cream);color:var(--red);border-color:var(--red)}
+  .mode{font-size:12px;border:1px solid rgba(255,251,235,.45);border-radius:999px;padding:3px 10px;color:var(--cream);white-space:nowrap}
+
+  main.wrap{max-width:1280px;margin:0 auto;padding:20px 22px 30px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  .dir{display:grid;grid-template-columns:360px minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;min-height:560px}
+
+  /* 左：名录索引 */
+  .index{border-right:1px solid var(--line);display:flex;flex-direction:column;background:#fbfdfb;min-width:0}
+  .index .head{padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+  .index .head h2{font-family:var(--kai);font-size:19px;margin:0 0 2px;letter-spacing:.05em}
+  .index .head p{margin:0;font-size:12px;color:var(--ink-2)}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:3px;padding:4px 9px;font-size:12px;color:var(--ink-2);cursor:pointer;font-family:inherit}
+  .tab b{font-family:var(--mono);color:var(--ink);margin-left:3px}
+  .tab.on{background:var(--green);border-color:var(--green);color:#fff}
+  .tab.on b{color:#fff}
+  .list{overflow-y:auto;flex:1;max-height:620px}
+  .row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 14px;border:0;border-bottom:1px solid #eef2ee;background:transparent;width:100%;text-align:left;cursor:pointer;font-family:inherit;font-size:13.5px;color:var(--ink)}
+  .row:hover{background:#f1f7f3}
+  .row .ix{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+  .row .nm{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .row .nm b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .nm span{font-size:11.5px;color:var(--ink-2);font-family:var(--mono)}
+  .row .st{font-size:11.5px;color:var(--ink-2);white-space:nowrap;text-align:right}
+  .row .st i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px;background:#b8c4bd}
+  .row .st.silent i{background:var(--amber)} .row .st.silent{color:var(--amber)}
+  .row .st.ok i{background:var(--green)} .row .st.rep i{background:var(--green-deep)}
+  .row .sub{font-size:11.5px;color:var(--ink-2);grid-column:2 / 4;margin-top:-3px}
+  .row.sel{background:var(--green-soft);box-shadow:inset 3px 0 0 var(--green)}
+  .row.sel .nm b{color:var(--green-deep)}
+  .row.sel .ix{color:var(--green-deep);font-weight:700}
+
+  /* 右：选中会员的记录 */
+  .record{padding:20px 24px 22px;min-width:0}
+  .rec-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:14px}
+  .rec-head .who{min-width:0}
+  .rec-head h2{font-family:var(--kai);font-size:30px;margin:0;letter-spacing:.04em;line-height:1.15}
+  .rec-head .meta{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+  .rec-head .meta .num{color:var(--ink)}
+  .pills{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink-2);background:#fff;white-space:nowrap}
+  .pill.on{border-color:var(--green);color:var(--green-deep);background:var(--green-soft);font-weight:700}
+  .pill.warn{border-color:var(--amber);color:#8a5a10;background:#fdf3dc;font-weight:700}
+  .pill.off{border-color:#d9c9c4;color:var(--red);background:#fbeeea;font-weight:700}
+  .back{display:none}
+
+  .kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+  .kv .box{border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:var(--cream)}
+  .kv .box small{display:block;font-size:11.5px;color:var(--ink-2);letter-spacing:.02em}
+  .kv .box b{font-family:var(--mono);font-size:23px;font-weight:700;line-height:1.3;display:block}
+  .kv .box span{font-size:11.5px;color:var(--ink-2)}
+  .kv .box.green b{color:var(--green-deep)}
+
+  .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:#fbfdfb;margin-bottom:16px}
+  .acts .lbl{font-size:12px;color:var(--ink-2);margin-right:2px}
+  .acts .chk{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink)}
+  .acts input[type=number]{width:76px;border:1px solid var(--line);border-radius:3px;padding:5px 7px;font-family:var(--mono);font-size:13px}
+  .acts select{border:1px solid var(--line);border-radius:3px;padding:5px 7px;font-family:inherit;font-size:12.5px;background:#fff}
+
+  h3.sec{font-family:var(--kai);font-size:17px;letter-spacing:.05em;margin:16px 0 8px;display:flex;align-items:baseline;gap:8px}
+  h3.sec small{font-family:var(--hei);font-size:12px;color:var(--ink-2);font-weight:400;letter-spacing:0}
+  table.tb{width:100%;border-collapse:collapse;font-size:13px}
+  table.tb th{text-align:left;font-weight:400;font-size:11.5px;color:var(--ink-2);border-bottom:1px solid var(--ink);padding:5px 6px}
+  table.tb td{border-bottom:1px solid #edf1ed;padding:6px 6px;vertical-align:middle}
+  table.tb td.r,table.tb th.r{text-align:right}
+  table.tb .num{font-family:var(--mono)}
+  .tag{display:inline-block;font-size:11.5px;border-radius:3px;padding:1px 7px;border:1px solid var(--line);color:var(--ink-2);background:#fff;white-space:nowrap}
+  .tag.used{border-color:#c9d3cc;color:#7a8a82;background:#f3f5f3}
+  .tag.unused{border-color:var(--green);color:var(--green-deep);background:var(--green-soft)}
+  .tag.expired{border-color:#e2d2cd;color:#9a6a5f;background:#faf3f0}
+  .empty{color:var(--ink-2);font-size:12.5px;padding:8px 0}
+
+  /* 下：统计条 + 队列 */
+  .strip{background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px 22px 16px}
+  .strip .top{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+  .big{min-width:230px}
+  .big small{display:block;font-size:11.5px;color:var(--ink-2);letter-spacing:.04em}
+  .big b{font-family:var(--mono);font-size:52px;line-height:1.05;color:var(--green-deep);display:block;letter-spacing:-.02em}
+  .big .dt{font-size:12.5px;color:var(--ink-2)}
+  .big .dt b{display:inline;font-size:12.5px}
+  .formula{flex:1;min-width:260px;font-size:12.5px;color:var(--ink-2);line-height:1.75}
+  .formula b{color:var(--ink)}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:92px;margin-top:8px}
+  .bars .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
+  .bars .bar i{display:block;width:100%;max-width:36px;background:var(--green);border-radius:2px 2px 0 0}
+  .bars .bar span{font-family:var(--mono);font-size:11px;color:var(--ink-2)}
+  .bars .bar em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink)}
+  .split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 18px 16px}
+  .card h2{font-family:var(--kai);font-size:19px;letter-spacing:.05em;margin:0 0 2px}
+  .card p.hint{margin:0 0 8px;font-size:12px;color:var(--ink-2)}
+  .q{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid #edf1ed}
+  .q .id{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+  .q .tx{font-size:12.5px;line-height:1.6}
+  .q .tx b{font-size:13px}
+  .q .tx small{display:block;color:var(--ink-2);font-size:11.5px}
+  .q.queued .id{color:var(--amber);font-weight:700}
+  .q.cancelled .tx{color:#8a9590;text-decoration:line-through}
+  .log{list-style:none;margin:0;padding:0;font-size:12.5px}
+  .log li{padding:5px 0;border-bottom:1px solid #eef2ee;display:grid;grid-template-columns:92px 60px minmax(0,1fr);gap:8px}
+  .log time{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+  .log b{color:var(--green-deep);font-weight:700}
+
+  footer{padding:6px 24px 28px;color:var(--ink-2);font-size:12px;line-height:1.7;text-align:center}
+  footer b{color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--ink);color:var(--cream);padding:9px 16px;border-radius:4px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:9;max-width:calc(100vw - 32px)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.bad{background:var(--red)}
+
+  @media (max-width:960px){
+    .dir{grid-template-columns:minmax(0,1fr)}
+    .index{border-right:0;border-bottom:1px solid var(--line)}
+    .list{max-height:420px}
+    .split{grid-template-columns:minmax(0,1fr)}
+    .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    header.top{flex-wrap:wrap;gap:8px;padding:12px 14px}
+    .brand h1{font-size:20px}
+    .top .status{margin-left:0;text-align:left;order:3;width:100%}
+    main.wrap{padding:12px 12px 24px}
+    .record{padding:14px}
+    .rec-head h2{font-size:24px}
+    .pills{margin-left:0;justify-content:flex-start}
+    .kv .box b{font-size:19px}
+    .big b{font-size:42px}
+    .strip,.card{padding:14px}
+    .log li{grid-template-columns:84px minmax(0,1fr)}
+    .log li b{grid-column:1 / 3}
+    body.detail .index{display:none}
+    body:not(.detail) .record{display:none}
+    body:not(.detail) .back{display:none}
+    body.detail .back{display:inline-flex}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>陶仙居 · 老顾客复购助手</h1>
+    <span class="sub">左名录 · 右记录 · 入会 / 退订一步完成 · 同意才发提醒</span>
+  </div>
+  <div class="status" id="statusline"></div>
+  <button class="btn" id="btnReport" type="button">复制复购率报告</button>
+  <span class="mode" id="modeTxt">模板模式</span>
+</header>
+
+<main class="wrap">
+  <section class="dir" aria-label="会员名录与记录">
+    <aside class="index">
+      <div class="head">
+        <h2>街坊名录</h2>
+        <p id="indexSub">按最近到店排 · 点一行看记录</p>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div class="list" id="list" role="listbox" aria-label="会员"></div>
+    </aside>
+    <section class="record" id="record" aria-label="会员记录"></section>
+  </section>
+
+  <section class="strip" aria-label="复购率统计">
+    <div class="top">
+      <div class="big">
+        <small>近 30 天复购率</small>
+        <b id="rateBig">—</b>
+        <div class="dt" id="rateSub"></div>
+      </div>
+      <div class="formula" id="formulaBox"></div>
+      <div style="flex:1;min-width:240px">
+        <div style="font-size:11.5px;color:var(--ink-2);letter-spacing:.04em">近 6 周 · 每周会员到店人次</div>
+        <div class="bars" id="bars"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="split">
+    <section class="card" aria-label="待发送队列">
+      <h2>待发送队列 <small id="qSum" style="font-family:var(--hei);font-size:12px;color:var(--ink-2);font-weight:400"></small></h2>
+      <p class="hint">只有「已同意接收」的顾客才排得进来；退订立刻取消；点「发送」前服务端再校验一次同意状态。</p>
+      <div id="queue"></div>
+    </section>
+    <section class="card" aria-label="操作记录">
+      <h2>操作记录</h2>
+      <p class="hint">谁、什么时候、做了什么，可追溯。</p>
+      <ul class="log" id="log"></ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <b>红线：未经顾客同意不发任何消息。</b>入会不默认勾选同意；提醒只能进「待发送」队列；退订一步完成并取消排队。<br/>
+  本页为 SAIG 比赛演示：19 位街坊、到店记录、券与积分均为虚构示例（手机号只保留尾号后 4 位），不接真实短信 / 微信通道。
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = null, sel = 'm01', filter = 'all', busy = false, toastT = 0;
+
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('请求失败 ' + r.status));
+  return j;
+}
+function toast(msg, bad) { const el = $('#toast'); el.textContent = msg; el.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => { el.className = 'toast'; }, 3000); }
+const hm = (iso) => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return iso; return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const mdl = (s) => String(s).slice(5).replace('-', '/');
+
+function cur() { return S.members.find((m) => m.id === sel) || S.members[0]; }
+
+const FILTERS = [
+  ['all', '全部'], ['ok', '同意提醒'], ['mute', '未同意'], ['silent', '沉默 ≥7 天'], ['repeat', '复购'], ['none', '未入会'],
+];
+function pass(m) {
+  if (filter === 'ok') return m.notify;
+  if (filter === 'mute') return m.joined && !m.notify;
+  if (filter === 'silent') return m.joined && m.silent;
+  if (filter === 'repeat') return m.joined && m.repeat;
+  if (filter === 'none') return !m.joined;
+  return true;
+}
+
+function renderTop() {
+  const s = S.stats, c = S.counts;
+  $('#statusline').innerHTML = `今天 <b>${esc(S.today)}</b> · ${c.total} 位街坊 · 已入会 <b>${c.joined}</b> · 同意提醒 <b>${c.ok}</b> · 待发送 <b>${c.queued}</b>`;
+}
+
+function renderTabs() {
+  $('#tabs').innerHTML = FILTERS.map(([k, label]) => {
+    const n = S.members.filter((m) => { const old = filter; filter = k; const r = pass(m); filter = old; return r; }).length;
+    return `<button type="button" class="tab${filter === k ? ' on' : ''}" data-f="${k}">${label}<b>${n}</b></button>`;
+  }).join('');
+  $('#tabs').querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.f; renderList(); renderTabs(); }));
+}
+
+function renderList() {
+  const rows = S.members.filter(pass).slice().sort((a, b) => (a.daysSince == null ? 999 : a.daysSince) - (b.daysSince == null ? 999 : b.daysSince));
+  if (!rows.length) { $('#list').innerHTML = `<div class="empty" style="padding:14px">这个筛选下没有街坊。</div>`; return; }
+  $('#list').innerHTML = rows.map((m, i) => {
+    const st = !m.joined ? '未入会' : m.silent ? `沉默 ${m.daysSince} 天` : m.repeat ? '复购客' : `来过 ${m.daysSince == null ? '—' : m.daysSince} 天前`;
+    const cls = !m.joined ? '' : m.silent ? 'silent' : m.repeat ? 'rep' : 'ok';
+    return `<button type="button" class="row${m.id === sel ? ' sel' : ''}" data-id="${m.id}" role="option" aria-selected="${m.id === sel}">
+      <span class="ix">${String(i + 1).padStart(2, '0')}</span>
+      <span class="nm"><b>${esc(m.name)}</b><span>尾号 ${esc(m.tail)}</span></span>
+      <span class="st ${cls}"><i></i>${st}</span>
+      <span class="sub">近30天 ${m.visits30} 次${m.liveCoupons ? ' · 可用券 ' + m.liveCoupons + ' 张' : ''}${m.notify ? ' · 可发提醒' : m.joined ? ' · 未同意提醒' : ''}</span>
+    </button>`;
+  }).join('');
+  $('#list').querySelectorAll('.row').forEach((b) => b.addEventListener('click', () => {
+    sel = b.dataset.id;
+    document.body.classList.add('detail');
+    renderRecord(); renderList();
+    const rec = $('#record'); if (rec && window.innerWidth <= 640) rec.scrollIntoView({ block: 'start' });
+  }));
+}
+
+function renderRecord() {
+  const m = cur();
+  if (!m) return;
+  const stChips = [
+    `<span class="pill ${m.joined ? 'on' : ''}">${m.joined ? '已入会 · ' + (m.joinedAt || '') : '未入会'}</span>`,
+    m.joined ? `<span class="pill ${m.notify ? 'on' : 'off'}">${m.notify ? '同意提醒 · ' + esc(m.channel) : '未同意接收提醒'}</span>` : '',
+    m.silent ? `<span class="pill warn">沉默 ${m.daysSince} 天</span>` : '',
+    m.repeat ? `<span class="pill on">近 30 天复购 ${m.visits30} 次</span>` : '',
+  ].join('');
+  const avail = m.points.avail;
+  const redeemOpts = [100, 200, 300, 400].filter((p) => p <= avail).map((p) => `<option value="${p}">${p} 分 → ${(p / S.redeemUnit) * S.redeemValue} 元券</option>`).join('');
+
+  const acts = m.joined
+    ? `<span class="lbl">这一步：</span>
+       <button class="btn sm ${m.notify ? 'ghost' : ''}" type="button" id="aSub" ${m.notify ? 'disabled' : ''}>同意接收提醒</button>
+       <select id="aCh" aria-label="提醒渠道">${S.channels.map((c) => `<option${c === m.channel ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+       <button class="btn sm warn" type="button" id="aUnsub" ${!m.notify && !m.queued ? 'disabled' : ''}>退订（一步）</button>
+       <span class="lbl" style="margin-left:6px">积分：</span>
+       <select id="aPts" ${avail < S.redeemUnit ? 'disabled' : ''}>${avail < S.redeemUnit ? '<option>积分不足 100</option>' : redeemOpts}</select>
+       <button class="btn sm ghost" type="button" id="aRedeem" ${avail < S.redeemUnit ? 'disabled' : ''}>兑券</button>
+       <button class="btn sm ghost" type="button" id="aNotify" ${m.notify ? '' : 'disabled title="顾客没同意，不能排提醒"'}>排一条到店提醒</button>
+       ${!m.notify ? '<span class="lbl" style="color:var(--red)">未同意 → 不能排提醒</span>' : ''}`
+    : `<span class="lbl">一步入会：</span>
+       <button class="btn sm" type="button" id="aJoin">加入会员（送满30减10券 + ${S.joinBonus} 积分）</button>
+       <label class="chk"><input type="checkbox" id="aRemind"/> 同时同意接收提醒</label>
+       <select id="aCh" aria-label="提醒渠道" disabled>${S.channels.map((c) => `<option>${esc(c)}</option>`).join('')}</select>
+       <span class="lbl">默认不勾选同意 —— 未经同意不发任何消息</span>`;
+
+  const couponRows = m.coupons.length ? m.coupons.map((c) => {
+    const tag = c.status === 'unused' ? '<span class="tag unused">未用</span>' : c.status === 'used' ? '<span class="tag used">已核销</span>' : '<span class="tag expired">已过期</span>';
+    const act = c.status === 'unused' ? `<button class="btn sm ghost" type="button" data-use="${c.id}">用券</button>` : '';
+    return `<tr><td><span class="num">${c.id}</span> · ${esc(c.title)}</td><td class="r num">满${c.minSpend} 减${c.amount}</td><td><span class="num">${c.expiresAt}</span></td><td>${tag}${c.usedAt ? ' <span class="num">' + c.usedAt + '</span>' : ''}</td><td class="r">${act}</td></tr>`;
+  }).join('') : `<tr><td colspan="5" class="empty">还没有券。入会后自动送一张入会礼券。</td></tr>`;
+
+  $('#record').innerHTML = `
+    <div class="rec-head">
+      <button class="btn sm ghost back" type="button" id="aBack" style="align-self:center">← 回名录</button>
+      <div class="who">
+        <h2>${esc(m.name)}</h2>
+        <div class="meta">尾号 <span class="num">${esc(m.tail)}</span> · 生日 <span class="num">${esc(m.birthday)}</span> · 最近到店 <span class="num">${m.lastVisit || '—'}</span>${m.daysSince != null ? '（' + (m.daysSince === 0 ? '今天' : m.daysSince + ' 天前') + '）' : ''} · 近 30 天 <span class="num">${m.visits30}</span> 次 · 前 30 天 <span class="num">${m.visitsPrev}</span> 次</div>
+      </div>
+      <div class="pills">${stChips}</div>
+    </div>
+    <div class="kv">
+      <div class="box green"><small>可用积分</small><b>${m.joined ? avail : '—'}</b><span>累计 ${m.joined ? m.points.total : '—'} · 已用 ${m.joined ? m.points.used : '—'}</span></div>
+      <div class="box"><small>未用券</small><b>${m.liveCoupons}</b><span>共 ${m.coupons.length} 张</span></div>
+      <div class="box"><small>近 30 天到店</small><b>${m.visits30}</b><span>${m.repeat ? '算复购客（≥' + S.repeatMin + ' 次）' : '未达复购门槛（≥' + S.repeatMin + ' 次）'}</span></div>
+      <div class="box"><small>待发送提醒</small><b>${m.queued}</b><span>${m.notify ? '已同意 · ' + esc(m.channel) : '未同意'} </span></div>
+    </div>
+    <div class="acts">${acts}</div>
+    <h3 class="sec">券 <small>入会礼 / 生日券 / 积分兑换 / 沉睡唤醒</small></h3>
+    <table class="tb"><thead><tr><th>券</th><th class="r">门槛</th><th>有效期至</th><th>状态</th><th></th></tr></thead><tbody>${couponRows}</tbody></table>
+  `;
+
+  const bind = (id, fn) => { const b = $('#' + id); if (b) b.addEventListener('click', fn); };
+  bind('aBack', () => { document.body.classList.remove('detail'); renderAll(); });
+  bind('aJoin', async () => {
+    const remind = $('#aRemind') && $('#aRemind').checked === true;
+    const ch = $('#aCh') ? $('#aCh').value : undefined;
+    try { const r = await api('POST', '/api/join', { id: m.id, remind, channel: ch }); S = await api('GET', '/api/state'); renderAll(); toast('已入会：送 ' + r.welcomeCoupon.title + ' + ' + S.joinBonus + ' 积分' + (r.remind ? '；已同意接收提醒' : '；未同意提醒，不会发消息')); } catch (e) { toast(e.message, true); }
+  });
+  bind('aSub', async () => {
+    const ch = $('#aCh') ? $('#aCh').value : undefined;
+    try { await api('POST', '/api/subscribe', { id: m.id, channel: ch }); S = await api('GET', '/api/state'); renderAll(); toast(m.name + ' 已同意接收提醒（' + ch + '）'); } catch (e) { toast(e.message, true); }
+  });
+  bind('aUnsub', async () => {
+    try { const r = await api('POST', '/api/unsubscribe', { id: m.id }); S = await api('GET', '/api/state'); renderAll(); toast('已退订：取消待发送 ' + r.cancelled + ' 条；会员身份与积分券保留'); } catch (e) { toast(e.message, true); }
+  });
+  bind('aRedeem', async () => {
+    const p = Number($('#aPts').value);
+    try { const r = await api('POST', '/api/redeem', { id: m.id, points: p }); S = await api('GET', '/api/state'); renderAll(); toast('已兑：' + r.coupon.title + '，扣 ' + p + ' 分，余 ' + r.points.avail + ' 分'); } catch (e) { toast(e.message, true); }
+  });
+  bind('aNotify', async () => {
+    try { await api('POST', '/api/notify', { id: m.id }); S = await api('GET', '/api/state'); renderAll(); toast('已排进「待发送」队列 —— 发送前请确认'); } catch (e) { toast(e.message, true); }
+  });
+  $('#record').querySelectorAll('[data-use]').forEach((b) => b.addEventListener('click', async () => {
+    const amt = window.prompt('这单消费了多少元？（用券后按订单金额得积分）', '30');
+    if (amt === null) return;
+    try { const r = await api('POST', '/api/use', { id: m.id, couponId: b.dataset.use, amount: Number(amt) }); S = await api('GET', '/api/state'); renderAll(); toast('已核销 ' + r.coupon.id + '：减 ' + r.discount + ' 元，得 ' + r.earned + ' 分'); } catch (e) { toast(e.message, true); }
+  }));
+}
+
+function renderStats() {
+  const s = S.stats;
+  $('#rateBig').textContent = s.rateText;
+  $('#rateSub').innerHTML = `近 30 天到店 <b>${s.visits30}</b> 人次 · 活跃 <b>${s.activeCount}</b> 人 · 复购 <b>${s.repeatCount}</b> 人<br/>前 30 天 <b>${s.prevRateText}</b>（${s.prevRepeatCount}/${s.prevActiveCount}）· 变化 <b>${s.deltaText}</b>`;
+  $('#formulaBox').innerHTML = `<b>怎么算：</b>${esc(s.formula)}<br/>活跃 ${s.activeCount} 人 = 近 30 天到店 ≥1 次的已入会顾客；复购 ${s.repeatCount} 人 = 其中到店 ≥${s.repeatMin} 次的。<br/>${s.repeatCount} ÷ ${s.activeCount} = <b>${s.rateText}</b>；名单：${s.repeat.map((id) => { const m = S.members.find((x) => x.id === id); return m ? m.name : id; }).join('、') || '—'}`;
+  const max = Math.max(1, ...s.weekly.map((w) => w.count));
+  $('#bars').innerHTML = s.weekly.map((w) => `<div class="bar" title="${w.label} · ${w.count} 人次"><em>${w.count}</em><i style="height:${Math.max(4, Math.round((w.count / max) * 62))}px"></i><span>${w.label.slice(0, 5)}</span></div>`).join('');
+}
+
+function renderQueue() {
+  const qs = S.outbox;
+  $('#qSum').textContent = `待发送 ${S.counts.queued} · 已发送 ${S.counts.sent} · 共 ${qs.length} 条`;
+  $('#queue').innerHTML = qs.length ? qs.map((q) => {
+    const m = S.members.find((x) => x.id === q.memberId);
+    const st = q.status === 'queued' ? '<span class="tag unused">待发送</span>' : q.status === 'sent' ? '<span class="tag">已发送</span>' : '<span class="tag expired">已取消（退订）</span>';
+    const btn = q.status === 'queued' ? `<button class="btn sm ghost" type="button" data-send="${q.id}">发送</button>` : '';
+    return `<div class="q ${q.status}"><span class="id">${q.id}</span><div class="tx"><b>${esc(m ? m.name : q.memberId)}</b> · ${esc(q.channel)} ${st}<small>${esc(q.text)}</small><small>排于 ${esc(q.createdAt)}${q.sentAt ? ' · 发 ' + esc(q.sentAt) : ''}${q.cancelledAt ? ' · 取消 ' + esc(q.cancelledAt) : ''} · ${esc(q.by)}</small></div><div>${btn}</div></div>`;
+  }).join('') : '<div class="empty">队列是空的。</div>';
+  $('#queue').querySelectorAll('[data-send]').forEach((b) => b.addEventListener('click', async () => {
+    try { await api('POST', '/api/send', { msgId: b.dataset.send }); S = await api('GET', '/api/state'); renderAll(); toast('已发出 1 条（顾客已同意）'); } catch (e) { toast(e.message, true); }
+  }));
+}
+
+function renderLog() {
+  $('#log').innerHTML = S.log.length ? S.log.map((l) => `<li><time>${hm(l.at)}</time><span>${esc(l.by)}</span><b>${esc(l.act)}</b><span style="grid-column:1 / -1;font-size:12px;color:var(--ink-2)">${esc(l.detail)}</span></li>`).join('') : '<li class="empty">还没有操作。</li>';
+}
+
+function renderAll() { renderTop(); renderTabs(); renderList(); renderRecord(); renderStats(); renderQueue(); renderLog(); }
+
+function reportText() {
+  const s = S.stats;
+  return `陶仙居 · 近 30 天会员复购率报告（${S.today}）\n复购率 ${s.rateText} = 到店 ≥${s.repeatMin} 次 ${s.repeatCount} 人 ÷ 到店 ≥1 次 ${s.activeCount} 人\n前 30 天 ${s.prevRateText}，变化 ${s.deltaText}\n到店 ${s.visits30} 人次；同意接收提醒 ${S.counts.ok} 人；待发送 ${S.counts.queued} 条`;
+}
+
+async function init() {
+  try {
+    S = await api('GET', '/api/state');
+    $('#modeTxt').textContent = (await api('GET', '/api/health')).mode === 'online' ? '在线模式' : '模板模式';
+    if (window.innerWidth <= 640) document.body.classList.remove('detail');
+    renderAll();
+  } catch (e) { toast('加载失败：' + e.message, true); }
+}
+$('#btnReport').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(reportText()); toast('复购率报告已复制'); } catch { toast('浏览器没给剪贴板权限，请手动复制', true); }
+});
+init();
+</script>
+</body>
+</html>

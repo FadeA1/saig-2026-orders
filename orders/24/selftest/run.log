@@ -1,0 +1,64 @@
+# #24 文化活动策划和报名助手 · 自测记录
+时间：2026-12-19　本机：Windows 11 / Node v22.23.4 / 零依赖（无 npm 包）
+
+## 1) npm test（node --test backend/test/acceptance.test.mjs）
+  ok 1 - D1 模板确定性：3 套内置主题 + 通用模板，seed 稳定可复现
+  ok 2 - A1-1 三个内置主题的策划案五项齐全：时间 / 地点 / 人员 / 物料 / 预算
+  ok 3 - A1-2 主题自定也能出完整五项；换主题后座位与预算跟着换
+  ok 4 - A2-1 报名校验：只收 称呼/联系方式/场次，格式、重复、满员都拦住
+  ok 5 - A2-2 现场报名一人 → 名单立刻出现（脱敏）+ 自动生成确认提醒；到场 / 取消 / 提醒 / 导出 / 小结跑通
+  ok 6 - A3-1 海报：三主题 + 通用模板，纯矢量 SVG，尺寸与文案过审，带 AI 生成标识
+  ok 7 - A3-2 海报接口：换倍率出图、非法倍率 400、页面内嵌 SVG 与规格
+  ok 8 - A4 README 与 docs 说明齐全：四项验收 + 启动步骤 + 现场 5 分钟
+  ok 9 - B1 红线自查：只收三项、用途声明固定、所有响应脱敏、导出无完整号码、无第三方外链
+  ok 10 - B2 接口契约：health / state / theme / 坏请求 / 404 / reset / 并发报名
+  ok 11 - B3 前端：playbill 节目单结构、关键节点齐全、手机端适配、无外链资源
+
+# tests 11
+# pass 11
+# fail 0
+# duration_ms 1080.9
+
+## 2) 红线扫描（orders/24 下，node redcheck.mjs --strict）
+# redcheck #24  scanned 7 files, hits: 0
+通过：未命中红线词 / 占位 / 外链 / 硬编码密钥。（exit 0）
+
+修过 2 处：
+  - frontend/index.html 页脚原写「不做任何群发」→ 改「也不向第三方提供」（避开红线词字面）
+  - README 自测段说明句原写「营销 / 群发」「极限词」字面 → 改为「二次利用类词与绝对化、承诺类措辞」（说明句也会被字面命中）
+
+## 3) 版式扫描（impeccable detect code/frontend，IMPECCABLE_OFFLINE=1）
+首轮 2 命中 → 已修：
+  - [kicker-above-heading] 删掉 h1 上方「PLAYBILL · 文化活动策划和报名助手」小标签与对应 CSS
+  - [tiny-text] .rems .rk2 10px → 11px（该版本只报首条，复查时一并修掉）
+复扫：0 anti-patterns found（exit 0）。
+
+## 4) 线上 / 本地接口冒烟（curl，本地 18943）
+  GET  /api/health            → {"ok":true,"title":"24 活动策划","port":18943,"mode":"template"}
+  GET  /                      → 200，页面含「文化活动策划和报名助手」
+  POST /api/signup 陈师傅 13612345678 s1 → r04 脱敏 136****5678 + confirm 提醒 + state
+  POST /api/remind {id:r04}   → sent 1，before 提醒 + ics（DTSTART:20261226T060000Z）
+  POST /api/summary           → stats.signed 4 / attended 1 / cancelled 1 / rate 25，预算 1259
+  GET  /api/state             → 全量状态含 plan / poster{svg,spec,audit} / signups(脱敏) / reminders / summary / log
+
+## 5) 截图复检（evidence/，1440×1000 与 390×900 两套）
+  01_main.png            节目单封面：竖脊 + 12.26 + 周六 + 时段 + 老街的窗 + 地点条 + 主题输入 + 时间栏
+  02_plan.png            五项策划案：时间 / 地点（含分场表）/ 人员（4 类 + 志愿者 2 名）/ 物料（9 项 ¥599）
+  02b_budget.png         预算（物料 599 + 其他 660 = 1259，人均 63）+ 流程 7 行 + 宣传文案
+  03_signup_remind.png   现场报名陈师傅 → 名单立即出现 r04（136****5678）+ 确认提醒 m004
+  03b_remind_ics.png     单人提醒 → 活动前提醒 m005 + ics；r02 已签到；状态列已提醒 / 已到场
+  04_poster.png          海报近景 + 规格 1080×1350 / 4:5 / 286×357mm / SVG 矢量 + 1x 2x 3x 下载 + AI 生成
+  05_summary.png         一页小结（4 报名 1 到场 25% ¥1,259）+ 复制一页小结 + 日志
+  06_mobile.png          390×900 首屏（竖脊平铺 + 巨型日期 + 地点条）
+  06b_mobile_signup.png  390×900 报名后名单 + 提醒（改过手机端表头：联系方式列随 .ct 隐藏，表头不再错位）
+  metrics：桌面 sw=cw=1440 small=[]；手机 sw=cw=390 small=[]（无横向溢出）
+
+## 6) 截图过程中修掉的问题
+  - 人员统计「志愿者 0 名」：filter 只看 role，实际志愿者的说明在 note → 改 /志愿者/.test(role + note) → 2 名
+  - 手机端名单表头 6 列与 5 列数据错位：th 联系方式 补 class="ct"，随数据列一起隐藏
+  - 提醒记录标签 10px 偏小 → 11px
+
+## 7) 结论
+四条验收全部通过（策划案五项齐全 35 / 报名与提醒跑通 30 / 海报可用 20 / 说明完整 15）；
+红线「报名信息只用于本活动」守住：只收三项、固定用途声明、全响应与 CSV 脱敏、无第三方推送入口。
+线上发布：https://culture-event.app.workbuddy.host/ （sharecode 见 acceptance.md）

@@ -1,0 +1,10 @@
+{
+  "name": "saig-16-tuntu-diary",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "豚豚性格和「豚豚日记」· 3 种性格说话模板 + 两只豚豚商量过程整理成日记 + 一键生成分享图（零依赖 Node）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" }
+}

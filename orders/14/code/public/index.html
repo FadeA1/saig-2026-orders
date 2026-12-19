@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>互评与信用规则 · 信用分账本</title>
+<link rel="stylesheet" href="styles.css" />
+<script>
+  // 防闪烁：脚本先于样式运行，按 localStorage（缺省跟随系统）设置主题
+  (function () {
+    try {
+      var m = localStorage.getItem('saig14-theme') || 'auto';
+      var dark = m === 'dark' || (m === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    } catch (e) { /* 无 localStorage 时保持浅色 */ }
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>互评与信用规则</h1>
+    <div class="lede" id="lede">加载中…</div>
+    <span class="badge on" id="modeBadge"><i></i><span>本地规则</span></span>
+    <button class="btn" id="btnTheme" type="button" aria-label="切换明暗主题">主题：浅色</button>
+    <button class="btn primary" id="btnScan">重新识别刷分</button>
+  </header>
+
+  <div class="cols">
+    <!-- 主舞台：信用分账本矩阵 -->
+    <section class="ledger" aria-label="信用分账本">
+      <div class="cap">
+        <b>信用分账本</b>
+        <span id="capInfo"></span>
+        <span class="sp"></span>
+        <input class="filter" id="filter" type="search" placeholder="按姓名 / 编号筛选" aria-label="筛选同学" />
+      </div>
+      <div class="mxwrap">
+        <table class="mx" id="mx">
+          <thead>
+            <tr>
+              <th class="l" data-k="rank">#</th>
+              <th class="l" data-k="name">同学 <span class="muted">（点表头排序）</span></th>
+              <th data-k="score">信用分</th>
+              <th data-k="fulfillRate">履约率</th>
+              <th data-k="ratingRate">好评率</th>
+              <th data-k="valid">有效单数</th>
+              <th data-k="abnormal">异常单</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 检查器 -->
+    <aside class="side">
+      <section class="panel" aria-label="选中同学的信用分拆解">
+        <h2>信用分拆解 · 可手算 <span class="tag" id="calcTag"></span></h2>
+        <div class="bd" id="calc"></div>
+      </section>
+
+      <section class="panel" aria-label="刷分识别">
+        <h2>刷分识别 · 3 种方式 <span class="tag" id="fraudTag"></span></h2>
+        <div class="bd" id="fraud"></div>
+      </section>
+    </aside>
+  </div>
+
+  <details class="rule" open>
+    <summary>信用规则（公开 · 对所有人一致）</summary>
+    <div class="bd" id="ruleBd"></div>
+  </details>
+
+  <!-- 升级区：数据版本管理 + 源代码链接 -->
+  <div class="ops">
+    <section class="panel" aria-label="数据版本管理">
+      <h2>数据版本 · 快照与回滚 <span class="tag" id="verTag"></span></h2>
+      <div class="bd">
+        <div class="row">
+          <input class="grow" id="verLabel" type="text" maxlength="60" placeholder="这一版的说明（可选）" aria-label="版本说明" />
+          <button class="btn" id="btnVerSave" type="button">留一版</button>
+        </div>
+        <div id="verList" style="margin-top:8px"></div>
+        <div class="smallnote">每次写入自动存档，保留近 20 版；回滚前自动把当前状态也存一版，可再滚回。数据存在 SQLite（node:sqlite），非静态 JSON。</div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="源代码链接">
+      <h2>源代码链接 <span class="tag" id="srcTag"></span></h2>
+      <div class="bd">
+        <form class="row" id="srcForm" autocomplete="off">
+          <input class="url" id="srcUrl" type="url" maxlength="500" placeholder="仓库地址，如 github.com/…/repo 或 gitee.com/…" aria-label="源代码链接" />
+          <input id="srcLabel" type="text" maxlength="80" placeholder="说明（如 GitHub 仓库）" aria-label="链接说明" />
+          <button class="btn primary" id="btnSrcAdd" type="submit">上传链接</button>
+        </form>
+        <ul class="list" id="srcList"></ul>
+        <div class="smallnote">链接只存地址与说明，不抓取、不下载、不外发任何信用分数据；仅 http/https，服务端校验后写入 SQLite，重启不丢。</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="存储与代码版本" style="margin-top:16px">
+    <h2>存储引擎 · 代码版本（git） <span class="tag" id="storeTag"></span></h2>
+    <div class="bd">
+      <div class="smallnote" id="storeInfo"></div>
+      <div class="smallnote" id="codeVer" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <footer>
+    本页为 SAIG 比赛演示：所有同学与订单均为虚构模拟数据（确定性种子 <span class="num" id="seedTxt"></span>，可复现）。<br/>
+    信用分只在互助场景内使用，仅在本页展示，不提供导出，也不提供任何对外查询。
+  </footer>
+</div>
+<div class="dialogbox" id="verDlg" role="dialog" aria-modal="true" aria-label="版本查看">
+  <div class="inner">
+    <h3 id="verDlgTitle">版本查看</h3>
+    <pre id="verDlgBody"></pre>
+    <div class="row" style="margin-top:10px;justify-content:flex-end">
+      <button class="btn" id="verDlgClose" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module">import './app.js';</script>
+</body>
+</html>

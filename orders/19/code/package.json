@@ -1,0 +1,10 @@
+{
+  "name": "saig-19-review-reply",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "外卖评价回复助手 · 50 条模拟评价 + 好评/中评/差评/其他四类自动分类 + 针对具体内容的回复草稿 + 店主确认才发出 + 差评即时提醒（零依赖 Node）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" }
+}

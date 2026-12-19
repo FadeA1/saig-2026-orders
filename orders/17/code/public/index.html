@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>陶仙居鱼籽炸酱面 · 扫码点单</title>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('saig17-theme');
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  } catch (e) { document.documentElement.dataset.theme = 'light'; }
+})();
+</script>
+<style>
+  /* 风格 id: catalogue —— Archive by a meaningful key（按品类索引的菜单牌，窄脊 + 分区 + 大字） */
+  :root{
+    --soup:#f6e7c8; --soup-2:#efdcb4; --paper:#fffaf0; --paper-2:#fdf3de;
+    --sauce:#9c2b1f; --sauce-deep:#7a1f16; --sauce-soft:#f6d9d2;
+    --wood:#6b4a2a; --wood-2:#8a6240;
+    --ink:#2a1c12; --ink-2:#5a4634; --ink-3:#6d5946;
+    --line:#d9c38f; --line-2:#c4a869;
+    --green:#2f6b46; --green-soft:#dcefe1; --amber:#8a5a00; --amber-soft:#fbeecb;
+    --head:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    --kai:"Kaiti SC","STKaiti","KaiTi","楷体",serif;
+    --field:#fffdf6; --field-2:#fff4d6; --top-ink:#fff8ea; --sauce-line:#e3b3a8; --on-sauce:#fff8ea;
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --soup:#1c1510; --soup-2:#2a2118; --paper:#241c14; --paper-2:#2c2318;
+    --sauce:#d06a58; --sauce-deep:#e08a72; --sauce-soft:#3c241e;
+    --wood:#c9a273; --wood-2:#b08a5c;
+    --ink:#f2e8d8; --ink-2:#d3c3aa; --ink-3:#a8977e;
+    --line:#453826; --line-2:#5c4b32;
+    --green:#7cc99b; --green-soft:#1e3226; --amber:#d9a441; --amber-soft:#3a2e14;
+    --field:#2c2318; --field-2:#3a2e1c; --top-ink:#f2e8d8; --sauce-line:#6e4438; --on-sauce:#1c1510;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--soup);color:var(--ink);font-family:var(--head);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit}
+  a{color:inherit}
+
+  /* 顶栏：标题 + 当前状态一句话 + 唯一主按钮 */
+  header.top{position:sticky;top:0;z-index:30;background:var(--sauce);color:var(--on-sauce);border-bottom:3px solid var(--sauce-deep)}
+  .topin{max-width:1320px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .brand h1{margin:0;font-size:20px;letter-spacing:.02em;font-weight:800}
+  .brand .sub{font-size:12.5px;opacity:.85;font-family:var(--kai);letter-spacing:.04em}
+  .top .stateline{font-size:13px;opacity:.92;flex:1;min-width:180px}
+  .top .stateline b{font-weight:700}
+  .mode{pill}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid rgba(255,248,234,.4);background:rgba(255,248,234,.12)}
+  .pill i{width:7px;height:7px;border-radius:50%;background:#9be3a9}
+  .btn{border:1px solid var(--line-2);background:var(--field);color:var(--ink);padding:7px 14px;border-radius:4px;font-size:14px;font-weight:600}
+  .btn:hover{background:var(--paper-2)}
+  .btn.primary{background:var(--field-2);color:var(--sauce-deep);border-color:var(--field-2)}
+  .btn.primary:hover{background:var(--soup-2)}
+  .btn.sauce{background:var(--sauce);color:var(--on-sauce);border-color:var(--sauce-deep)}
+  .btn.sauce:hover{background:var(--sauce-deep)}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--ink-2);font-weight:500}
+  .btn.ghost:hover{background:var(--paper-2)}
+  .btn.sm{padding:4px 10px;font-size:13px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+
+  /* 布局：窄脊（品类索引）+ 主舞台（菜单牌）+ 右侧单据 */
+  .wrap{max-width:1320px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:150px minmax(0,1fr) 340px;gap:18px;align-items:start}
+  @media (max-width:1080px){.wrap{grid-template-columns:120px minmax(0,1fr) 300px}}
+  @media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);} .spine{position:static !important;display:flex;flex-direction:row;gap:6px;overflow-x:auto;padding:6px;white-space:nowrap} .spine .lab,.spine .all{display:none} .spine button{flex:0 0 auto;padding:6px 10px} .tabs{overflow-x:auto;white-space:nowrap} .tabs .t{padding:6px 10px} .tabs .note{display:none}}
+
+  /* 窄脊：品类 */
+  .spine{position:sticky;top:74px;display:flex;flex-direction:column;gap:4px;background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:8px}
+  .spine .lab{font-size:11px;letter-spacing:.18em;color:var(--ink-3);font-weight:700;margin:0 0 4px}
+  .spine button{border:none;background:transparent;text-align:left;padding:6px 8px;border-radius:4px;font-size:15px;font-weight:700;color:var(--ink-2);display:flex;justify-content:space-between;gap:6px}
+  .spine button:hover{background:var(--paper-2)}
+  .spine button.on{background:var(--sauce);color:var(--on-sauce)}
+  .spine button span{font-size:12px;opacity:.7;font-weight:500}
+  .spine .all{margin-top:10px;font-family:var(--kai);font-size:12.5px;color:var(--ink-3)}
+
+  /* 主舞台：菜单牌（按品类分区，大字） */
+  .stage{min-width:0}
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-bottom:16px}
+  @media (max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}}
+  .hero .sign{background:var(--paper);border:1px solid var(--line-2);border-radius:6px;padding:16px 18px;position:relative}
+    .hero .sign h2{margin:0 0 4px;font-size:26px;letter-spacing:.02em;font-weight:800}
+  .hero .sign p{margin:0;color:var(--ink-2);font-size:13.5px}
+  .hero .sign .tags{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+  .hero .sign .tags span{font-size:12px;padding:2px 8px;border-radius:3px;background:var(--soup-2);color:var(--wood);border:1px solid var(--line)}
+
+  /* 问一问 / 听推荐 */
+  .ask{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px}
+  .ask .q{display:flex;gap:6px}
+  .ask input{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:4px;padding:8px 10px;font-size:14px;background:var(--field)}
+  .ask .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .ask .chips button{font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px dashed var(--line-2);background:transparent;color:var(--ink-2)}
+  .ask .chips button:hover{border-style:solid;background:var(--paper-2)}
+  .ask .reply{margin-top:10px;font-size:13.5px;color:var(--ink);background:var(--sauce-soft);border:1px solid var(--sauce-line);padding:7px 10px;border-radius:4px;display:none}
+  .ask .reply.show{display:block}
+
+  .catblock{margin:0 0 18px}
+  .cathead{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:4px;margin-bottom:10px}
+  .cathead h3{margin:0;font-size:20px;font-weight:800;letter-spacing:.04em}
+  .cathead .note{font-family:var(--kai);font-size:13px;color:var(--ink-3)}
+  .cathead .cnt{margin-left:auto;font-size:12px;color:var(--ink-3)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
+  .dish{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px;position:relative}
+  .dish .row1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .dish .nm{font-size:17px;font-weight:800;line-height:1.3}
+  .dish .pr{font-size:18px;font-weight:800;color:var(--sauce-deep);white-space:nowrap}
+  .dish .ds{font-size:13px;color:var(--ink-2);min-height:20px}
+  .dish .tg{display:flex;gap:5px;flex-wrap:wrap}
+  .dish .tg span{font-size:11.5px;padding:1px 6px;border-radius:3px;background:var(--soup);color:var(--wood);border:1px solid var(--line)}
+  .dish .tg span.hot{background:var(--sauce-soft);color:var(--sauce-deep);border-color:var(--sauce-line)}
+  .dish .act{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+  .qty{display:inline-flex;align-items:center;gap:2px}
+  .qty button{width:34px;height:34px;border-radius:4px;border:1px solid var(--line-2);background:var(--field);font-size:18px;font-weight:700;line-height:1;color:var(--ink)}
+  .qty button:hover{background:var(--paper-2)}
+  .qty b{min-width:26px;text-align:center;font-size:15px}
+  .dish.sold{opacity:.62}
+  .dish.sold .pr{color:var(--ink-3)}
+  .stamp{position:absolute;right:10px;top:38px;font-size:12px;font-weight:800;color:var(--sauce-deep);border:2px solid var(--sauce-deep);border-radius:4px;padding:1px 6px;transform:rotate(-8deg);letter-spacing:.08em;background:var(--paper);pointer-events:none}
+  .dish .changed{font-size:11.5px;color:var(--green);font-weight:700}
+
+  /* 右：当前这一单 */
+  .side{position:sticky;top:74px;display:flex;flex-direction:column;gap:14px}
+  @media (max-width:900px){.side{position:static}}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .card h3{margin:0;padding:9px 12px;font-size:13px;letter-spacing:.08em;background:var(--paper-2);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .card h3 .cnt{font-weight:500;color:var(--ink-3);letter-spacing:0}
+  .cart{padding:8px 12px 4px;min-height:52px}
+  .cart .empty{color:var(--ink-3);font-size:13px;padding:8px 0}
+  .cline{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .cline:last-child{border-bottom:none}
+  .cline .n{font-weight:700}
+  .cline .q{color:var(--ink-3);font-size:12.5px}
+  .cline .a{font-weight:700;white-space:nowrap}
+  .cline .rm{border:none;background:transparent;color:var(--ink-3);font-size:12px;text-decoration:underline;padding:2px}
+  .sum{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;border-top:2px solid var(--ink);background:var(--paper-2)}
+  .sum .lab{font-size:13px;color:var(--ink-2)}
+  .sum .val{font-size:24px;font-weight:800;color:var(--sauce-deep);font-variant-numeric:tabular-nums}
+  .sum .cnt2{font-size:12.5px;color:var(--ink-3)}
+
+  .opts{padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+  .seg{display:flex;border:1px solid var(--line-2);border-radius:4px;overflow:hidden}
+  .seg button{flex:1;border:none;background:var(--field);padding:8px 0;font-size:14px;font-weight:700;color:var(--ink-2)}
+  .seg button.on{background:var(--sauce);color:var(--on-sauce)}
+  .fld{display:flex;flex-direction:column;gap:3px}
+  .fld label{font-size:12.5px;color:var(--ink-2);font-weight:700}
+  .fld input,.fld select,.fld textarea{border:1px solid var(--line-2);border-radius:4px;padding:8px 9px;font-size:14px;background:var(--field);width:100%}
+  .fld .hint{font-size:11.5px;color:var(--ink-3)}
+  .tables{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .tables button{border:1px solid var(--line-2);background:var(--field);border-radius:4px;padding:8px 0;font-size:14px;font-weight:700;color:var(--ink-2)}
+  .tables button.on{background:var(--sauce);color:var(--on-sauce);border-color:var(--sauce-deep)}
+  .submit{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+  .submit .big{width:100%;padding:14px;font-size:18px;font-weight:800;border-radius:6px;border:none;background:var(--sauce);color:var(--on-sauce);letter-spacing:.06em}
+  .submit .big:hover{background:var(--sauce-deep)}
+  .submit .big[disabled]{background:var(--line-2);color:var(--ink-2)}
+  .submit .tip{font-size:12px;color:var(--ink-3);text-align:center}
+
+  /* 我的订单（最近） */
+  .mine{padding:6px 12px 10px}
+  .mine .o{border:1px solid var(--line);border-radius:5px;padding:7px 9px;margin-top:7px;background:var(--field)}
+  .mine .o .l1{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+  .mine .o .id{font-weight:800;font-variant-numeric:tabular-nums}
+  .mine .o .st{font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line-2);white-space:nowrap}
+  .mine .o .st.new{background:var(--amber-soft);color:var(--amber);border-color:#e2c37a}
+  .mine .o .st.cooking{background:var(--soup-2);color:var(--wood);border-color:var(--line-2)}
+  .mine .o .st.ready{background:var(--green-soft);color:var(--green);border-color:#a8d3b5}
+  .mine .o .st.done{background:#eee;color:#555;border-color:#ccc}
+  .mine .o .st.cancel{background:#f3e3e0;color:#8a3a2c;border-color:#dcb4ab}
+  .mine .o .l2{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+  .mine .o .l3{font-size:12px;color:var(--ink-3);margin-top:2px;display:flex;justify-content:space-between;gap:6px}
+
+  /* 后厨端 / 店主后台：从顶栏切换（同一页两个面板，避免多页面跳转） */
+  .tabs{max-width:1320px;margin:14px auto 0;padding:0 20px;display:flex;gap:6px;align-items:center}
+  .tabs .t{border:1px solid var(--line-2);background:var(--paper-2);border-radius:4px 4px 0 0;padding:6px 14px;font-size:13.5px;font-weight:700;color:var(--ink-2);border-bottom:none;margin-bottom:-2px}
+  .tabs .t.on{background:var(--paper);color:var(--sauce-deep)}
+  .tabs .note{font-size:12px;color:var(--ink-3);margin-left:auto}
+  .panel{display:none}
+  .panel.on{display:block}
+
+  /* 后厨：KDS 看板 */
+  .kds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media (max-width:900px){.kds{grid-template-columns:minmax(0,1fr)}}
+  .kcol{background:var(--paper);border:1px solid var(--line);border-radius:6px;min-height:140px}
+  .kcol h4{margin:0;padding:8px 12px;font-size:13px;letter-spacing:.06em;border-bottom:1px solid var(--line);background:var(--paper-2);display:flex;justify-content:space-between}
+  .kcol h4 b{font-size:15px}
+  .kcol .body{padding:10px}
+  .ticket{border:1px solid var(--line);border-left:4px solid var(--sauce);background:var(--field);border-radius:4px;padding:8px 10px;margin-bottom:8px}
+  .ticket.cooking{border-left-color:var(--wood-2)}
+  .ticket.ready{border-left-color:var(--green)}
+  .ticket .h{display:flex;justify-content:space-between;align-items:baseline}
+  .ticket .id{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+  .ticket .where{font-size:12.5px;font-weight:700;color:var(--sauce-deep)}
+  .ticket ul{margin:5px 0 4px;padding-left:16px;font-size:13.5px}
+  .ticket .f{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-2);align-items:center;gap:6px}
+  .ticket .tm{font-size:12px;color:var(--ink-3)}
+  .kdsmsg{margin-top:10px;background:var(--ink);color:#f6e7c8;border-radius:6px;padding:10px 12px;font-size:12.5px;max-height:150px;overflow:auto;font-family:ui-monospace,Consolas,monospace;line-height:1.7}
+  .kdsmsg b{color:#ffd98a}
+
+  /* 店主后台 */
+  .admin{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+  @media (max-width:980px){.admin{grid-template-columns:minmax(0,1fr)}}
+  table.mn{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:13.5px}
+  table.mn th{background:var(--paper-2);text-align:left;padding:7px 8px;font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--line);white-space:nowrap}
+  table.mn td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  table.mn tr:last-child td{border-bottom:none}
+  table.mn .cat{font-weight:800;color:var(--wood);white-space:nowrap}
+  table.mn input.pr{width:74px;border:1px solid var(--line-2);border-radius:4px;padding:4px 6px;font-size:13.5px;text-align:right;background:var(--field)}
+  table.mn input.nm{width:120px;border:1px solid transparent;border-radius:4px;padding:4px 6px;font-size:13.5px;font-weight:700;background:transparent}
+  table.mn input.nm:hover,table.mn input.nm:focus{border-color:var(--line-2);background:var(--field)}
+  table.mn .soldtag{font-size:11.5px;font-weight:800;color:var(--sauce-deep);background:var(--sauce-soft);border:1px solid var(--sauce-line);border-radius:3px;padding:0 5px;margin-left:5px}
+  .log{padding:0}
+  .log .r{padding:8px 12px;border-bottom:1px dashed var(--line);font-size:12.5px}
+  .log .r:last-child{border-bottom:none}
+  .log .r .t{color:var(--ink-3);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .log .r .d{font-weight:700}
+  .log .r .x{color:var(--ink-2)}
+
+  /* 老人模式：整体放大（字号 + 按钮 + 点击区），三步内能下单 */
+  body.elder{font-size:18px}
+  body.elder .wrap{grid-template-columns:minmax(0,1fr) 380px}
+  body.elder .spine{display:none}
+  body.elder .dish .nm{font-size:21px}
+  body.elder .dish .pr{font-size:22px}
+  body.elder .dish .ds{font-size:15.5px}
+  body.elder .qty button{width:46px;height:46px;font-size:24px}
+  body.elder .qty b{font-size:19px}
+  body.elder .btn{font-size:17px;padding:11px 18px}
+  body.elder .submit .big{font-size:22px;padding:18px}
+  body.elder .tables button{padding:12px 0;font-size:18px}
+  body.elder .seg button{font-size:17px;padding:12px 0}
+  body.elder .fld input,body.elder .fld select{font-size:17px;padding:11px 10px}
+  body.elder .ask input{font-size:17px;padding:11px 10px}
+  body.elder .hero .sign h2{font-size:30px}
+  body.elder .hero{grid-template-columns:minmax(0,1fr)}
+  @media (max-width:900px){body.elder .wrap{grid-template-columns:minmax(0,1fr)}}
+
+  footer{border-top:1px solid var(--line-2);padding:16px 20px 26px;text-align:center;color:var(--ink-3);font-size:12px;line-height:1.9}
+  footer .claim{display:inline-block;padding:3px 12px;border:1px dashed var(--sauce);border-radius:999px;color:var(--sauce-deep);font-weight:700}
+  .mbar{display:none}
+  @media (max-width:900px){
+    .mbar{display:flex;align-items:center;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--paper);border-top:2px solid var(--ink);padding:9px 14px;box-shadow:0 -4px 14px rgba(42,28,18,.12)}
+    body{padding-bottom:74px}
+    .mbar .t{flex:1;min-width:0;font-size:12.5px;color:var(--ink-2);line-height:1.35}
+    .mbar .t b{display:block;font-size:21px;color:var(--sauce-deep);font-variant-numeric:tabular-nums}
+    .mbar .go{border:none;background:var(--sauce);color:var(--on-sauce);font-size:17px;font-weight:800;padding:12px 20px;border-radius:6px;letter-spacing:.04em}
+    .mbar .go[disabled]{background:var(--line-2)}
+    body.elder .mbar .t b{font-size:25px}
+    body.elder .mbar .go{font-size:20px;padding:14px 24px}
+  }
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;background:var(--ink);color:var(--top-ink);padding:9px 16px;border-radius:6px;font-size:13.5px;transition:.18s;z-index:70;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.bad{background:#7a1f16}
+  .src{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  @media (max-width:900px){
+    .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+    .dish .nm{font-size:15.5px}
+    .dish .pr{font-size:16px}
+    .tables{grid-template-columns:repeat(4,1fr)}
+  }
+  /* mobile spine override */
+  @media (max-width:900px){
+    .spine{position:static;display:flex;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;padding:6px;white-space:nowrap;border-radius:6px}
+    .spine .lab,.spine .all{display:none}
+    .spine button{flex:0 0 auto;padding:7px 12px;font-size:14px}
+    .spine button span{display:inline}
+  }
+
+  /* 回修新增：今日推荐 / 搭配建议 / 二维码 / 营收看板 / 后厨计时 */
+  .today{margin-top:10px;font-size:13.5px;background:var(--amber-soft);border:1px solid var(--line);border-radius:4px;padding:7px 10px;color:var(--ink)}
+  .today .lab{font-weight:800;color:var(--amber);margin-right:6px}
+  .today .ai{font-size:11px;color:var(--ink-3);margin-left:6px}
+  .pairing{margin:8px 12px 0;font-size:13px;background:var(--green-soft);border:1px solid var(--line);border-radius:4px;padding:7px 10px;display:none}
+  .pairing.show{display:block}
+  .pairing button{border:1px dashed var(--line-2);background:transparent;border-radius:999px;font-size:12px;padding:2px 9px;margin-left:6px;color:var(--ink-2)}
+  .pairing button:hover{border-style:solid;background:var(--paper-2)}
+  .qrbox{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .qrbox .qr{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;flex:none}
+  .qrbox .qr svg{display:block;width:148px;height:148px}
+  .qrbox .meta{font-size:12.5px;color:var(--ink-2);min-width:160px;flex:1}
+  .qrbox .meta b{color:var(--ink)}
+  .qrsel{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .qrsel button{border:1px solid var(--line-2);background:var(--field);border-radius:4px;padding:4px 9px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+  .qrsel button.on{background:var(--sauce);color:var(--on-sauce);border-color:var(--sauce-deep)}
+  .rev{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+  .rev .kpi{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+  .rev .kpi .k{font-size:12px;color:var(--ink-3)}
+  .rev .kpi .v{font-size:22px;font-weight:800;color:var(--sauce-deep);font-variant-numeric:tabular-nums;margin-top:2px}
+  .rev .kpi .s{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+  .charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  @media (max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}
+  .chart{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+  .chart h4{margin:0 0 8px;font-size:13px}
+  .chart svg{width:100%;height:auto;display:block}
+  .chart text{font-family:var(--head)}
+  .toplist{margin-top:10px;font-size:12.5px;color:var(--ink-2)}
+  .toplist .r{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--line)}
+  .ticket .elapsed{font-size:11.5px;font-weight:700;color:var(--ink-3)}
+  .ticket.overdue{border-left-color:var(--amber);background:var(--amber-soft)}
+  .ticket.overdue .elapsed{color:var(--amber)}
+  .ticket .pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;animation:none}
+  .dish{transition:box-shadow .2s}
+  .dish.flash{box-shadow:0 0 0 2px var(--sauce)}
+  .mine .o{transition:background .3s}
+  .mine .o.just{background:var(--amber-soft)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <div class="brand"><h1>陶仙居鱼籽炸酱面</h1><span class="sub">扫码点单 · 按品类翻牌</span></div>
+    <div class="stateline" id="stateline">正在准备菜单…</div>
+    <span class="pill"><i></i><span id="modeTxt">本地规则</span></span>
+    <button class="btn primary" id="btnTheme" type="button" aria-label="切换明暗主题">深色模式</button>
+    <button class="btn primary" id="btnElder" type="button">老人模式：关</button>
+  </div>
+</header>
+
+<div class="tabs" role="tablist" aria-label="端切换">
+  <button class="t on" data-v="cust" type="button" role="tab">顾客点单</button>
+  <button class="t" data-v="kds" type="button" role="tab">后厨收单</button>
+  <button class="t" data-v="admin" type="button" role="tab">店主后台</button>
+  <span class="note">演示：三端同一页面，切 tab 看同一份数据即时联动</span>
+</div>
+
+<div class="wrap" id="vCust">
+  <!-- 窄脊：品类索引 -->
+  <nav class="spine" id="spine" aria-label="菜品分类"></nav>
+
+  <!-- 主舞台：菜单牌 -->
+  <main class="stage">
+    <div class="hero">
+      <div class="sign">
+        <h2 id="heroTitle">菜单牌 · 面 / 小菜 / 饮品</h2>
+        <p id="heroSub">现煮手擀面，扫桌上二维码就能点；点好直接下单，后厨马上收单。</p>
+        <div class="tags" id="heroTags"></div>
+      </div>
+      <div class="ask">
+        <div class="q">
+          <input id="askIn" type="text" placeholder="问菜单：不辣的 / 有什么招牌 / 便宜的" aria-label="问菜单">
+          <button class="btn sm sauce" id="btnAsk" type="button">问</button>
+        </div>
+        <div class="chips" id="askChips">
+          <button type="button" data-q="有什么招牌">有什么招牌</button>
+          <button type="button" data-q="不辣清淡的">不辣清淡的</button>
+          <button type="button" data-q="实惠一点的">实惠一点的</button>
+          <button type="button" data-q="配个小菜">配个小菜</button>
+          <button type="button" data-q="有什么喝的">有什么喝的</button>
+        </div>
+        <div class="reply" id="askReply"></div>
+        <div class="today" id="todayBox" hidden><span class="lab">今日推荐</span><span id="todayTxt"></span><span class="ai" id="todayMode"></span></div>
+      </div>
+    </div>
+    <div id="menu"></div>
+  </main>
+
+  <!-- 右：当前这一单 -->
+  <aside class="side">
+    <section class="card">
+      <h3>这一单 <span class="cnt" id="cartCnt">0 样</span></h3>
+      <div class="cart" id="cart"></div>
+      <div class="sum"><span class="lab">合计 <span class="cnt2" id="sumQty"></span></span><span class="val" id="sumVal">¥0</span></div>
+      <div class="pairing" id="pairBox"><span id="pairTxt"></span><span id="pairBtns"></span></div>
+      <div class="opts">
+        <div class="seg" id="segMode">
+          <button type="button" data-m="dine" class="on">堂食</button>
+          <button type="button" data-m="pack">打包</button>
+        </div>
+        <div class="fld" id="fldDine">
+          <label>哪张桌</label>
+          <div class="tables" id="tables"></div>
+          <span class="hint">桌角二维码上有桌号；也可以直接点。</span>
+        </div>
+        <div class="fld" id="fldPack" style="display:none">
+          <label>取餐号（2~4 位数字）</label>
+          <input id="packNo" type="text" inputmode="numeric" placeholder="比如 26" maxlength="4">
+          <span class="hint">打包好了喊号取。</span>
+        </div>
+        <div class="fld"><label>怎么称呼（可选）</label><input id="cusName" type="text" maxlength="12" placeholder="比如：张女士" aria-label="怎么称呼（可选）"></div>
+        <div class="fld"><label>备注（可选）</label><input id="note" type="text" maxlength="60" placeholder="比如：面少一点 / 不要香菜" aria-label="备注（可选）"></div>
+      </div>
+      <div class="submit">
+        <button class="big" id="btnOrder" type="button">下单 · 后厨收单</button>
+        <div class="tip" id="submitTip">下单金额按当前菜单价重算，和价目表一分不差。</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>我的单 <span class="cnt" id="mineCnt"></span></h3>
+      <div class="mine" id="mine"></div>
+    </section>
+  </aside>
+</div>
+
+<!-- 后厨收单 -->
+<div class="wrap panel" id="vKds">
+  <div style="grid-column:1/-1">
+    <div class="kds" id="kds"></div>
+    <div class="kdsmsg" id="kdsmsg"></div>
+  </div>
+</div>
+
+<!-- 店主后台 -->
+<div class="wrap panel" id="vAdmin">
+  <div style="grid-column:1/-1">
+    <section class="card" style="margin-bottom:14px">
+      <h3>今日营收 <span class="cnt" id="revDay"></span></h3>
+      <div style="padding:12px">
+        <div class="rev" id="revKpis"></div>
+        <div class="charts">
+          <div class="chart"><h4>品类营收（今日）</h4><div id="chartCat"></div></div>
+          <div class="chart"><h4>时段分布（今日营收）</h4><div id="chartHour"></div></div>
+        </div>
+        <div class="toplist" id="topDishes"></div>
+      </div>
+    </section>
+    <section class="card" style="margin-bottom:14px">
+      <h3>桌角二维码 <span class="cnt">真扫码入口 · 手机相机直接扫</span></h3>
+      <div style="padding:12px">
+        <div class="qrbox">
+          <div class="qr" id="qrImg"></div>
+          <div class="meta">
+            <b id="qrTable">1 号桌</b>
+            <p style="margin:4px 0">二维码指向 <code id="qrUrl" style="font-size:11.5px;word-break:break-all"></code>，扫开自动选中这张桌。打印贴桌角即可。</p>
+            <div class="qrsel" id="qrSel"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="admin">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <h3 style="margin:0;font-size:17px">菜单与价格</h3>
+          <span style="font-size:12.5px;color:var(--ink-3)">改完立刻生效：顾客端刷新 / 再点就看到新价、售罄。</span>
+          <button class="btn sm" id="btnAdd" type="button" style="margin-left:auto">+ 新增一道菜</button>
+        </div>
+        <div id="addBox" style="display:none;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:10px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
+            <div class="fld"><label>分类</label><select id="addCat"></select></div>
+            <div class="fld"><label>菜名</label><input id="addName" maxlength="20" placeholder="比如：酸汤水饺"></div>
+            <div class="fld"><label>价格（元）</label><input id="addPrice" type="number" min="1" max="999" step="1" placeholder="比如 16"></div>
+            <div class="fld"><label>描述</label><input id="addDesc" maxlength="60" placeholder="一句话说清楚是什么"></div>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:8px"><button class="btn sm sauce" id="btnAddGo" type="button">加到菜单</button><button class="btn sm ghost" id="btnAddCancel" type="button">算了</button></div>
+        </div>
+        <div style="overflow:auto">
+          <table class="mn" id="mn"><thead><tr><th>分类</th><th>菜名</th><th>价格（元）</th><th>描述</th><th>状态</th><th>操作</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div>
+        <section class="card">
+          <h3>操作记录 <span class="cnt">最近 20 条</span></h3>
+          <div class="log" id="log"></div>
+        </section>
+        <section class="card" style="margin-top:14px">
+          <h3>已完成订单 <span class="cnt" id="doneCnt"></span></h3>
+          <div class="log" id="doneList"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span class="claim">本页为 SAIG 比赛演示，菜单、价格、店名均为虚构示例，仅用于展示扫码点单流程</span><br/>
+  文案自查：不写绝对化 / 夸大用语，也不写医疗保健类说法；菜名与描述保存前过一遍禁用词表。
+</footer>
+<div class="mbar" id="mbar"><div class="t" id="mbarTxt">还没点菜</div><button class="go" id="mbarGo" type="button" disabled>下单</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ catalogue 前端 ============ */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S = null;              // 服务端状态
+let cart = {};             // {dishId: qty}
+let mode = 'dine';         // dine | pack
+let table = '';            // 选中的桌
+let view = 'cust';         // cust | kds | admin
+let known = {};            // 已见过的菜价 / 售罄（用于「刚刚改价」提示）
+let priceFlash = {};       // 刚改价的菜（id → 文字）
+let prevStatus = {};       // 我的单上一次看到的状态（用于状态变化提示）
+
+const api = async (method, path, body) => {
+  const r = await fetch(path, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok || (j && j.ok === false)) throw new Error((j && j.error) || ('请求失败 ' + r.status));
+  return j;
+};
+let toastT = null;
+function toast(msg, bad) {
+  const el = $('#toast'); el.textContent = msg; el.className = 'toast show' + (bad ? ' bad' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => { el.className = 'toast'; }, 2600);
+}
+const yuan = (fen) => { const y = (Number(fen) || 0) / 100; return '¥' + (Number.isInteger(y) ? y : y.toFixed(2)); };
+
+/* ---------- 写操作统一入口：成功后用服务端 state 重绘 ---------- */
+async function act(method, path, body, okMsg) {
+  try {
+    const r = await api(method, path, body);
+    if (r.state) S = r.state;
+    renderAll();
+    if (okMsg) toast(typeof okMsg === 'function' ? okMsg(r) : okMsg);
+    return r;
+  } catch (e) { toast(e.message || '出错了', true); return null; }
+}
+
+/* ---------- 渲染：顶栏状态 ---------- */
+function renderTop() {
+  const st = S.stats;
+  const soldTxt = st.soldOut ? ` · ${st.soldOut} 道售罄` : '';
+  $('#stateline').innerHTML = `在售 <b>${S.menu.filter((x) => x.sold).length}</b> 道菜${soldTxt} · 后厨待接单 <b>${st.new}</b> · 制作中 <b>${st.cooking}</b> · 可取 <b>${st.ready}</b>`;
+  $('#btnElder').textContent = '老人模式：' + (S.elder ? '开' : '关');
+  document.body.classList.toggle('elder', !!S.elder);
+  $('#modeTxt').textContent = S.aiMode === 'online' ? '本地规则 + AI 润色' : '本地规则';
+}
+
+/* ---------- 渲染：窄脊（品类索引） ---------- */
+function renderSpine() {
+  const total = S.menu.filter((x) => x.sold).length;
+  $('#spine').innerHTML = `<p class="lab">品类</p>` +
+    `<button type="button" data-c="all" class="${'all' === (window._cat || 'all') ? 'on' : ''}">全部 <span>${total}</span></button>` +
+    S.cats.map((c) => { const n = S.menu.filter((x) => x.cat === c.id && x.sold).length; return `<button type="button" data-c="${c.id}" class="${c.id === (window._cat || 'all') ? 'on' : ''}">${esc(c.name)} <span>${n}</span></button>`; }).join('') +
+    `<div class="all">扫桌角二维码<br/>或直接点菜</div>`;
+}
+
+/* ---------- 渲染：菜单牌（按品类分区，大字） ---------- */
+function renderMenu() {
+  const cur = window._cat || 'all';
+  const cats = cur === 'all' ? S.cats : S.cats.filter((c) => c.id === cur);
+  $('#menu').innerHTML = cats.map((c) => {
+    const items = S.menu.filter((x) => x.cat === c.id);
+    return `<section class="catblock" data-cat="${c.id}">
+      <div class="cathead"><h3>${esc(c.name)}</h3><span class="note">${esc(c.note)}</span><span class="cnt">${items.filter((x) => x.sold).length} / ${items.length} 在售</span></div>
+      <div class="grid">${items.map(dishCard).join('')}</div>
+    </section>`;
+  }).join('');
+  $$('#menu .qty button').forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.id, d = Number(b.dataset.d);
+    const q = (cart[id] || 0) + d;
+    if (q <= 0) delete cart[id]; else cart[id] = q;
+    renderMenu(); renderCart(); schedulePairing();
+  }));
+}
+function dishCard(x) {
+  const q = cart[x.id] || 0;
+  const flash = priceFlash[x.id];
+  return `<article class="dish ${x.sold ? '' : 'sold'}" data-id="${x.id}">
+    ${x.sold ? '' : '<span class="stamp">已售罄</span>'}
+    <div class="row1"><span class="nm">${esc(x.name)}</span><span class="pr">${x.sold ? yuan(x.price) : '—'}</span></div>
+    <div class="ds">${esc(x.desc || '')}</div>
+    <div class="tg">${(x.tags || []).map((t) => `<span class="${t === '招牌' || x.hot ? 'hot' : ''}">${esc(t)}</span>`).join('')}${flash ? `<span class="changed">${esc(flash)}</span>` : ''}</div>
+    <div class="act">
+      <span class="src">${x.sold ? '现做 · 约 5~8 分钟' : '今天卖完了，明天早点来'}</span>
+      ${x.sold ? `<span class="qty"><button type="button" data-id="${x.id}" data-d="-1" ${q ? '' : 'disabled'} aria-label="减一份">−</button><b>${q}</b><button type="button" data-id="${x.id}" data-d="1" aria-label="加一份">+</button></span>` : ''}
+    </div>
+  </article>`;
+}
+
+/* ---------- 渲染：这一单 ---------- */
+function renderCart() {
+  const lines = Object.entries(cart).map(([id, q]) => { const it = S.menu.find((x) => x.id === id); return it ? { ...it, qty: q, amount: it.price * q } : null; }).filter(Boolean);
+  const total = lines.reduce((a, l) => a + l.amount, 0);
+  const n = lines.reduce((a, l) => a + l.qty, 0);
+  $('#cartCnt').textContent = lines.length + ' 样';
+  $('#sumQty').textContent = n ? `共 ${n} 份` : '';
+  $('#sumVal').textContent = yuan(total);
+  if (!lines.length) { $('#cart').innerHTML = '<div class="empty">还没点菜。左边菜单看看，点「+」加进来；也可以先在上面问一句。</div>'; }
+  else {
+    $('#cart').innerHTML = lines.map((l) => `<div class="cline"><span><span class="n">${esc(l.name)}</span> <span class="q">×${l.qty} @ ${yuan(l.price)}</span></span><span class="a">${yuan(l.amount)}</span><button type="button" class="rm" data-rm="${l.id}">不要了</button></div>`).join('');
+    $$('#cart .rm').forEach((b) => b.addEventListener('click', () => { delete cart[b.dataset.rm]; renderMenu(); renderCart(); schedulePairing(); }));
+  }
+  $('#btnOrder').disabled = !lines.length;
+  const mb = $('#mbarGo'), mt = $('#mbarTxt');
+  if (mb) { mb.disabled = !lines.length; mt.innerHTML = lines.length ? `共 ${n} 份 · 合计<b>${yuan(total)}</b>` : '还没点菜 · 点「+」加进来'; }
+  // 桌号 / 取餐号
+  $('#tables').innerHTML = S.tables.map((t) => `<button type="button" data-t="${t.id}" class="${table === t.id ? 'on' : ''}">${t.id.slice(1)} 号</button>`).join('');
+  $$('#tables button').forEach((b) => b.addEventListener('click', () => { table = b.dataset.t; renderCart(); }));
+  $('#fldDine').style.display = mode === 'dine' ? '' : 'none';
+  $('#fldPack').style.display = mode === 'pack' ? '' : 'none';
+  $$('#segMode button').forEach((b) => b.classList.toggle('on', b.dataset.m === mode));
+  const tip = mode === 'dine' ? (table ? `送到 ${table.slice(1)} 号桌` : '还没选桌号') : ($('#packNo').value.trim() ? `打包 · 取餐号 ${$('#packNo').value.trim()}` : '把取餐号填上');
+  $('#submitTip').textContent = lines.length ? '下一单：' + tip + '；金额按当前菜单价重算。' : '下单金额按当前菜单价重算，和价目表一分不差。';
+}
+
+/* ---------- 渲染：我的单 ---------- */
+function renderMine() {
+  const mine = S.orders.slice(0, 4);
+  $('#mineCnt').textContent = S.orders.length ? `共 ${S.orders.length} 单` : '';
+  if (!mine.length) { $('#mine').innerHTML = '<div class="empty" style="color:var(--ink-3);font-size:13px;padding:6px 0">还没有单。下一单试试：后厨会立刻收到。</div>'; return; }
+  $('#mine').innerHTML = mine.map((o) => {
+    const where = o.mode === 'dine' ? `${o.table.slice(1)} 号桌` : `打包 ${o.num} 号`;
+    const tm = new Date(o.createdAt).toTimeString().slice(0, 8);
+    const t = o.timing != null ? ` · 下单用时 ${o.timing} 秒` : '';
+    return `<div class="o" data-id="${o.id}">
+      <div class="l1"><span class="id">${o.id} · ${esc(where)}</span><span class="st ${o.status}">${S.statusLabel[o.status]}</span></div>
+      <div class="l2">${o.lines.map((l) => `${esc(l.name)}×${l.qty}`).join('、')}</div>
+      <div class="l3"><span>${tm}${t}</span><b>${yuan(o.total)}</b></div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- 渲染：后厨看板 ---------- */
+function renderKds() {
+  const cols = [['new', '待接单'], ['cooking', '制作中'], ['ready', '可取']];
+  $('#kds').innerHTML = cols.map(([k, label]) => {
+    const list = S.orders.filter((o) => o.status === k);
+    return `<section class="kcol"><h4><span>${label}</span><b>${list.length} 单</b></h4><div class="body">${list.length ? list.map(ticket).join('') : `<div style="color:var(--ink-3);font-size:13px;padding:8px 2px">暂时没有${label}的单</div>`}</div></section>`;
+  }).join('');
+  $$('#kds [data-next]').forEach((b) => b.addEventListener('click', () => {
+    act('POST', '/api/order/status', { id: b.dataset.id, to: b.dataset.next }, (r) => `${b.dataset.id} → ${S.statusLabel[r.order.status]}`);
+  }));
+  const k = S.kds.slice(0, 10);
+  $('#kdsmsg').innerHTML = `<b>后厨消息（模拟打印/推送，最近 10 条）</b><br/>` + (k.length ? k.map((m) => `${new Date(m.at).toTimeString().slice(0, 8)} ${esc(m.text)}`).join('<br/>') : '还没有消息。顾客下一单，这里就会出现一行。');
+}
+function ticket(o) {
+  const where = o.mode === 'dine' ? `${o.table.slice(1)} 号桌` : `打包 ${o.num} 号`;
+  const tm = new Date(o.createdAt).toTimeString().slice(0, 8);
+  const nextMap = { new: ['cooking', '开始做'], cooking: ['ready', '做好了'], ready: ['done', '已取走'] };
+  const nx = nextMap[o.status];
+  const mins = Math.floor((Date.now() - Date.parse(o.updatedAt)) / 60000);
+  const overdue = o.status === 'cooking' && mins >= 8;
+  const elapsed = o.status === 'new' ? '等接单 ' + mins + ' 分钟' : o.status === 'cooking' ? '已做 ' + mins + ' 分钟' : o.status === 'ready' ? '等取 ' + mins + ' 分钟' : '';
+  return `<article class="ticket ${o.status}${overdue ? ' overdue' : ''}">
+    <div class="h"><span class="id">${o.id}</span><span class="where">${esc(where)}</span></div>
+    <ul>${o.lines.map((l) => `<li>${esc(l.name)} × ${l.qty}${l.qty > 1 ? ` <span class="src">(${yuan(l.amount)})</span>` : ''}</li>`).join('')}</ul>
+    ${o.note ? `<div class="src">备注：${esc(o.note)}</div>` : ''}
+    <div class="f"><span class="tm">${tm}${o.timing != null ? ` · 下单 ${o.timing}s` : ''}${elapsed ? ` · <span class="elapsed">${elapsed}${overdue ? '（超时提醒）' : ''}</span>` : ''}</span><span><b>${yuan(o.total)}</b> ${nx ? `<button class="btn sm sauce" type="button" data-id="${o.id}" data-next="${nx[0]}">${nx[1]}</button>` : ''}</span></div>
+  </article>`;
+}
+
+/* ---------- 渲染：店主后台 ---------- */
+function renderAdmin() {
+  const tb = $('#mn tbody');
+  tb.innerHTML = S.menu.map((x) => {
+    const c = S.cats.find((k) => k.id === x.cat);
+    return `<tr data-id="${x.id}">
+      <td class="cat">${esc(c ? c.name : x.cat)}</td>
+      <td><input class="nm" data-f="name" value="${esc(x.name)}" maxlength="20" aria-label="菜名">${x.sold ? '' : '<span class="soldtag">售罄</span>'}</td>
+      <td><input class="pr" data-f="price" type="number" min="1" max="999" step="1" value="${(x.price / 100).toFixed(0)}" aria-label="价格（元）"></td>
+      <td style="color:var(--ink-2);font-size:12.5px">${esc(x.desc || '')}</td>
+      <td><span style="font-size:12px;font-weight:700;color:${x.sold ? 'var(--green)' : 'var(--sauce-deep)'}">${x.sold ? '在售' : '已售罄'}</span></td>
+      <td style="white-space:nowrap"><button class="btn sm" type="button" data-act="save" data-id="${x.id}">保存</button> <button class="btn sm ${x.sold ? '' : 'sauce'}" type="button" data-act="toggle" data-id="${x.id}">${x.sold ? '标售罄' : '恢复在售'}</button></td>
+    </tr>`;
+  }).join('');
+  $$('#mn [data-act="save"]').forEach((b) => b.addEventListener('click', async () => {
+    const tr = b.closest('tr'); const id = tr.dataset.id;
+    const it = S.menu.find((x) => x.id === id);
+    const nm = tr.querySelector('[data-f="name"]').value.trim();
+    const prY = Number(tr.querySelector('[data-f="price"]').value);
+    const body = { id };
+    if (nm !== it.name) body.name = nm;
+    if (Math.round(prY * 100) !== it.price) body.price = Math.round(prY * 100);
+    if (Object.keys(body).length === 1) { toast('没有改动。'); return; }
+    const r = await act('POST', '/api/menu/item', body);
+    if (r && r.item) { flashPrice(it, r.item); toast(`${r.item.name}：${yuan(it.price)} → ${yuan(r.item.price)}，顾客端立刻生效`); }
+  }));
+  $$('#mn [data-act="toggle"]').forEach((b) => b.addEventListener('click', () => {
+    const it = S.menu.find((x) => x.id === b.dataset.id);
+    act('POST', '/api/menu/item', { id: it.id, sold: !it.sold }, () => `${it.name} 已${it.sold ? '标为售罄' : '恢复在售'}，顾客端立刻生效`);
+  }));
+  $('#log').innerHTML = S.log.length ? S.log.map((l) => {
+    const b = l.before, a = l.after; const bits = [];
+    if (l.diff.includes('new')) bits.push(`新增 ${esc(l.name)}，${yuan(a.price)}`);
+    if (l.diff.includes('price')) bits.push(`价格 ${yuan(b.price)} → ${yuan(a.price)}`);
+    if (l.diff.includes('sold')) bits.push(a.sold ? '恢复在售' : '标为售罄');
+    if (l.diff.includes('name')) bits.push(`改名「${esc(b.name)}」→「${esc(a.name)}」`);
+    if (l.diff.includes('desc')) bits.push('改了描述');
+    return `<div class="r"><div class="t">${new Date(l.at).toTimeString().slice(0, 8)}</div><div class="d">${esc(l.name)}</div><div class="x">${bits.join('；')}</div></div>`;
+  }).join('') : '<div style="padding:12px;color:var(--ink-3);font-size:13px">还没有改动。改价、标售罄、改名都会记在这里。</div>';
+  const done = S.orders.filter((o) => o.status === 'done' || o.status === 'cancel');
+  $('#doneCnt').textContent = done.length + ' 单';
+  $('#doneList').innerHTML = done.length ? done.map((o) => `<div class="r"><div class="t">${new Date(o.updatedAt).toTimeString().slice(0, 8)}</div><div class="d">${o.id} · ${yuan(o.total)} · ${S.statusLabel[o.status]}</div><div class="x">${o.lines.map((l) => `${esc(l.name)}×${l.qty}`).join('、')}</div></div>`).join('') : '<div style="padding:12px;color:var(--ink-3);font-size:13px">后厨点「已取走」的单会出现在这里。</div>';
+}
+
+function renderAll() {
+  if (!S) return;
+  renderTop(); renderSpine(); renderMenu(); renderCart(); renderMine(); renderKds(); renderAdmin(); renderRevenue(); renderQrSel();
+}
+
+/* ---------- 回修新增：今日推荐 / 搭配建议 / 营收 / 二维码 / 主题 ---------- */
+async function loadToday() {
+  try {
+    const r = await api('POST', '/api/today', {});
+    $('#todayTxt').textContent = r.reply;
+    $('#todayMode').textContent = r.aiMode === 'online' ? '· AI 润色' : '';
+    $('#todayBox').hidden = false;
+  } catch { /* 推荐失败不影响点单 */ }
+}
+let pairT = null;
+function schedulePairing() {
+  clearTimeout(pairT);
+  const lines = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
+  if (!lines.length) { $('#pairBox').classList.remove('show'); return; }
+  pairT = setTimeout(async () => {
+    try {
+      const r = await api('POST', '/api/pairing', { cart: lines });
+      if (!r.picks || !r.picks.length) { $('#pairBox').classList.remove('show'); return; }
+      $('#pairTxt').textContent = r.reply;
+      $('#pairBtns').innerHTML = r.picks.map((id) => {
+        const it = S.menu.find((x) => x.id === id);
+        return it ? `<button type="button" data-add="${id}">+ ${esc(it.name)}</button>` : '';
+      }).join('');
+      $('#pairBox').classList.add('show');
+    } catch { /* 忽略 */ }
+  }, 400);
+}
+$('#pairBtns').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-add]'); if (!b) return;
+  cart[b.dataset.add] = (cart[b.dataset.add] || 0) + 1;
+  renderMenu(); renderCart(); schedulePairing();
+});
+
+function renderRevenue() {
+  const rv = S.revenue; if (!rv) return;
+  $('#revDay').textContent = rv.day + ' · 数据来自真实订单';
+  $('#revKpis').innerHTML = [
+    ['今日单量', rv.today.orders + ' 单', '累计 ' + rv.all.orders + ' 单'],
+    ['今日营收', yuan(rv.today.revenue), '累计 ' + yuan(rv.all.revenue)],
+    ['客单价', yuan(rv.today.avg), '营收 ÷ 单量'],
+    ['制作超 8 分钟', rv.cookingOver.length + ' 单', rv.cookingOver.length ? '超时的单在后厨标黄' : '都在节奏里'],
+  ].map(([k, v, s]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+  // 品类条形图（SVG）
+  const maxCat = Math.max(1, ...rv.byCat.map((c) => c.amount));
+  $('#chartCat').innerHTML = `<svg viewBox="0 0 300 ${rv.byCat.length * 30 + 6}" role="img" aria-label="品类营收条形图">` +
+    rv.byCat.map((c, i) => {
+      const w = Math.round((c.amount / maxCat) * 200);
+      return `<text x="0" y="${i * 30 + 16}" font-size="12" fill="var(--ink-2)">${esc(c.name)}</text><rect x="42" y="${i * 30 + 5}" width="${w}" height="15" rx="2" fill="var(--sauce)"/><text x="${48 + w}" y="${i * 30 + 17}" font-size="11.5" fill="var(--ink-2)">${yuan(c.amount)}</text>`;
+    }).join('') + '</svg>';
+  // 时段分布（只画有单的时段附近 6–22 点）
+  const hours = rv.byHour.map((v, h) => ({ h, v })).filter((x) => x.h >= 6 && x.h <= 22);
+  const maxH = Math.max(1, ...hours.map((x) => x.v));
+  const bw = 280 / hours.length;
+  $('#chartHour').innerHTML = `<svg viewBox="0 0 300 130" role="img" aria-label="时段营收柱状图">` +
+    hours.map((x, i) => {
+      const h = Math.round((x.v / maxH) * 92);
+      return `<rect x="${10 + i * bw + 2}" y="${104 - h}" width="${bw - 4}" height="${h}" rx="1.5" fill="${x.v ? 'var(--wood-2)' : 'var(--line)'}"/><text x="${10 + i * bw + bw / 2}" y="118" font-size="9.5" text-anchor="middle" fill="var(--ink-3)">${x.h}</text>`;
+    }).join('') + '</svg>';
+  $('#topDishes').innerHTML = rv.top.length
+    ? '<b style="color:var(--ink)">今日点单排行</b>' + rv.top.map((t, i) => `<div class="r"><span>${i + 1}. ${esc(t.name)}</span><span>×${t.qty}</span></div>`).join('')
+    : '今天还没有完成点单，排行会在下单后出现。';
+}
+
+let qrTable = 't1';
+function renderQrSel() {
+  $('#qrSel').innerHTML = S.tables.map((t) => `<button type="button" data-qt="${t.id}" class="${qrTable === t.id ? 'on' : ''}">${t.id.slice(1)} 号</button>`).join('');
+  loadQr();
+}
+async function loadQr() {
+  const base = location.origin;
+  const url = base + '/?table=' + qrTable;
+  $('#qrTable').textContent = qrTable.slice(1) + ' 号桌';
+  $('#qrUrl').textContent = url;
+  try {
+    const r = await fetch('/api/qr?table=' + qrTable + '&base=' + encodeURIComponent(base));
+    $('#qrImg').innerHTML = await r.text();
+  } catch { $('#qrImg').textContent = '二维码加载失败'; }
+}
+$('#qrSel').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-qt]'); if (!b) return;
+  qrTable = b.dataset.qt; renderQrSel();
+});
+
+$('#btnTheme').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('saig17-theme', next); } catch (e) { /* 忽略 */ }
+  syncThemeBtn();
+});
+function syncThemeBtn() { $('#btnTheme').textContent = document.documentElement.dataset.theme === 'dark' ? '浅色模式' : '深色模式'; }
+
+/* 改价后记一下：顾客端菜单卡上显示「刚刚调价」
+   注意：调用时 S 已被服务端新 state 覆盖，所以 it 要传旧对象的拷贝（在 act 前抓） */
+function flashPrice(oldObj, newItem) {
+  if (oldObj.price !== newItem.price) {
+    priceFlash[newItem.id] = `${yuan(oldObj.price)} → ${yuan(newItem.price)}`;
+    setTimeout(() => { delete priceFlash[newItem.id]; renderMenu(); }, 6000);
+  }
+}
+
+/* ---------- 事件 ---------- */
+$('#spine').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  window._cat = b.dataset.c; renderSpine(); renderMenu();
+  const el = b.dataset.c === 'all' ? $('#menu') : document.querySelector(`.catblock[data-cat="${b.dataset.c}"]`);
+  if (el && b.dataset.c !== 'all') el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+});
+$('#segMode').addEventListener('click', (e) => { const b = e.target.closest('button[data-m]'); if (!b) return; mode = b.dataset.m; renderCart(); });
+$('#packNo').addEventListener('input', () => renderCart());
+$('#btnElder').addEventListener('click', () => act('POST', '/api/prefs', { elder: !S.elder }, () => S.elder ? '老人模式已开：字和按钮都放大了' : '老人模式已关'));
+$$('.tabs .t').forEach((b) => b.addEventListener('click', () => {
+  view = b.dataset.v;
+  $$('.tabs .t').forEach((x) => x.classList.toggle('on', x === b));
+  $('#vCust').classList.toggle('panel', view !== 'cust'); $('#vCust').classList.toggle('on', view === 'cust'); $('#vCust').style.display = view === 'cust' ? '' : 'none';
+  $('#vKds').classList.toggle('on', view === 'kds'); $('#vAdmin').classList.toggle('on', view === 'admin');
+  if (view === 'cust') { renderMenu(); renderCart(); }
+}));
+
+async function ask(text) {
+  if (!text.trim()) { toast('先写一句想吃什么。', true); return; }
+  const r = await act('POST', '/api/ask', { text }, null);
+  if (!r) return;
+  const box = $('#askReply'); box.textContent = r.reply; box.classList.add('show');
+  // 推荐出来的菜：在菜单里轻亮一下
+  $$('#menu .dish').forEach((el) => el.style.outline = (r.picks || []).includes(el.dataset.id) ? '2px solid var(--sauce)' : '');
+  setTimeout(() => $$('#menu .dish').forEach((el) => { el.style.outline = ''; }), 3000);
+  const first = (r.picks || [])[0];
+  if (first) { cart[first] = (cart[first] || 0) + 1; renderMenu(); renderCart(); schedulePairing(); }
+}
+$('#btnAsk').addEventListener('click', () => ask($('#askIn').value));
+$('#askIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') ask($('#askIn').value); });
+$('#askChips').addEventListener('click', (e) => { const b = e.target.closest('button[data-q]'); if (!b) return; $('#askIn').value = b.dataset.q; ask(b.dataset.q); });
+
+async function submitOrder() {
+  const body = { cart: Object.entries(cart).map(([id, qty]) => ({ id, qty })), mode, table, num: $('#packNo').value.trim(), name: $('#cusName').value.trim(), note: $('#note').value.trim() };
+  const r = await act('POST', '/api/order', body, (r) => `已下单 ${r.order.id}（${S.statusLabel[r.order.status]}），后厨已收到`);
+  if (!r) return;
+  prevStatus[r.order.id] = r.order.status;
+  cart = {}; renderMenu(); renderCart(); schedulePairing();
+  toast(r.order.timing != null ? `${r.order.id} 已送达后厨 · 从扫码到收单 ${r.order.timing} 秒` : `${r.order.id} 已下单，后厨已收到`);
+}
+$('#btnOrder').addEventListener('click', submitOrder);
+$('#mbarGo').addEventListener('click', submitOrder);
+
+$('#btnAdd').addEventListener('click', () => { $('#addBox').style.display = 'block'; });
+$('#btnAddCancel').addEventListener('click', () => { $('#addBox').style.display = 'none'; });
+$('#btnAddGo').addEventListener('click', async () => {
+  const body = { cat: $('#addCat').value, name: $('#addName').value.trim(), price: Math.round(Number($('#addPrice').value) * 100), desc: $('#addDesc').value.trim() };
+  const r = await act('POST', '/api/menu/new', body, (r) => `已新增「${r.item.name}」，${yuan(r.item.price)}`);
+  if (r) { $('#addBox').style.display = 'none'; $('#addName').value = ''; $('#addPrice').value = ''; $('#addDesc').value = ''; }
+});
+
+/* ---------- 初始化 ---------- */
+async function init() {
+  syncThemeBtn();
+  // 选桌号：默认不选，让顾客自己点（3 步内完成：点菜→选桌→下单）
+  const st = await api('GET', '/api/state');
+  S = st;
+  $('#addCat').innerHTML = S.cats.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  // 若 URL 带 table=t3（桌角二维码带桌号），自动选中并记一次扫码
+  const q = new URLSearchParams(location.search);
+  const t = q.get('table');
+  if (t && /^t[1-8]$/.test(t)) { table = t; mode = 'dine'; qrTable = t; const url = new URL(location.href); url.searchParams.delete('table'); history.replaceState(null, '', url); api('POST', '/api/scan', { table }).catch(() => {}); }
+  renderAll();
+  loadToday();
+  // 后厨计时每 30 秒重绘一次（分钟级精度足够）
+  setInterval(() => { if (S && view === 'kds') renderKds(); }, 30000);
+  // 轻轮询：后厨/店主改了价、售罄、状态，顾客端 1.5 秒内看到
+  setInterval(async () => {
+    try {
+      const s = await api('GET', '/api/state');
+      const changed = JSON.stringify(s.menu) !== JSON.stringify(S.menu) || s.orders.length !== S.orders.length || s.orders.some((o, i) => S.orders[i] && o.status !== S.orders[i].status) || s.elder !== S.elder;
+      if (changed) {
+        // 改价了的菜记一下
+        s.menu.forEach((m) => { const old = S.menu.find((x) => x.id === m.id); if (old && old.price !== m.price) flashPrice(old, m); });
+        S = s; renderAll();
+        toast('菜单 / 订单有更新');
+      }
+    } catch {}
+  }, 1500);
+}
+init();
+</script>
+</body>
+</html>

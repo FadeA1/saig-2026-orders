@@ -1,0 +1,5 @@
+﻿code/data/
+node_modules/
+*.db
+*.db-shm
+*.db-wal

@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>需求匹配 · 派给最合适的几个豚豚</title>
+<script>
+(function () {
+  var t = 'auto';
+  try { t = localStorage.getItem('saig15-theme') || 'auto'; } catch (e) { /* 隐私模式 */ }
+  var dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+})();
+</script>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#eef2f7; --panel:#fbfcfe; --cardhead:#e7eef6; --soft:#f6f9fc; --hover:#f2f7fb; --divider:#e3eaf2;
+    --ink:#17222e; --ink-2:#3f4d5c; --ink-3:#56626f;
+    --teal:#2c7a7b; --teal-deep:#1f5a5b; --teal-soft:#dcefee; --teal-line:#a9d3d1; --teal-btn-hover:#184a4b;
+    --amber:#8a5a00; --amber-soft:#f6ead2; --amber-line:#e3cc9d; --red:#a52a1f; --red-soft:#f8e3df; --red-line:#e0b3ac;
+    --line:#cfd8e3; --line-2:#b6c3d2;
+    --cell-free:#e6f3f2; --cell-free-line:#c4e0de; --cell-busy-a:#e9edf2; --cell-busy-b:#dde4ea; --cell-busy-line:#d0d8e0;
+    --track:#e3eaf2; --bar-zero:#b8c4d0; --dot:#c9d5e0; --preview-bg:#f1f9f8;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+  }
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#10161d; --panel:#1a232d; --cardhead:#212d3a; --soft:#18212b; --hover:#22303e; --divider:#26313d;
+    --ink:#e6edf4; --ink-2:#b9c6d2; --ink-3:#8fa0af;
+    --teal:#4cc2c4; --teal-deep:#7fd6d7; --teal-soft:#1c3a3c; --teal-line:#2e5a5c; --teal-btn-hover:#2a7274;
+    --amber:#e3b566; --amber-soft:#3a2f18; --amber-line:#6b5426; --red:#ef9a8c; --red-soft:#3c2420; --red-line:#7a4238;
+    --line:#31404f; --line-2:#46586b;
+    --cell-free:#1d3234; --cell-free-line:#2e5a5c; --cell-busy-a:#232c36; --cell-busy-b:#2b3540; --cell-busy-line:#3a4653;
+    --track:#2b3947; --bar-zero:#546474; --dot:#3d4c5c; --preview-bg:#1b2e30;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;font-size:13.5px;line-height:1.5}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .wrap{max-width:1400px;margin:0 auto;padding:12px 16px 36px}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0 10px;border-bottom:2px solid var(--teal-deep)}
+  header h1{margin:0;font-size:19px;letter-spacing:-.2px}
+  .lede{font-size:12.5px;color:var(--ink-2);flex:1;min-width:240px}
+  .lede b{color:var(--ink);font-family:var(--mono)}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink-2)}
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+  .btn{border:1px solid var(--line-2);background:var(--panel);padding:5px 11px;border-radius:6px;font-size:12.5px}
+  .btn:hover{background:var(--hover)}
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:var(--panel)}
+  html[data-theme="dark"] .btn.primary{color:#0e141b}
+  .btn.primary:hover{background:var(--teal-btn-hover)}
+  .btn.sm{padding:3px 8px;font-size:12px}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--ink-2)}
+  .btn.ghost:hover{background:var(--hover)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+
+  .cols{display:grid;grid-template-columns:270px minmax(0,1fr) 330px;gap:12px;margin-top:12px;align-items:start}
+  @media (max-width:1180px){.cols{grid-template-columns:260px minmax(0,1fr)} .cols .side{grid-column:1 / -1}}
+  @media (max-width:820px){.cols{grid-template-columns:1fr}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .card > h2{margin:0;padding:7px 11px;font-size:12.5px;background:var(--cardhead);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card > h2 .tag{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--ink-3)}
+
+  /* 左：求助队列 */
+  .reqs{max-height:560px;overflow:auto}
+  .req{padding:8px 10px;border-bottom:1px solid var(--divider);cursor:pointer;font-size:12.5px}
+  .req:last-child{border-bottom:none}
+  .req:hover{background:var(--hover)}
+  .req.sel{background:var(--teal-soft);box-shadow:inset 3px 0 0 var(--teal-deep)}
+  .req .t{display:flex;gap:6px;align-items:baseline}
+  .req .id{font-family:var(--mono);color:var(--ink-3);font-size:11.5px}
+  .req .status{margin-left:auto;font-size:11px;padding:0 6px;border-radius:4px;border:1px solid var(--line);white-space:nowrap;color:var(--ink-2);background:var(--panel)}
+  .req .status.assigned{background:var(--teal-soft);border-color:var(--teal-line);color:var(--teal-deep)}
+  .req .status.exhausted{background:var(--red-soft);border-color:var(--red-line);color:var(--red)}
+  .req .meta{color:var(--ink-3);font-size:11.5px;margin-top:2px}
+  .req .who{color:var(--teal-deep);font-weight:600}
+  .req .rounds{margin-top:3px;font-size:11.5px;color:var(--ink-2);font-family:var(--mono)}
+  .newform{padding:9px 10px;border-bottom:1px solid var(--line);background:var(--soft)}
+  .newform .row{display:flex;gap:6px;margin-bottom:5px}
+  .newform .row:last-child{margin-bottom:0}
+  .newform input[type=text]{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:5px;padding:4px 7px;font-size:12.5px;background:var(--panel)}
+  .newform select{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:5px;padding:4px 5px;font-size:12.5px;background:var(--panel)}
+  .chips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}
+  .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:1px 8px;font-size:11.5px;color:var(--ink-2)}
+  .chip:hover{background:var(--hover)}
+  .chip.on{background:var(--teal-soft);border-color:var(--teal-line);color:var(--teal-deep);font-weight:600}
+  .autolab{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-2);white-space:nowrap;align-self:center}
+
+  /* 中：排班矩阵（主舞台） */
+  .gridwrap{overflow:auto;padding:2px 0 4px}
+  table.roster{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;font-size:12px}
+  table.roster th,table.roster td{border-bottom:1px solid var(--divider);padding:5px 6px;text-align:center}
+  table.roster th{position:sticky;top:0;background:var(--cardhead);font-weight:600;font-size:11.5px;color:var(--ink-2);z-index:2}
+  table.roster th.now{box-shadow:inset 0 -2px 0 var(--teal-deep);color:var(--teal-deep)}
+  table.roster td.res,table.roster th.res{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1;white-space:nowrap;border-right:1px solid var(--line)}
+  table.roster th.res{background:var(--cardhead);z-index:3}
+  table.roster td.res b{font-size:12.5px}
+  table.roster td.res small{color:var(--ink-3);font-size:11px;margin-left:4px}
+  table.roster tr{cursor:pointer}
+  table.roster tr:hover td.res{background:var(--hover)}
+  table.roster tr.pick td{background:var(--teal-soft)}
+  table.roster tr.pick td.res{background:var(--teal-soft);box-shadow:inset 3px 0 0 var(--teal-deep)}
+  table.roster tr.focus td.res{box-shadow:inset 3px 0 0 var(--amber)}
+  .cell{display:block;width:100%;min-height:26px;line-height:22px;border-radius:5px;border:1px solid transparent;background:var(--cell-free);color:var(--teal-deep);font-size:11px}
+  .cell.free{background:var(--cell-free);border-color:var(--cell-free-line)}
+  .cell.busy{background:repeating-linear-gradient(135deg,var(--cell-busy-a) 0 4px,var(--cell-busy-b) 4px 8px);border-color:var(--cell-busy-line);color:var(--ink-3)}
+  .cell.taken{background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber)}
+  .cell.cand{background:var(--teal);border-color:var(--teal);color:var(--panel);font-weight:700}
+  html[data-theme="dark"] .cell.cand{color:#0e141b}
+  .cell.cand::after{content:" ?"}
+  .cell.conflict{background:var(--red-soft);border-color:var(--red-line);color:var(--red);font-weight:600}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;padding:7px 11px;font-size:11.5px;color:var(--ink-2);border-bottom:1px solid var(--line);background:var(--soft)}
+  .legend i{display:inline-block;width:14px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line)}
+  .legend .l-f{background:var(--cell-free)} .legend .l-b{background:repeating-linear-gradient(135deg,var(--cell-busy-a) 0 3px,var(--cell-busy-b) 3px 6px)} .legend .l-t{background:var(--amber-soft);border-color:var(--amber-line)} .legend .l-c{background:var(--teal);border-color:var(--teal-deep)} .legend .l-x{background:var(--red-soft);border-color:var(--red-line)}
+  .helperdet{border-top:1px solid var(--line);background:var(--soft);padding:8px 11px;font-size:12px}
+  .helperdet .hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .helperdet .hd b{font-size:13px}
+  .helperdet .score{font-family:var(--mono);font-weight:700;color:var(--teal-deep)}
+  .helperdet .why{color:var(--ink-2);font-size:11.5px;line-height:1.55;margin-top:3px}
+  .helperdet .close{margin-left:auto}
+
+  /* 右：候选人与本轮预览 */
+  .side{display:flex;flex-direction:column;gap:12px}
+  .preview{margin:9px 11px 10px;border:1px solid var(--teal-line);background:var(--preview-bg);border-radius:6px;padding:8px 9px;font-size:12px}
+  .preview h4{margin:0 0 4px;font-size:12px;color:var(--teal-deep)}
+  .preview .pl{display:grid;grid-template-columns:auto auto 1fr;gap:2px 6px;align-items:baseline;padding:3px 0}
+  .preview .pl b{font-family:var(--mono);white-space:nowrap}
+  .preview .pl .nm{font-weight:600;white-space:nowrap}
+  .preview .pl .why{grid-column:1 / -1;color:var(--ink-2);font-size:11.5px;line-height:1.5}
+  .preview .note{color:var(--ink-3);font-size:11.5px;margin-top:3px}
+  .preview .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .preview .repost{display:flex;gap:6px;margin-top:6px;align-items:center}
+  .preview .repost select{border:1px solid var(--line-2);border-radius:5px;padding:3px 5px;font-size:12px;background:var(--panel)}
+  .runlog{margin:0 11px 10px;border-left:2px solid var(--teal-line);padding:2px 0 2px 9px;font-size:12px}
+  .runlog .rl{padding:2px 0;color:var(--ink-2);animation:rise .25s ease}
+  .runlog .rl.ok{color:var(--teal-deep);font-weight:600}
+  .runlog .rl.no{color:var(--red)}
+  @keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.runlog .rl{animation:none}.toast{transition:none}}
+  .filters{display:flex;gap:4px;padding:7px 11px 0;flex-wrap:wrap}
+  .candlist{max-height:420px;overflow:auto}
+  .cand{padding:7px 11px;border-top:1px solid var(--divider);font-size:12px}
+  .cand:first-child{border-top:none}
+  .cand.flash{animation:flash 1.2s ease}
+  @keyframes flash{0%{background:var(--teal-soft)}100%{background:transparent}}
+  .cand .h{display:flex;align-items:baseline;gap:6px}
+  .cand .h b{font-size:13px}
+  .cand .h .sc{margin-left:auto;font-family:var(--mono);font-weight:700;color:var(--teal-deep)}
+  .cand .h .sc.low{color:var(--ink-3)}
+  .cand .bars{display:grid;grid-template-columns:34px 1fr 34px;gap:5px;align-items:center;margin-top:3px;font-size:11px;color:var(--ink-3)}
+  .cand .bars .tr{height:7px;border-radius:3px;background:var(--track);overflow:hidden}
+  .cand .bars .tr i{display:block;height:100%;background:var(--teal)}
+  .cand .bars .tr i.zero{background:var(--bar-zero)}
+  .cand .why{margin-top:4px;color:var(--ink-2);font-size:11.5px;line-height:1.55}
+  .cand .why b{color:var(--ink)}
+  .cand.dim{opacity:.62}
+  .cand .no{color:var(--red);font-size:11px}
+  .tl{padding:0 11px 10px;font-size:12px}
+  .tl .rnd{margin-top:6px;border-left:2px solid var(--teal-line);padding-left:8px}
+  .tl .rnd .rh{font-weight:600;font-size:12px}
+  .tl .rnd .rd{padding:2px 0;font-size:11.5px;color:var(--ink-2)}
+  .tl .rnd .ok{color:var(--teal-deep);font-weight:600}
+  .tl .rnd .no{color:var(--red)}
+
+  .batch{margin-top:12px}
+  table.bt{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.bt th,table.bt td{padding:6px 9px;border-bottom:1px solid var(--divider);text-align:left}
+  table.bt th{background:var(--cardhead);font-weight:600;font-size:11.5px;color:var(--ink-2)}
+  table.bt td.r{text-align:right;font-family:var(--mono)}
+  table.bt tr.assigned td.st{color:var(--teal-deep);font-weight:600}
+  table.bt tr.exhausted td.st{color:var(--red)}
+  table.bt tbody tr{cursor:pointer}
+  table.bt tbody tr:hover td{background:var(--hover)}
+  .rdots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}
+  .rdots i{width:9px;height:9px;border-radius:50%;background:var(--dot)}
+  .rdots i.hit{background:var(--teal)}
+  .kpis{display:flex;gap:18px;flex-wrap:wrap;padding:9px 11px;font-size:12.5px;color:var(--ink-2);border-bottom:1px solid var(--line);background:var(--soft)}
+  .kpis b{font-family:var(--mono);color:var(--ink);font-size:15px}
+  .kpis .pass{color:var(--teal-deep);font-weight:600}
+  .kpis .fail{color:var(--red);font-weight:600}
+  .verlist{max-height:260px;overflow:auto}
+  .ver{display:flex;align-items:baseline;gap:8px;padding:6px 11px;border-bottom:1px solid var(--divider);font-size:12.5px;flex-wrap:wrap}
+  .ver:last-child{border-bottom:none}
+  .ver .vn{font-family:var(--mono);font-weight:700;color:var(--teal-deep);min-width:34px}
+  .ver .vt{font-family:var(--mono);color:var(--ink-3);font-size:11.5px}
+  .ver .vl{flex:1;min-width:120px}
+  .ver .vm{color:var(--ink-3);font-size:11.5px}
+  .ver .btn{padding:2px 8px;font-size:11.5px}
+  .verdetail{border-top:1px solid var(--line);background:var(--soft);padding:8px 11px;font-size:12px}
+  .verdetail table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+  .verdetail th,.verdetail td{padding:4px 7px;border-bottom:1px solid var(--divider);text-align:left}
+  .verdetail th{color:var(--ink-3);font-weight:600;font-size:11.5px}
+  footer{margin-top:20px;text-align:center;color:var(--ink-3);font-size:12px;line-height:1.8}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;transition:.18s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.bad{background:var(--red);color:var(--panel)}
+  html[data-theme="dark"] .toast.bad{color:#1a1110}
+  .muted{color:var(--ink-3);font-size:12px}
+
+  @media (max-width:640px){
+    .wrap{padding:10px 9px 30px}
+    header h1{font-size:17px}
+    .reqs{max-height:300px}
+    table.roster{min-width:520px}
+    .candlist{max-height:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>需求匹配：派给最合适的几个豚豚</h1>
+    <div class="lede" id="lede">加载中…</div>
+    <span class="badge" id="modeBadge"><i></i><span>本地规则</span></span>
+    <button class="btn" id="btnTheme" type="button" aria-label="切换明暗主题">主题：跟随系统</button>
+    <button class="btn primary" id="btnBatch">跑 10 条求助</button>
+  </header>
+
+  <div class="cols">
+    <!-- 左：求助队列 -->
+    <section class="card" aria-label="求助队列">
+      <h2>求助队列 <span class="tag" id="qTag"></span></h2>
+      <div class="newform">
+        <div class="chips" id="tplChips" aria-label="常用求助模板"></div>
+        <div class="row"><input type="text" id="nText" maxlength="60" placeholder="现场发一条求助，如：帮带午饭到松风2栋" aria-label="求助内容" /></div>
+        <div class="row">
+          <select id="nBld" aria-label="送达楼栋"></select>
+          <select id="nSlot" aria-label="时段"></select>
+        </div>
+        <div class="row">
+          <select id="nType" aria-label="类型"><option>带饭</option><option>取快递</option><option>送文件</option><option>借东西</option><option>其它</option></select>
+          <label class="autolab"><input type="checkbox" id="nAuto" /> 自动问到有人接</label>
+          <button class="btn sm primary" id="btnNew" type="button">发求助</button>
+        </div>
+      </div>
+      <div class="reqs" id="reqs"></div>
+    </section>
+
+    <!-- 中：排班矩阵（主舞台） -->
+    <section class="card" aria-label="排班矩阵">
+      <h2>排班矩阵 · 谁在哪个时段有空 <span class="tag" id="gridTag"></span></h2>
+      <div class="legend">
+        <span><i class="l-f"></i>有空</span><span><i class="l-b"></i>有安排</span><span><i class="l-t"></i>已接单</span>
+        <span><i class="l-c"></i>本轮要问</span><span><i class="l-x"></i>时段没空（候选但冲突）</span>
+      </div>
+      <div class="gridwrap"><table class="roster" id="roster"><thead></thead><tbody></tbody></table></div>
+      <div id="helperDet"></div>
+      <div class="gridwrap" style="border-top:1px solid var(--line)"><table class="roster" id="caps"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- 右：候选人 -->
+    <aside class="side">
+      <section class="card" aria-label="候选人与本轮预览">
+        <h2>候选人排序 · 四维打分 <span class="tag" id="candTag"></span></h2>
+        <div id="preview"></div>
+        <div id="runlog"></div>
+        <div class="filters" id="candFilters" role="group" aria-label="候选人筛选"></div>
+        <div class="candlist" id="cands"></div>
+        <div id="timeline"></div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- 批量结果 -->
+  <section class="card batch" aria-label="10 条求助批量结果">
+    <h2>10 条求助批量结果 <span class="tag" id="batchTag"></span>
+      <button class="btn sm" id="btnCopy" type="button">复制记录</button>
+      <button class="btn sm" id="btnExport" type="button">导出 .txt</button>
+      <button class="btn sm ghost" id="btnReset" type="button">重置演示</button>
+    </h2>
+    <div id="batchBd"><div class="muted" style="padding:12px">点右上角「跑 10 条求助」，会重置数据并把 10 条预置求助逐条问下去，返回每条第几轮有人接、每轮至多问了几个。点结果行可跳到该条求助的时间线。</div></div>
+  </section>
+
+  <!-- 数据版本 -->
+  <section class="card batch" aria-label="数据版本管理">
+    <h2>数据版本 · db.json 快照 <span class="tag" id="verTag"></span>
+      <input type="text" id="verLabel" maxlength="40" placeholder="存档说明（可选）" aria-label="存档说明" style="border:1px solid var(--line-2);border-radius:5px;padding:3px 7px;font-size:12px;background:var(--panel);max-width:180px" />
+      <button class="btn sm" id="btnVerSave" type="button">留一版</button>
+    </h2>
+    <div id="verBd"><div class="muted" style="padding:12px">每次写数据都会自动留一版快照（保留近 20 版）；演示或改动前可以手动「留一版」，出问题随时回滚。</div></div>
+  </section>
+
+  <footer>
+    本页为 SAIG 比赛演示：12 位豚豚与 10 条求助均为<strong>虚构模拟数据</strong>（确定性种子 <span class="num" id="seedTxt"></span>，可复现），楼栋坐标为虚构网格。<br/>
+    规则：按 距离 35 + 空闲 30 + 意愿 20 + 信用 15 打分排序；每轮至多问 3 个豚豚，没人接才扩大到下一批。
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S = null, sel = null, busy = false, _tt = null, candFilter = 'all', focusHelper = null, runLines = [];
+async function api(method, url, body) {
+  const res = await fetch(url, { method, headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error || ('请求失败 ' + res.status));
+  return d;
+}
+function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(_tt); _tt = setTimeout(() => { t.className = 'toast'; }, 3200); }
+async function act(fn) { if (busy) return; busy = true; try { await fn(); } catch (e) { toast(e.message || String(e), true); } finally { busy = false; } }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const cur = () => S.requests.find((r) => r.id === sel) || S.requests[0];
+const helper = (id) => S.helpers.find((h) => h.id === id);
+const slotStart = (i) => (S.slots[i] || '').split('–')[0];
+const TPL = [
+  { label: '带午饭', text: '帮我把一食堂的午饭带到松风2栋楼下', building: '松风2栋', slot: 2, type: '带饭' },
+  { label: '取快递', text: '快递驿站有个小包裹，帮我取到梧桐2栋', building: '梧桐2栋', slot: 5, type: '取快递' },
+  { label: '送打印件', text: '把打印好的材料从图书馆送到教学楼', building: '教学楼', slot: 3, type: '送文件' },
+];
+
+function renderHead() {
+  const m = S.summary;
+  $('#lede').innerHTML = `共 <b>${S.helpers.length}</b> 位豚豚 · <b>${m.total}</b> 条求助 · 已接单 <b>${m.assigned}</b> · 待派 <b>${m.queued}</b> · 平均 <b>${m.avgRounds || '—'}</b> 轮有人接`;
+  $('#seedTxt').textContent = S.seed;
+  $('#qTag').textContent = `${m.queued} 待派 / ${m.total}`;
+}
+
+function renderReqs() {
+  $('#reqs').innerHTML = S.requests.map((r) => {
+    const st = r.status === 'assigned' ? 'assigned' : (r.status === 'exhausted' ? 'exhausted' : '');
+    const stTxt = r.status === 'assigned' ? '已接单' : (r.status === 'exhausted' ? '没人接' : '待派');
+    const acc = r.acceptor ? helper(r.acceptor) : null;
+    const askRounds = (r.rounds || []).filter((x) => x.asked.length);
+    const rounds = askRounds.map((x) => x.round).join('·');
+    const at = r.createdAt ? new Date(r.createdAt).toLocaleTimeString('zh-CN', { hour12: false, hour: '2-digit', minute: '2-digit' }) : '';
+    return `<div class="req ${r.id === sel ? 'sel' : ''}" data-id="${r.id}" role="button" tabindex="0">
+      <div class="t"><span class="id">${r.id}</span>${at ? `<span class="muted num" style="font-size:11px">${at} 发</span>` : ''}<span class="status ${st}">${stTxt}</span></div>
+      <div>${esc(r.text)}</div>
+      <div class="meta">送到 ${esc(r.building)} · ${esc(slotStart(r.slot))} 时段 · ${esc(r.type)}
+        ${acc ? ` · <span class="who">${esc(acc.name)} 接了</span>` : ''}</div>
+      ${rounds ? `<div class="rounds">第 ${rounds} 轮</div>` : ''}
+    </div>`;
+  }).join('') || '<div class="muted" style="padding:12px">队列是空的，上面发一条求助试试。</div>';
+}
+
+function renderGrid() {
+  const r = cur();
+  const candIds = r && r.status === 'queued' ? new Set((r.next || []).filter((c) => c.eligible).slice(0, S.maxAsk).map((c) => c.id)) : new Set();
+  const candAll = new Set((r && r.status === 'queued' ? r.next || [] : []).filter((c) => c.eligible).map((c) => c.id));
+  $('#roster thead').innerHTML = `<tr><th class="res">豚豚 · 常驻楼栋</th>${S.slots.map((s, i) => `<th class="${r && r.slot === i ? 'now' : ''}">${esc(s)}</th>`).join('')}</tr>`;
+  $('#roster tbody').innerHTML = S.helpers.map((h) => {
+    const cells = S.slots.map((s, i) => {
+      if (h.takenSlots[i]) return `<td><span class="cell taken" title="已接了别的单">已接</span></td>`;
+      if (h.busy[i]) return `<td><span class="cell busy" title="有固定安排">有安排</span></td>`;
+      if (!r || r.status !== 'queued' || r.slot !== i) return `<td><span class="cell free">空</span></td>`;
+      if (candIds.has(h.id)) return `<td><span class="cell cand" title="本轮要问">问</span></td>`;
+      if (candAll.has(h.id)) return `<td><span class="cell free" title="本轮排后面，先不问">候补</span></td>`;
+      return `<td><span class="cell conflict" title="候选但本轮排不上">等</span></td>`;
+    }).join('');
+    const cls = [candIds.has(h.id) ? 'pick' : '', focusHelper === h.id ? 'focus' : ''].filter(Boolean).join(' ');
+    return `<tr class="${cls}" data-hid="${h.id}" tabindex="0"><td class="res"><b>${esc(h.name)}</b><small>${esc(h.building)} · ${esc(h.tag)}</small></td>${cells}</tr>`;
+  }).join('');
+  $('#gridTag').textContent = r ? `当前看：${r.id}（${slotStart(r.slot)} 时段，送到 ${r.building}）` : '';
+  $('#caps thead').innerHTML = `<tr><th class="res">今日容量（已接 / 上限）</th><th>意愿</th><th>信用</th><th>剩余</th></tr>`;
+  $('#caps tbody').innerHTML = S.helpers.map((h) => {
+    const left = Math.max(0, h.capacity - h.taken);
+    return `<tr data-hid="${h.id}" tabindex="0"><td class="res"><b>${esc(h.name)}</b><small>${esc(h.building)}</small></td>
+      <td class="num">${h.taken} / ${h.capacity}</td><td class="num">${h.willingness}</td><td class="num">${h.credit}</td>
+      <td class="num" style="${left ? '' : 'color:var(--red);font-weight:600'}">${left ? left + ' 单' : '已满'}</td></tr>`;
+  }).join('');
+  renderHelperDet();
+}
+
+function renderHelperDet() {
+  const box = $('#helperDet');
+  if (!focusHelper) { box.innerHTML = ''; return; }
+  const h = helper(focusHelper); const r = cur();
+  if (!h) { focusHelper = null; box.innerHTML = ''; return; }
+  const c = r && r.status === 'queued' ? (r.next || []).find((x) => x.id === h.id) : null;
+  const left = Math.max(0, h.capacity - h.taken);
+  box.innerHTML = `<div class="helperdet">
+    <div class="hd"><b>${esc(h.name)}</b><span class="muted">${esc(h.building)} · ${esc(h.tag)}</span>
+      <span class="muted">今天 ${h.taken}/${h.capacity} 单（剩 ${left}）· 意愿 ${h.willingness} · 信用 ${h.credit}</span>
+      ${c ? `<span class="score">对 ${r.id} 得 ${c.total} 分${c.asked ? ' · 已问过' : (!c.free ? ' · 该时段没空' : '')}</span>` : ''}
+      <button class="btn sm ghost close" id="hdClose" type="button">收起</button></div>
+    ${c ? `<div class="why">${c.reasons.map((x) => `<b>${x.k}</b> ${esc(x.txt)}`).join('；')}。</div>`
+        : `<div class="why">选中一条待派求助后，这里会显示这位豚豚对该求助的四维打分与理由。</div>`}
+  </div>`;
+  $('#hdClose').onclick = () => { focusHelper = null; renderGrid(); };
+}
+
+function renderFilters() {
+  const defs = [['all', '全部'], ['eligible', '可问'], ['asked', '已问过'], ['busy', '没空']];
+  $('#candFilters').innerHTML = defs.map(([k, t]) => `<button class="chip ${candFilter === k ? 'on' : ''}" data-f="${k}" type="button">${t}</button>`).join('');
+}
+
+function renderCands() {
+  const r = cur();
+  renderFilters();
+  if (!r) { $('#cands').innerHTML = '<div class="muted" style="padding:12px">左边发一条求助，这里会给出候选人排序。</div>'; $('#preview').innerHTML = ''; $('#timeline').innerHTML = ''; return; }
+  $('#candTag').textContent = `${r.id} · ${r.status === 'queued' ? '待派' : (r.status === 'assigned' ? '已接单' : '没人接')}`;
+  if (r.status === 'queued') {
+    const ask = (r.next || []).filter((c) => c.eligible).slice(0, S.maxAsk);
+    const nRound = (r.rounds || []).filter((x) => x.asked.length).length + 1;
+    $('#preview').innerHTML = `<div class="preview">
+      <h4>本轮预览（第 ${nRound} 轮）${nRound > 1 ? ' · 扩大范围' : ''}</h4>
+      ${ask.length ? ask.map((c) => `<div class="pl"><span class="nm">${esc(c.name)}</span><b>${c.total} 分</b><span class="why">${esc(c.reasons[0].txt)}；${esc(c.reasons[1].txt)}</span></div>`).join('') : '<div class="no">这个时段没有有空的豚豚了（都已问过或没空）。</div>'}
+      <div class="note">${ask.length ? `只问这 ${ask.length} 个（≤3）；有人接就停，都没接才进入第 ${nRound + 1} 轮扩大范围。` : '可以换一个时段，或等有豚豚腾出手再发一次。'}</div>
+      <div class="acts">
+        <button class="btn primary sm" id="btnAsk" ${ask.length ? '' : 'disabled'}>问这 ${ask.length} 个</button>
+        <button class="btn sm" id="btnAuto" ${ask.length ? '' : 'disabled'}>自动问到有人接</button>
+        <span class="muted" style="align-self:center">点下去才会真的问</span>
+      </div>
+    </div>`;
+    const askBtn = $('#btnAsk');
+    if (askBtn) askBtn.onclick = () => act(async () => {
+      const res = await api('POST', '/api/request/ask', { id: r.id });
+      await refresh();
+      if (res.accepted) toast(`第 ${res.round} 轮：${res.accepted.name} 接了（${res.asked.length} 人里第 ${res.asked.length} 个同意）`);
+      else toast(`第 ${res.round} 轮问了 ${res.asked.length} 个都没接，已扩大范围`, true);
+    });
+    const autoBtn = $('#btnAuto');
+    if (autoBtn) autoBtn.onclick = () => act(() => autoMatch(r.id));
+  } else if (r.status === 'exhausted') {
+    $('#preview').innerHTML = `<div class="preview"><h4>没人接</h4>
+      <div>${esc(r.exhaustedWhy || '所有有空的豚豚都问过了，没人接。')}换个时段重发，之前的轮次记录会保留。</div>
+      <div class="repost">
+        <select id="rpSlot" data-prev="${r.slot}" aria-label="重发时段">${S.slots.map((s, i) => `<option value="${i}" ${i === r.slot ? 'disabled' : ''}>${esc(s)}</option>`).join('')}</select>
+        <button class="btn sm primary" id="btnRepost" type="button">换时段重发</button>
+      </div></div>`;
+    const rp = $('#rpSlot'); if (rp && Number(rp.value) === r.slot) { const alt = S.slots.findIndex((_, i) => i !== r.slot); if (alt >= 0) rp.value = String(alt); }
+    $('#btnRepost').onclick = () => act(async () => {
+      const slot = Number($('#rpSlot').value);
+      await api('POST', '/api/request/repost', { id: r.id, slot });
+      await refresh(`已换到 ${S.slots[slot]} 时段，重新从第 1 轮开始问`);
+    });
+  } else {
+    $('#preview').innerHTML = `<div class="preview"><h4>已有人在接</h4>
+      <div><b>${esc((helper(r.acceptor) || {}).name || '')}</b> 接了这条求助，共问了 ${(r.askedIds || []).length} 位豚豚、${(r.rounds || []).filter((x) => x.asked.length).length} 轮。</div></div>`;
+  }
+  let list = r.next && r.next.length ? r.next : [];
+  if (candFilter === 'eligible') list = list.filter((c) => c.eligible);
+  else if (candFilter === 'asked') list = list.filter((c) => c.asked);
+  else if (candFilter === 'busy') list = list.filter((c) => !c.free);
+  $('#cands').innerHTML = list.map((c) => {
+    const i = (r.next || []).findIndex((x) => x.id === c.id);
+    const dim = c.asked || !c.free;
+    return `<div class="cand ${dim ? 'dim' : ''}" id="cand-${c.id}">
+      <div class="h"><span class="num">#${i + 1}</span><b>${esc(c.name)}</b><span class="muted">${esc(c.building)} · ${esc(c.tag)}</span><span class="sc ${c.total < 45 ? 'low' : ''}">${c.total} 分</span></div>
+      ${bar('距离', c.distScore, S.weights.dist)}${bar('空闲', c.freeScore, S.weights.free)}${bar('意愿', c.willScore, S.weights.will)}${bar('信用', c.creditScore, S.weights.credit)}
+      <div class="why">${c.reasons.map((x) => `<b>${x.k}</b> ${esc(x.txt)}`).join('；')}。${c.asked ? '<span class="no">已经问过</span>' : (!c.free ? '<span class="no">这个时段没空</span>' : '')}</div>
+    </div>`;
+  }).join('') || `<div class="muted" style="padding:12px">${r.status === 'queued' ? '这个筛选下没有候选人，换个筛选看看。' : '这条求助已经结束，没有待问的候选人。'}</div>`;
+
+  const tl = (r.rounds || []).map((x) => {
+    if (!x.asked.length) return `<div class="rnd"><div class="rd">${esc(x.note)}</div></div>`;
+    return `<div class="rnd"><div class="rh">第 ${x.round} 轮 · 问了 ${x.asked.length} 个${x.note ? ' · ' + esc(x.note) : ''}</div>
+    ${x.asked.map((a) => `<div class="rd">${esc(a.name)}（${a.total} 分）→ ${a.outcome === 'accepted' ? `<span class="ok">接了</span>` : `<span class="no">没接：${esc(a.declineWhy || '')}</span>`}</div>`).join('')}</div>`;
+  }).join('');
+  $('#timeline').innerHTML = tl ? `<div class="tl"><div class="muted">匹配过程（可追溯）：</div>${tl}</div>` : '';
+}
+const bar = (k, got, max) => `<div class="bars"><span>${k}</span><div class="tr"><i class="${got ? '' : 'zero'}" style="width:${Math.round((got / max) * 100)}%"></i></div><span class="num" style="text-align:right;color:var(--ink-2)">${got}/${max}</span></div>`;
+
+function renderRunlog() {
+  $('#runlog').innerHTML = runLines.length ? `<div class="runlog">${runLines.map((l) => `<div class="rl ${l.cls || ''}">${esc(l.txt)}</div>`).join('')}</div>` : '';
+}
+// 自动匹配：一轮轮问，每轮结果逐条落进过程日志（每轮 ≤3 人由服务端保证）
+async function autoMatch(id) {
+  runLines = []; renderRunlog();
+  let guard = 0;
+  while (guard < 12) {
+    guard++;
+    let res;
+    try { res = await api('POST', '/api/request/ask', { id }); }
+    catch (e) { runLines.push({ txt: e.message, cls: 'no' }); renderRunlog(); await refresh(); toast(e.message, true); return; }
+    for (const a of res.asked) {
+      runLines.push({ txt: `第 ${res.round} 轮 · 问 ${a.name}（${a.total} 分）→ ${a.outcome === 'accepted' ? '接了' : '没接：' + (a.declineWhy || '')}`, cls: a.outcome === 'accepted' ? 'ok' : 'no' });
+      renderRunlog();
+      if (!reduced) await sleep(260);
+    }
+    if (res.accepted) { runLines.push({ txt: res.note || `${res.accepted.name} 接了`, cls: 'ok' }); await refresh(); toast(`第 ${res.round} 轮：${res.accepted.name} 接了，共问 ${res.asked.length} 个`); return; }
+    runLines.push({ txt: res.note || '这一轮都没接，扩大范围' });
+    renderRunlog();
+    if (!reduced) await sleep(320);
+  }
+}
+
+function renderBatch() {
+  const b = S.batch;
+  if (!b) return;
+  $('#batchTag').textContent = b.at ? ('近一次：' + new Date(b.at).toLocaleString('zh-CN', { hour12: false }).slice(5, 16)) : '';
+  const avgOk = b.avgRounds <= 3, askOk = b.perRoundMax <= 3;
+  $('#batchBd').innerHTML = `
+    <div class="kpis">
+      <span>10 条里有人接 <b>${b.assigned} / ${b.total}</b></span>
+      <span>平均 <b>${b.avgRounds}</b> 轮有人接 <span class="${avgOk ? 'pass' : 'fail'}">${avgOk ? '达标' : '超标'}（线 ≤3）</span></span>
+      <span>至多用了 <b>${b.maxRound}</b> 轮</span>
+      <span>单轮至多问了 <b>${b.perRoundMax}</b> 个 <span class="${askOk ? 'pass' : 'fail'}">${askOk ? '达标' : '超标'}（线 ≤3）</span></span>
+    </div>
+    <table class="bt"><thead><tr><th>#</th><th>求助</th><th>送到</th><th>时段</th><th>第几轮有人接</th><th>单轮至多问</th><th>结果</th><th>接单的豚豚</th></tr></thead>
+    <tbody>${b.rows.map((r) => `<tr class="${r.status}" data-id="${r.id}" tabindex="0"><td class="num">${r.id}</td><td>${esc(r.text)}</td><td>${esc(r.building)}</td><td>${esc(slotStart(r.slot))}</td>
+      <td class="r">${r.rounds}<span class="rdots">${Array.from({ length: Math.max(r.rounds, 1) }, (_, i) => `<i class="${i === r.rounds - 1 && r.status === 'assigned' ? 'hit' : ''}"></i>`).join('')}</span></td>
+      <td class="r">${r.maxAsked}</td><td class="st">${r.status === 'assigned' ? '已接单' : '没人接'}</td>
+      <td>${r.acceptor ? esc((helper(r.acceptor) || {}).name || '') : '—'}</td></tr>`).join('')}</tbody></table>`;
+}
+
+// 明暗主题：浅色 → 深色 → 跟随系统 循环；选择存 localStorage，跟随系统时监听系统变化
+const THEME_LABEL = { light: '主题：浅色', dark: '主题：深色', auto: '主题：跟随系统' };
+let themeMode = 'auto';
+try { themeMode = localStorage.getItem('saig15-theme') || 'auto'; } catch (e) { /* 隐私模式 */ }
+if (!THEME_LABEL[themeMode]) themeMode = 'auto';
+function applyTheme() {
+  const dark = themeMode === 'dark' || (themeMode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('#btnTheme').textContent = THEME_LABEL[themeMode];
+}
+$('#btnTheme').onclick = () => {
+  themeMode = themeMode === 'light' ? 'dark' : (themeMode === 'dark' ? 'auto' : 'light');
+  try { localStorage.setItem('saig15-theme', themeMode); } catch (e) { /* 隐私模式 */ }
+  applyTheme();
+};
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (themeMode === 'auto') applyTheme(); });
+applyTheme();
+
+// 数据版本：自动留版 + 手动存档 + 查看 + 两步回滚
+let verOpen = null, restoreArm = null, restoreTimer = null;
+function renderVersions() {
+  const vs = S.versions || [];
+  $('#verTag').textContent = vs.length ? `共 ${vs.length} 版 · 最新 v${vs[0].n}` : '还没有快照';
+  if (!vs.length) { $('#verBd').innerHTML = '<div class="muted" style="padding:12px">还没有快照：发一条求助或点「留一版」就会生成。</div>'; return; }
+  $('#verBd').innerHTML = `<div class="verlist">${vs.map((v) => `<div class="ver" data-n="${v.n}">
+      <span class="vn">v${v.n}</span>
+      <span class="vt">${new Date(v.at).toLocaleString('zh-CN', { hour12: false }).slice(5, 16)}</span>
+      <span class="vl">${esc(v.label)}</span>
+      <span class="vm">${v.requests} 条求助 · ${v.assigned} 已接${v.batch ? ' · 含批量结果' : ''}</span>
+      <button class="btn sm" data-act="view" type="button">${verOpen === v.n ? '收起' : '查看'}</button>
+      <button class="btn sm ${restoreArm === v.n ? 'primary' : ''}" data-act="restore" type="button">${restoreArm === v.n ? '确认回滚？' : '回滚'}</button>
+    </div>`).join('')}</div><div id="verDetail"></div>`;
+  if (verOpen != null) renderVerDetail();
+}
+async function renderVerDetail() {
+  const box = $('#verDetail'); if (!box) return;
+  try {
+    const r = await api('POST', '/api/version/get', { n: verOpen });
+    const d = r.data;
+    box.innerHTML = `<div class="verdetail"><b>v${r.n} · ${esc(r.label)}</b> <span class="muted">（只读预览，回滚才会改动当前数据）</span>
+      <table><thead><tr><th>#</th><th>求助</th><th>送到</th><th>状态</th><th>轮数</th><th>接单</th></tr></thead>
+      <tbody>${(d.requests || []).map((q) => `<tr><td class="num">${esc(q.id)}</td><td>${esc(q.text)}</td><td>${esc(q.building)}</td>
+        <td>${q.status === 'assigned' ? '已接单' : (q.status === 'exhausted' ? '没人接' : '待派')}</td>
+        <td class="num">${(q.rounds || []).filter((x) => x.asked.length).length}</td>
+        <td>${q.acceptor ? esc(((d.helpers || []).find((h) => h.id === q.acceptor) || {}).name || '') : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+  } catch (e) { box.innerHTML = `<div class="verdetail muted">${esc(e.message)}</div>`; }
+}
+$('#btnVerSave').onclick = () => act(async () => {
+  const label = $('#verLabel').value.trim();
+  const r = await api('POST', '/api/version/save', { label: label || '手动存档' });
+  $('#verLabel').value = '';
+  await refresh(`已留版 v${r.saved}：${r.label}`);
+});
+$('#verBd').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-act]'); if (!btn) return;
+  const n = Number(btn.closest('.ver').dataset.n);
+  if (btn.dataset.act === 'view') { verOpen = verOpen === n ? null : n; renderVersions(); return; }
+  act(async () => {
+    if (restoreArm !== n) {
+      restoreArm = n; renderVersions();
+      clearTimeout(restoreTimer); restoreTimer = setTimeout(() => { restoreArm = null; renderVersions(); }, 3000);
+      return;
+    }
+    clearTimeout(restoreTimer); restoreArm = null;
+    await api('POST', '/api/version/restore', { n });
+    sel = null; runLines = []; verOpen = null;
+    await refresh(`已回滚到 v${n}（回滚前的状态也自动留了一版，可再滚回来）`);
+  });
+});
+
+function renderAll() {
+  if (!S) return;
+  renderHead(); renderReqs(); renderGrid(); renderCands(); renderBatch(); renderRunlog(); renderVersions();
+  const r = cur(); if (r) sel = r.id;
+}
+
+async function refresh(msg) {
+  S = await api('GET', '/api/state');
+  if (!S.requests.find((x) => x.id === sel)) sel = (S.requests[0] || {}).id || null;
+  renderAll(); if (msg) toast(msg);
+}
+
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch { /* 不支持 */ }
+    ta.remove(); return ok;
+  }
+}
+
+// 事件
+$('#reqs').addEventListener('click', (e) => { const el = e.target.closest('.req[data-id]'); if (el) { sel = el.dataset.id; runLines = []; renderReqs(); renderGrid(); renderCands(); renderRunlog(); } });
+$('#reqs').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const el = e.target.closest('.req[data-id]'); if (el) { sel = el.dataset.id; runLines = []; renderReqs(); renderGrid(); renderCands(); renderRunlog(); } } });
+function pickHelper(e) {
+  const tr = e.target.closest('tr[data-hid]'); if (!tr) return;
+  focusHelper = focusHelper === tr.dataset.hid ? null : tr.dataset.hid;
+  renderGrid();
+  const card = $('#cand-' + tr.dataset.hid);
+  if (card && !reduced) { card.scrollIntoView({ block: 'nearest' }); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); }
+}
+$('#roster tbody').addEventListener('click', pickHelper);
+$('#caps tbody').addEventListener('click', pickHelper);
+$('#roster tbody').addEventListener('keydown', (e) => { if (e.key === 'Enter') pickHelper(e); });
+$('#candFilters').addEventListener('click', (e) => { const b = e.target.closest('.chip[data-f]'); if (b) { candFilter = b.dataset.f; renderCands(); } });
+$('#tplChips').innerHTML = TPL.map((t, i) => `<button class="chip" data-i="${i}" type="button">${esc(t.label)}</button>`).join('');
+$('#tplChips').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip[data-i]'); if (!b) return;
+  const t = TPL[Number(b.dataset.i)];
+  $('#nText').value = t.text; $('#nBld').value = t.building; $('#nSlot').value = String(t.slot); $('#nType').value = t.type;
+  $('#nText').focus();
+});
+$('#btnNew').onclick = () => act(async () => {
+  const text = $('#nText').value.trim();
+  if (text.length < 2) throw new Error('先写一句求助内容（2~60 字）。');
+  const auto = $('#nAuto').checked;
+  const res = await api('POST', '/api/request', { text, building: $('#nBld').value, slot: Number($('#nSlot').value), type: $('#nType').value });
+  $('#nText').value = '';
+  sel = res.request.id; runLines = [];
+  await refresh(auto ? '' : `已加入队列：${res.request.id}，右侧看看要问哪几个豚豚`);
+  if (auto) await autoMatch(res.request.id);
+});
+$('#btnBatch').onclick = () => act(async () => {
+  const res = await api('POST', '/api/demo/batch');
+  runLines = [];
+  await refresh();
+  const b = res.batch;
+  toast(`10 条求助：${b.assigned}/10 有人接，平均 ${b.avgRounds} 轮（至多 ${b.maxRound} 轮）、单轮至多问 ${b.perRoundMax} 个`);
+  $('.batch').scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+});
+$('#batchBd').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+  sel = tr.dataset.id; runLines = []; renderReqs(); renderGrid(); renderCands(); renderRunlog();
+  $('.side').scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+});
+$('#btnCopy').onclick = () => act(async () => {
+  const r = await api('POST', '/api/report', {});
+  const ok = await copyText(r.text);
+  toast(ok ? '匹配记录已复制到剪贴板' : '复制失败，试试「导出 .txt」', !ok);
+});
+$('#btnExport').onclick = () => act(async () => {
+  const r = await api('POST', '/api/report', {});
+  const blob = new Blob([r.text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '匹配记录_' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('已导出匹配记录 .txt');
+});
+let resetArmed = false, resetTimer = null;
+$('#btnReset').onclick = () => act(async () => {
+  if (!resetArmed) {
+    resetArmed = true; $('#btnReset').textContent = '再点一次确认重置';
+    clearTimeout(resetTimer); resetTimer = setTimeout(() => { resetArmed = false; $('#btnReset').textContent = '重置演示'; }, 3000);
+    return;
+  }
+  clearTimeout(resetTimer); resetArmed = false; $('#btnReset').textContent = '重置演示';
+  await api('POST', '/api/reset');
+  sel = null; runLines = []; focusHelper = null; candFilter = 'all';
+  await refresh('已重置为初始演示数据（10 条待派求助）');
+});
+
+(async function init() {
+  try {
+    S = await api('GET', '/api/state');
+    $('#nBld').innerHTML = S.buildings.map((b) => `<option>${esc(b)}</option>`).join('');
+    $('#nSlot').innerHTML = S.slots.map((s, i) => `<option value="${i}">${esc(s)}</option>`).join('');
+    sel = (S.requests[0] || {}).id || null;
+    renderAll();
+    try { const h = await api('GET', '/api/health'); $('#modeBadge').innerHTML = `<i></i><span>${h.mode === 'online' ? '在线润色可用' : '本地规则'}</span>`; } catch { /* 徽标保持默认 */ }
+  } catch (e) {
+    $('#lede').textContent = '连不上服务';
+    toast('连不上服务：' + e.message + '（确认 node server.mjs 已启动）', true);
+  }
+})();
+</script>
+</body>
+</html>

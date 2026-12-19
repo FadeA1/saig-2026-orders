@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文化活动策划和报名助手 · 输入主题出策划案 / 海报 / 报名 / 小结</title>
+<style>
+:root{
+  --wall:#ccd2d6; --paper:#fbf5e8; --paper2:#f4ecd9; --ink:#1c1916; --ink2:#4f473d; --ink3:#665c50;
+  --line:#d3c5ab; --line2:#b9a98c; --red:#b23a2f; --red-deep:#8a2a20; --green:#2f5545; --green-deep:#224034; --amber:#8a5a12;
+  --serif:"Songti SC","STSong","SimSun","Noto Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--wall);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+.sheet{max-width:1180px;margin:0 auto;display:flex;align-items:flex-start;background:var(--paper);min-height:100vh}
+
+/* 左侧竖脊：主办方竖排 */
+.spine{width:92px;flex:none;background:var(--ink);color:var(--paper);align-self:stretch;display:flex;flex-direction:column;align-items:center;padding:34px 0 22px;position:sticky;top:0;height:100vh}
+.spine .org{writing-mode:vertical-rl;text-orientation:upright;font:600 19px/1.75 var(--serif);letter-spacing:.32em}
+.spine .rule{width:1px;flex:1;background:rgba(251,245,232,.35);margin:22px 0}
+.spine .no{font:700 15px/1 var(--mono);letter-spacing:.12em}
+.spine .seal{margin-top:14px;width:34px;height:34px;border:2px solid var(--red);color:#e8b4ac;display:flex;align-items:center;justify-content:center;font:700 15px/1 var(--serif)}
+
+.col{flex:1;min-width:0;padding:26px 34px 70px}
+
+/* 顶栏 */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.top h1{margin:0;font:700 21px/1.3 var(--serif);letter-spacing:.06em}
+.topmid{flex:1;min-width:220px}
+#statusline{font-size:13px;color:var(--ink2);line-height:1.5}
+.mode{display:inline-block;margin-left:6px;padding:0 8px;border:1px solid var(--line2);border-radius:2px;font:600 11px/1.7 var(--mono);color:var(--ink2)}
+.primary{background:var(--red);color:#fff8f0;border:1px solid var(--red-deep);padding:9px 22px;border-radius:2px;font-weight:700;letter-spacing:.03em}
+.primary:hover{background:var(--red-deep)}
+.ghost{background:transparent;border:1px solid var(--line2);padding:6px 14px;border-radius:2px;color:var(--ink);font-size:13px}
+.ghost:hover{border-color:var(--ink);background:var(--paper2)}
+.ghost.sm{padding:3px 9px;font-size:12px}
+
+/* 主舞台：节目单封面 */
+.bill{padding:26px 0 6px;position:relative}
+.bill .band{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 26px}
+.bill .date{font:700 132px/0.86 var(--mono);letter-spacing:-.045em}
+.bill .when{padding-bottom:8px}
+.bill .week{font:700 34px/1.1 var(--serif);color:var(--red)}
+.bill .time{font:600 21px/1.5 var(--mono);margin-top:4px}
+.bill .fee{font-size:12px;color:var(--ink2);margin-top:4px}
+.bill .eyebrow{font:700 12px/1 var(--mono);letter-spacing:.2em;color:var(--red);margin-bottom:12px}
+.bill h2{margin:22px 0 2px;font:700 clamp(40px,6vw,72px)/1.12 var(--serif);letter-spacing:.04em}
+.bill .l2{margin:2px 0 0;font:700 clamp(24px,3.2vw,38px)/1.25 var(--serif);color:var(--red);letter-spacing:.03em}
+.bill .sub{margin:14px 0 0;font-size:16px;line-height:1.7;max-width:56ch;color:var(--ink2)}
+.bill .placebar{display:flex;gap:14px;align-items:baseline;margin-top:20px;background:var(--ink);color:var(--paper);padding:12px 18px}
+.bill .placebar .k{font:700 11px/1 var(--mono);letter-spacing:.18em;color:#cfc3ac;flex:none}
+.bill .placebar .v{font:600 17px/1.5 var(--serif)}
+.bill .placebar .meet{margin-left:auto;font-size:12px;color:#cfc3ac;text-align:right}
+
+/* 主题输入条 */
+.topic{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.topic label{font-size:12px;color:var(--ink3);flex:none}
+.topic input{flex:1;min-width:160px;max-width:280px;padding:7px 11px;border:1px solid var(--line2);border-radius:2px;background:#fffdf6}
+.topic input::placeholder{color:#6a6155;opacity:1}
+.chip{background:var(--paper2);border:1px solid var(--line2);border-radius:2px;padding:3px 11px;font-size:12px;color:var(--ink)}
+.chip:hover{border-color:var(--red);color:var(--red-deep)}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* 策划案五项 */
+.plan{margin-top:26px;border-top:2px solid var(--ink)}
+.prow{display:grid;grid-template-columns:76px 1fr;gap:0 18px;border-bottom:1px solid var(--line);padding:14px 0}
+.rk{font:700 20px/1.2 var(--serif);writing-mode:vertical-rl;letter-spacing:.18em;color:var(--red);align-self:start;justify-self:center;padding-top:2px}
+.rv{min-width:0}
+.rv .lead{font-size:15px;line-height:1.7}
+.rv .lead b{font-weight:700}
+.subh{font:700 11px/1 var(--mono);letter-spacing:.16em;color:var(--ink3);margin:10px 0 4px}
+.kv{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px}
+.kv span b{font-family:var(--mono);font-weight:700}
+table.tb{width:100%;border-collapse:collapse;font-size:13px}
+table.tb th{text-align:left;font:700 11px/1.4 var(--mono);letter-spacing:.08em;color:var(--ink3);border-bottom:1px solid var(--line2);padding:5px 6px}
+table.tb td{border-bottom:1px dotted var(--line2);padding:5px 6px;vertical-align:top}
+table.tb td.n,table.tb th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.total{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin-top:8px}
+.total .big{font:700 30px/1 var(--mono)}
+.total .big small{font:400 12px var(--sans);color:var(--ink3);margin-left:4px}
+.people{display:flex;flex-wrap:wrap;gap:8px}
+.person{border:1px solid var(--line2);background:var(--paper2);padding:6px 12px;font-size:13px;border-radius:2px}
+.person b{font-weight:700}
+.person i{font-style:normal;color:var(--ink3);font-size:12px;margin-left:6px}
+
+/* 节目单（流程） */
+.sched{margin-top:26px;display:grid;grid-template-columns:1fr 300px;gap:26px;align-items:start}
+.sched h3{margin:0 0 8px;font:700 17px/1.3 var(--serif);letter-spacing:.06em}
+.srow{display:grid;grid-template-columns:70px 1fr 150px;gap:0 14px;border-top:1px dotted var(--line2);padding:8px 0;font-size:14px;align-items:baseline}
+.srow:last-child{border-bottom:1px dotted var(--line2)}
+.srow .t{font:700 15px/1.4 var(--mono)}
+.srow .w{line-height:1.55}
+.srow .who{font-size:12px;color:var(--ink3);text-align:right}
+.promo{background:var(--paper2);border:1px solid var(--line);padding:16px 18px}
+.promo h3{margin:0 0 6px}
+.promo .sl{font:700 20px/1.4 var(--serif);color:var(--red-deep)}
+.promo p{margin:8px 0 0;font-size:14px;line-height:1.7}
+.promo .short{margin-top:10px;font-size:13px;color:var(--ink2);border-top:1px dashed var(--line2);padding-top:8px}
+.promo .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* 报名 */
+.sign{margin-top:30px;background:var(--paper);border:1.5px solid var(--ink);padding:0 0 2px}
+.sign .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;background:var(--ink);color:var(--paper);padding:10px 18px}
+.sign .hd h3{margin:0;font:700 19px/1.3 var(--serif);letter-spacing:.08em}
+.sign .hd .seat{margin-left:auto;font:700 15px/1.4 var(--mono)}
+.sign .hd .seat b{font-size:22px;color:#f2c9c2}
+.sign .bd{padding:16px 18px 14px;display:grid;grid-template-columns:1fr 1fr;gap:16px 26px}
+.sign .bd .full{grid-column:1 / -1}
+.frow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:3px;flex:1;min-width:150px}
+.fld label{font-size:12px;color:var(--ink3)}
+.fld input,.fld select{padding:8px 10px;border:1px solid var(--line2);border-radius:2px;background:#fffdf6;font-size:14px}
+.fld input:focus,.fld select:focus,.topic input:focus{outline:2px solid var(--green);outline-offset:-1px}
+.purpose{font-size:12px;line-height:1.65;color:var(--ink2);background:var(--paper2);border-left:3px solid var(--green);padding:8px 12px}
+.purpose b{color:var(--green-deep)}
+.btn-ok{background:var(--green-deep);color:#f2f5ef;border:1px solid var(--green-deep);padding:8px 22px;border-radius:2px;font-weight:700}
+.btn-ok:hover{background:var(--green)}
+.sesspick{display:flex;flex-wrap:wrap;gap:6px}
+.sesspick label{display:flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:2px;padding:5px 11px;font-size:13px;cursor:pointer;background:#fffdf6}
+.sesspick label.on{border-color:var(--red);background:var(--paper2);font-weight:700}
+.sesspick input{display:none}
+
+/* 名单 / 提醒 */
+.recs{margin-top:26px;display:grid;grid-template-columns:1.35fr 1fr;gap:26px;align-items:start}
+.box{min-width:0}
+.boxhd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+.boxhd h3{margin:0;font:700 17px/1.3 var(--serif);letter-spacing:.06em}
+.boxhd .n{font-size:12px;color:var(--ink3)}
+.boxhd .sp{flex:1}
+.roster{width:100%;border-collapse:collapse;font-size:13px}
+.roster th{text-align:left;font:700 11px/1.4 var(--mono);letter-spacing:.08em;color:var(--ink3);border-bottom:1.5px solid var(--ink);padding:6px 5px;white-space:nowrap}
+.roster td{border-bottom:1px dotted var(--line2);padding:7px 5px;vertical-align:middle}
+.roster .id{font:600 12px var(--mono);color:var(--ink3)}
+.roster .nm{font-weight:700}
+.roster .ct{font-family:var(--mono);font-size:12px}
+.roster th.ct{font-family:var(--sans);font-size:11px}
+.st{display:inline-block;font-size:11px;padding:0 7px;border-radius:2px;border:1px solid var(--line2);white-space:nowrap}
+.st.signed{color:var(--ink2)}
+.st.reminded{color:var(--amber);border-color:var(--amber)}
+.st.attended{color:var(--green-deep);border-color:var(--green);font-weight:700}
+.st.cancelled{color:var(--ink3);text-decoration:line-through}
+.acts{display:flex;gap:4px;flex-wrap:wrap}
+.acts button{border:1px solid var(--line2);background:none;border-radius:2px;padding:1px 7px;font-size:11px}
+.acts button:hover{border-color:var(--ink)}
+.acts button.go{border-color:var(--green);color:var(--green-deep)}
+.rems{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto}
+.rems li{border-bottom:1px dotted var(--line2);padding:8px 0;font-size:13px}
+.rems .rh{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.rems .rk2{font:700 11px/1.6 var(--mono);letter-spacing:.06em;padding:0 6px;border-radius:2px;border:1px solid var(--line2);color:var(--ink2)}
+.rems .rk2.before{border-color:var(--red);color:var(--red-deep)}
+.rems .rt{margin-top:3px;line-height:1.6;color:var(--ink2);word-break:break-word}
+.rems .rm{font-size:11px;color:var(--ink3);margin-top:3px}
+.empty{font-size:13px;color:var(--ink3);padding:8px 0}
+.note{font-size:12px;color:var(--ink3);line-height:1.6;margin-top:6px}
+
+/* 海报 + 小结 */
+.tail{margin-top:28px;display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
+.pbox{border:1px solid var(--line2);background:var(--paper2);padding:10px}
+.pbox .pv{width:100%;overflow:hidden;background:var(--paper)}
+.pbox .pv svg{width:100%;height:auto;display:block}
+.pspec{margin-top:8px;font:600 12px/1.7 var(--mono);color:var(--ink2)}
+.pbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sumcard{border:1.5px solid var(--ink);padding:16px 18px}
+.sumcard h3{margin:0 0 2px;font:700 19px/1.35 var(--serif)}
+.sumcard .meta{font-size:12px;color:var(--ink3);margin-bottom:10px}
+.sumgrid{display:flex;flex-wrap:wrap;gap:8px 26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:10px}
+.sumgrid div{font-size:12px;color:var(--ink3)}
+.sumgrid div b{display:block;font:700 24px/1.2 var(--mono);color:var(--ink)}
+.sumcard ul{margin:4px 0 10px;padding-left:18px;font-size:13px;line-height:1.75}
+.sumcard h4{margin:10px 0 2px;font:700 12px/1.4 var(--mono);letter-spacing:.1em;color:var(--red)}
+.loglist{list-style:none;margin:14px 0 0;padding:0;font-size:12px;color:var(--ink3)}
+.loglist li{padding:3px 0;border-bottom:1px dotted var(--line2)}
+.loglist b{color:var(--ink2);font-weight:600}
+.foot{margin-top:30px;border-top:2px solid var(--ink);padding-top:12px;font-size:12px;color:var(--ink2);line-height:1.8}
+.foot b{color:var(--ink)}
+.foot a{color:var(--red-deep);text-underline-offset:3px;font-weight:600}
+
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--ink);color:var(--paper);padding:9px 18px;border-radius:2px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:88vw;text-align:center;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:var(--red-deep)}
+
+@media (max-width:900px){
+  .sched,.recs,.tail{grid-template-columns:1fr}
+  .sign .bd{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .sheet{flex-direction:column}
+  .spine{width:100%;height:auto;position:static;flex-direction:row;align-items:center;gap:12px;padding:10px 16px}
+  .spine .org{writing-mode:horizontal-tb;letter-spacing:.12em;font-size:14px}
+  .spine .rule{width:auto;height:1px;flex:1;margin:0}
+  .spine .seal{margin-top:0;width:26px;height:26px;font-size:12px}
+  .col{padding:18px 14px 50px}
+  .bill .date{font-size:92px}
+  .bill .week{font-size:26px}
+  .bill .placebar{flex-wrap:wrap;gap:4px 12px}
+  .bill .placebar .meet{margin-left:0;text-align:left;width:100%}
+  .prow{grid-template-columns:44px 1fr;gap:0 10px}
+  .rk{writing-mode:horizontal-tb;font-size:16px;letter-spacing:.06em;padding-top:2px}
+  .srow{grid-template-columns:58px 1fr}
+  .srow .who{grid-column:2;text-align:left}
+  .roster .ct{display:none}
+  .top .primary{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <aside class="spine" aria-hidden="true">
+    <div class="org">江岸区文化馆 · 老街慢行社</div>
+    <div class="rule"></div>
+    <div class="no">NO.24</div>
+    <div class="seal">活</div>
+  </aside>
+
+  <div class="col">
+    <header class="top">
+      <div>
+        <h1>文化活动策划和报名助手</h1>
+      </div>
+      <div class="topmid">
+        <div id="statusline">正在载入活动…</div>
+        <span class="mode" id="modeTxt">模板模式</span>
+      </div>
+      <div>
+        <button class="primary" id="btnMain">复制报名表</button>
+      </div>
+    </header>
+
+    <!-- 主舞台：节目单封面 -->
+    <section class="bill" id="bill">
+      <div class="eyebrow" id="billKind">摄影漫步 · 免费 · 限额 20 人</div>
+      <div class="band">
+        <div class="date" id="dateBig">12.26</div>
+        <div class="when">
+          <div class="week" id="weekTxt">周六</div>
+          <div class="time" id="timeTxt">14:00–16:30</div>
+          <div class="fee" id="feeTxt">2026 年 · 江岸区 · 老汉口街区</div>
+        </div>
+      </div>
+      <h2 id="billTitle">老街的窗</h2>
+      <p class="l2" id="billL2">江岸冬日摄影漫步</p>
+      <p class="sub" id="billSub"></p>
+      <div class="placebar"><span class="k">地点</span><span class="v" id="placeTxt"></span><span class="meet" id="meetTxt"></span></div>
+      <div class="topic">
+        <label for="themeInput">换主题</label>
+        <input id="themeInput" type="text" maxlength="20" placeholder="写一个活动主题，比如「老街灯谜会」" autocomplete="off">
+        <button class="ghost" id="btnTheme">出策划案</button>
+        <div class="chips" id="themeChips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      </div>
+    </section>
+
+    <!-- 策划案五项 -->
+    <section class="plan" id="plan">
+      <div class="prow"><div class="rk">时间</div><div class="rv" id="pTime"></div></div>
+      <div class="prow"><div class="rk">地点</div><div class="rv" id="pPlace"></div></div>
+      <div class="prow"><div class="rk">人员</div><div class="rv" id="pStaff"></div></div>
+      <div class="prow"><div class="rk">物料</div><div class="rv" id="pMat"></div></div>
+      <div class="prow"><div class="rk">预算</div><div class="rv" id="pBudget"></div></div>
+    </section>
+
+    <!-- 流程（节目单）+ 宣传文案 -->
+    <section class="sched">
+      <div>
+        <h3>流程 · 节目单</h3>
+        <div id="sched"></div>
+      </div>
+      <div class="promo">
+        <h3>宣传文案</h3>
+        <div class="sl" id="promoSlogan"></div>
+        <p id="promoBody"></p>
+        <div class="short" id="promoShort"></div>
+        <div class="row">
+          <button class="ghost sm" id="btnCopyPromo">复制宣传文案</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 报名 -->
+    <section class="sign" id="sign">
+      <div class="hd">
+        <h3>报名表</h3>
+        <span style="font-size:12px;color:#cfc3ac" id="signHint">只收称呼、联系方式、场次三项</span>
+        <span class="seat" id="seatTxt"></span>
+      </div>
+      <div class="bd">
+        <div class="full">
+          <div class="purpose" id="purposeTxt"></div>
+        </div>
+        <div class="full">
+          <div class="frow">
+            <div class="fld" style="max-width:180px"><label for="formName">称呼</label><input id="formName" type="text" maxlength="12" placeholder="怎么称呼你" autocomplete="off"></div>
+            <div class="fld" style="max-width:280px"><label for="formContact">联系方式（手机号或邮箱）</label><input id="formContact" type="text" maxlength="60" placeholder="13800000000" autocomplete="off"></div>
+            <div class="fld" style="flex:none"><label>&nbsp;</label><button class="btn-ok" id="btnSignup">报名这一场</button></div>
+          </div>
+          <div class="subh">选场次（<span id="sessHint">名额分场，报满为止</span>）</div>
+          <div class="sesspick" id="sessPick"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 名单 / 提醒 -->
+    <section class="recs">
+      <div class="box">
+        <div class="boxhd">
+          <h3>报名名单</h3>
+          <span class="n" id="rosterN"></span>
+          <span class="sp"></span>
+          <button class="ghost sm" id="btnRemindAll">给未到场的发提醒</button>
+          <button class="ghost sm" id="btnCsv">导出名单 CSV（脱敏）</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="roster" id="roster">
+            <thead><tr><th>编号</th><th>称呼</th><th>场次</th><th class="ct">联系方式</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="rosterBody"></tbody>
+          </table>
+        </div>
+        <div class="note" id="maskNote"></div>
+      </div>
+      <div class="box">
+        <div class="boxhd">
+          <h3>提醒记录</h3>
+          <span class="n" id="remN"></span>
+        </div>
+        <ul class="rems" id="remList"></ul>
+        <div class="note">报名成功即生成一条确认；点「给未到场的发提醒」发出活动前提醒，每人可下载一份 .ics 日历。</div>
+      </div>
+    </section>
+
+    <!-- 海报 + 小结 -->
+    <section class="tail">
+      <div>
+        <div class="boxhd"><h3>活动海报</h3><span class="n" id="posterAudit"></span></div>
+        <div class="pbox">
+          <div class="pv" id="posterBox"></div>
+          <div class="pspec" id="posterSpec"></div>
+          <div class="pbtns">
+            <button class="ghost sm" id="btnSvg1">下载 SVG 1x</button>
+            <button class="ghost sm" id="btnSvg2">2x 高清</button>
+            <button class="ghost sm" id="btnSvg3">3x 印刷</button>
+          </div>
+          <div class="note">矢量海报：宋体标题 + 等宽日期，左下角标「AI 生成」。</div>
+        </div>
+      </div>
+      <div>
+        <div class="boxhd"><h3>活动后小结</h3><span class="n" id="sumN"></span><span class="sp"></span><button class="ghost sm" id="btnSummary">生成一页小结</button></div>
+        <div id="sumBox"></div>
+        <ul class="loglist" id="logList"></ul>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <b>红线：报名信息只用于本活动。</b>报名表只收称呼、联系方式、场次三项；页面固定用途声明；名单页与导出的 CSV 联系方式均脱敏（中间四位打星）；没有二次推送入口，也不向第三方提供。<br>
+      海报为纯矢量 SVG，图上角标「AI 生成」；策划案、文案、预算均由本地模板按主题生成，模板模式不调在线模型。<br>
+      源代码（前端 / 后端 / 测试 / 文档，解压即用）：<a href="saig-24-culture-event-source.zip" download>下载源码包 saig-24-culture-event-source.zip</a>
+    </footer>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = null, session = 's1', busy = false, posterScale = 1;
+
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'on' + (err ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, 2600);
+}
+async function api(path, body) {
+  const r = await fetch(path, { method: body === undefined ? 'GET' : 'POST', headers: body === undefined ? {} : { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  let j = null; try { j = await r.json(); } catch (e) { /* 非 JSON */ }
+  if (!r.ok) throw new Error((j && j.error) || ('请求失败 ' + r.status));
+  return j;
+}
+const STATUS = { signed: '已报名', reminded: '已提醒', attended: '已到场', cancelled: '已取消' };
+const yuan = (n) => '¥' + Number(n).toLocaleString('zh-CN');
+
+function renderTop() {
+  $('#statusline').textContent = '今天 ' + S.today + ' · 已报名 ' + S.activeTotal + ' / ' + S.plan.capacity + ' 人 · 提醒 ' + S.reminderTotal + ' 条 · 预算 ' + yuan(S.plan.budget.total);
+}
+
+function renderBill() {
+  const p = S.plan;
+  $('#billKind').textContent = p.kind + ' · ' + p.fee.split('（')[0] + ' · 限额 ' + p.capacity + ' 人';
+  $('#dateBig').textContent = p.dateShort;
+  $('#weekTxt').textContent = p.week;
+  $('#timeTxt').textContent = p.timeLabel;
+  $('#feeTxt').textContent = p.date.slice(0, 4) + ' 年 · ' + S.site;
+  $('#billTitle').textContent = p.posterL1;
+  $('#billL2').textContent = p.posterL2;
+  $('#billSub').textContent = p.sub;
+  $('#placeTxt').textContent = p.place;
+  $('#meetTxt').textContent = '集合：' + p.meet;
+  $('#themeChips').innerHTML = S.themes.map((t) => '<button class="chip' + (t.id === S.theme ? ' on' : '') + '" data-theme="' + t.id + '">' + esc(t.kind) + '</button>').join('');
+  $('#themeInput').value = S.builtin ? '' : S.theme;
+  $('#themeInput').placeholder = S.builtin ? '写一个活动主题，比如「老街灯谜会」' : '当前为自定主题，可改成别的';
+}
+
+function renderPlan() {
+  const p = S.plan;
+  $('#pTime').innerHTML = '<div class="lead"><b>' + esc(p.date + '（' + p.week + '）' + p.timeLabel) + '</b> · ' + esc(p.kind) + ' · ' + esc(p.fee) + '</div>' +
+    '<div class="kv"><span>集合 <b>' + esc(p.start) + '</b> 前 15 分钟</span><span>净时长 <b>' + esc(p.start + '–' + p.end) + '</b></span><span>场次 <b>' + p.sessions.length + '</b> 场</span><span>限额 <b>' + p.capacity + '</b> 人</span></div>' +
+    '<div class="subh">活动目标</div><div class="lead">' + esc(p.goal) + '</div>' +
+    '<div class="subh">适合谁来</div><div class="lead">' + esc(p.audience) + '</div>';
+  $('#pPlace').innerHTML = '<div class="lead"><b>' + esc(p.place) + '</b></div>' +
+    '<div class="kv"><span>集合 <b>' + esc(p.meet) + '</b></span></div>' +
+    '<div class="subh">场次与名额</div>' +
+    '<table class="tb"><thead><tr><th>场次</th><th>路线 / 位置</th><th class="n">名额</th><th class="n">已报</th><th class="n">余位</th></tr></thead><tbody>' +
+    p.sessions.map((s) => '<tr><td>' + esc(s.label) + '</td><td>' + esc(s.note) + '</td><td class="n">' + s.seats + '</td><td class="n">' + s.taken + '</td><td class="n">' + s.left + '</td></tr>').join('') +
+    '</tbody></table>';
+  $('#pStaff').innerHTML = '<div class="people">' + p.staff.map((s) => '<span class="person"><b>' + esc(s.role) + ' × ' + s.count + '</b><i>' + esc(s.note) + '</i></span>').join('') + '</div>' +
+    '<div class="subh">合计</div><div class="kv"><span>工作人员与嘉宾共 <b>' + p.staffCount + '</b> 人</span><span>志愿者 <b>' + p.staff.filter((s) => /志愿者/.test(s.role + s.note)).reduce((n, s) => n + s.count, 0) + '</b> 名</span><span>对外限额 <b>' + p.capacity + '</b> 人</span></div>';
+  $('#pMat').innerHTML = '<table class="tb"><thead><tr><th>物料</th><th>规格</th><th class="n">数量</th><th class="n">单价</th><th class="n">小计</th></tr></thead><tbody>' +
+    p.materials.map((m) => '<tr><td>' + esc(m.item) + '</td><td>' + esc(m.spec) + '</td><td class="n">' + m.qty + ' ' + esc(m.unit) + '</td><td class="n">' + yuan(m.price) + '</td><td class="n">' + yuan(m.sum) + '</td></tr>').join('') +
+    '</tbody></table><div class="total"><span class="big">' + yuan(p.materialsTotal) + '<small>物料小计 · ' + p.materials.length + ' 项</small></span></div>';
+  $('#pBudget').innerHTML = '<table class="tb"><thead><tr><th>科目</th><th class="n">金额</th><th>说明</th></tr></thead><tbody>' +
+    p.budget.lines.map((b) => '<tr><td>' + esc(b.name) + '</td><td class="n">' + yuan(b.amount) + '</td><td>' + esc(b.note) + '</td></tr>').join('') +
+    '<tr><td><b>物料</b></td><td class="n">' + yuan(p.materialsTotal) + '</td><td>见上表</td></tr>' +
+    '</tbody></table>' +
+    '<div class="total"><span class="big">' + yuan(p.budget.total) + '<small>总预算</small></span><span class="lead">物料 ' + yuan(p.materialsTotal) + ' + 其他 ' + yuan(p.budget.otherTotal) + ' · 人均约 <b>' + yuan(p.budget.perHead) + '</b>（按 ' + p.capacity + ' 人计）</span></div>';
+}
+
+function renderSched() {
+  const p = S.plan;
+  $('#sched').innerHTML = p.schedule.map((r) => '<div class="srow"><span class="t">' + esc(r.t) + '</span><span class="w">' + esc(r.what) + '</span><span class="who">' + esc(r.who) + '</span></div>').join('');
+  $('#promoSlogan').textContent = p.promo.slogan;
+  $('#promoBody').textContent = p.promo.body;
+  $('#promoShort').textContent = '短文案：' + p.promo.short;
+}
+
+function renderSign() {
+  const p = S.plan;
+  $('#seatTxt').innerHTML = '余位 <b>' + p.left + '</b> / ' + p.capacity + ' 人';
+  $('#purposeTxt').innerHTML = '<b>用途声明：</b>' + esc(S.purpose);
+  const keep = p.sessions.some((s) => s.id === session) ? session : p.sessions[0].id;
+  session = keep;
+  $('#sessPick').innerHTML = p.sessions.map((s) => '<label class="' + (s.id === seedSess() ? 'on' : '') + '" data-sess="' + s.id + '"><input type="radio" name="sess" value="' + s.id + '"' + (s.id === seedSess() ? ' checked' : '') + '>' + esc(s.label) + (s.left <= 0 ? '（满）' : '（余 ' + s.left + '）') + '</label>').join('');
+  $('#sessHint').textContent = '每场 ' + p.sessions.map((s) => s.seats).join(' / ') + ' 人，报满为止';
+}
+function seedSess() { return session; }
+
+function renderRoster() {
+  const rows = S.signups.slice().reverse();
+  $('#rosterN').textContent = '共 ' + S.signupTotal + ' 条 · 有效 ' + S.activeTotal + ' 条 · 到场 ' + S.attended + ' 人';
+  $('#maskNote').textContent = S.maskNote;
+  if (!rows.length) { $('#rosterBody').innerHTML = '<tr><td colspan="6" class="empty">还没有人报名。填上面的表，现场报一位试试。</td></tr>'; return; }
+  const seOf = (id) => { const s = S.plan.sessions.find((x) => x.id === id); return s ? s.label : id; };
+  $('#rosterBody').innerHTML = rows.map((r) => '<tr>' +
+    '<td class="id">' + esc(r.id) + '</td>' +
+    '<td><span class="nm">' + esc(r.name) + '</span></td>' +
+    '<td>' + esc(seOf(r.session)) + '</td>' +
+    '<td class="ct">' + esc(r.contact) + '</td>' +
+    '<td><span class="st ' + esc(r.status) + '">' + esc(STATUS[r.status] || r.status) + '</span></td>' +
+    '<td><div class="acts">' +
+    (r.status !== 'attended' && r.status !== 'cancelled' ? '<button class="go" data-act="attend" data-id="' + r.id + '">签到</button><button data-act="remind" data-id="' + r.id + '">提醒</button>' : '') +
+    (r.status !== 'cancelled' ? '<button data-act="cancel" data-id="' + r.id + '">取消</button>' : '') +
+    '<button data-act="ics" data-id="' + r.id + '">ics</button>' +
+    '</div></td></tr>').join('');
+}
+
+function renderRems() {
+  const list = S.reminders || [];
+  $('#remN').textContent = '共 ' + S.reminderTotal + ' 条（最近 40 条滚动可见）';
+  if (!list.length) { $('#remList').innerHTML = '<li class="empty">还没有提醒。报名成功会自动生成一条确认。</li>'; return; }
+  $('#remList').innerHTML = list.map((m) => '<li><div class="rh"><span class="rk2 ' + esc(m.kind) + '">' + (m.kind === 'before' ? '活动前提醒' : '报名确认') + '</span><b>' + esc(m.to) + '</b><span style="font-size:11px;color:var(--ink3)">' + esc(m.id) + ' · ' + esc(m.status) + '</span></div>' +
+    '<div class="rt">' + esc(m.text) + '</div><div class="rm">' + esc((m.at || '').replace('T', ' ').slice(0, 19)) + ' · ' + esc(m.by) + '</div></li>').join('');
+}
+
+function renderPoster() {
+  const po = S.poster;
+  $('#posterBox').innerHTML = po.svg;
+  const sp = po.spec;
+  $('#posterSpec').textContent = sp.w + ' × ' + sp.h + ' px（' + sp.ratio + '）· ' + sp.wMm + ' × ' + sp.hMm + ' mm · ' + sp.format + ' · 主题 ' + sp.theme_name;
+  $('#posterAudit').textContent = po.audit.ok ? '海报体检通过：尺寸 / 文案 / AI 标识 / 无外链 全过' : '海报体检：' + po.audit.errs.join('；');
+  $('#posterAudit').style.color = po.audit.ok ? 'var(--green-deep)' : 'var(--red-deep)';
+  const s = $('#posterBox svg'); if (s) { s.removeAttribute('width'); s.removeAttribute('height'); }
+}
+
+function renderSummary() {
+  const sm = S.summary;
+  if (!sm) {
+    $('#sumN').textContent = '还没生成';
+    $('#sumBox').innerHTML = '<div class="sumcard"><h3>活动后一页小结</h3><div class="meta">点右上角「生成一页小结」：自动汇总报名、到场、预算、提醒，给出做得好的、下次改进、下期沿用。</div><div class="empty">也可以先点几条「签到」，小结里到场率会跟着变。</div></div>';
+    return;
+  }
+  $('#sumN').textContent = '生成于 ' + String(sm.at).replace('T', ' ').slice(0, 19);
+  $('#sumBox').innerHTML = '<div class="sumcard"><h3>' + esc(sm.title) + '</h3><div class="meta">' + esc(sm.event.date + '（' + sm.event.week + '）' + sm.event.time + ' · ' + sm.event.place) + ' · ' + esc(sm.at.slice(0, 10) === S.today ? '活动前预生成' : '活动后生成') + '</div>' +
+    '<div class="sumgrid"><div><b>' + sm.stats.signed + '</b>报名（人）</div><div><b>' + sm.stats.attended + '</b>到场（人）</div><div><b>' + sm.stats.rate + '%</b>到场率</div><div><b>' + yuan(sm.budget.total) + '</b>总预算</div></div>' +
+    '<h4>做得好的</h4><ul>' + sm.highlights.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+    '<h4>下次改进</h4><ul>' + sm.issues.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+    '<h4>下期沿用</h4><ul>' + sm.next.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+    '<div class="pbtns"><button class="ghost sm" id="btnCopySum">复制一页小结</button></div>' +
+    '<div class="note">' + esc(sm.aigc) + ' · ' + esc(sm.by) + '</div></div>';
+  const b = $('#btnCopySum'); if (b) b.addEventListener('click', () => copyText(sm.text, '一页小结已复制（含时间 / 操作人 / 状态）'));
+}
+
+function renderLog() {
+  const l = S.log || [];
+  $('#logList').innerHTML = l.length ? l.map((x) => '<li><b>' + esc(x.act) + '</b> · ' + esc(x.detail) + ' · ' + esc((x.at || '').replace('T', ' ').slice(0, 19)) + ' · ' + esc(x.by) + '</li>').join('') : '';
+  const a = $('#posterAudit'); if (a) a.title = '海报体检：' + (S.poster.audit.ok ? '通过' : S.poster.audit.errs.join('；'));
+}
+
+function renderAll() {
+  renderTop(); renderBill(); renderPlan(); renderSched(); renderSign(); renderRoster(); renderRems(); renderPoster(); renderSummary(); renderLog();
+}
+
+/* ---------------- 动作 ---------------- */
+async function setTheme(name) {
+  if (busy) return;
+  busy = true; $('#btnTheme').disabled = true;
+  try {
+    const r = await api('/api/theme', { name });
+    S = r.state; session = S.plan.sessions[0].id;
+    renderAll();
+    toast(r.unchanged ? '还是这个主题' : ('已按「' + S.plan.name + '」出策划案、宣传文案与海报'));
+  } catch (e) { toast(e.message || '出错了', true); }
+  finally { busy = false; $('#btnTheme').disabled = false; }
+}
+
+async function doSignup() {
+  const name = $('#formName').value.trim(), contact = $('#formContact').value.trim();
+  if (!name) { toast('先写一个称呼', true); $('#formName').focus(); return; }
+  if (!contact) { toast('留一个联系方式（手机号或邮箱）', true); $('#formContact').focus(); return; }
+  if (busy) return;
+  busy = true; $('#btnSignup').disabled = true; $('#btnSignup').textContent = '在报…';
+  try {
+    const r = await api('/api/signup', { name, contact, session });
+    S = r.state; $('#formName').value = ''; $('#formContact').value = '';
+    renderAll();
+    toast('报名成功：' + r.row.id + ' ' + r.row.name + ' · ' + r.row.contact + ' · 确认提醒已生成');
+  } catch (e) { toast(e.message || '出错了', true); }
+  finally { busy = false; $('#btnSignup').disabled = false; $('#btnSignup').textContent = '报名这一场'; }
+}
+
+async function doAct(act, id) {
+  if (busy) return;
+  busy = true;
+  try {
+    if (act === 'attend') { const r = await api('/api/attend', { id }); S = r.state; renderAll(); toast(r.unchanged ? '已经签过到了' : (r.row.name + ' 已签到到场')); }
+    else if (act === 'cancel') { const r = await api('/api/cancel', { id }); S = r.state; renderAll(); toast(r.unchanged ? '这条已经取消了' : (r.row.name + ' 已取消报名，名额已释放')); }
+    else if (act === 'remind') {
+      const r = await api('/api/remind', { id }); S = r.state; renderAll();
+      const m = r.reminders[0];
+      saveBlob('ics', 'saig24-' + id + '.ics', m.ics, 'text/calendar;charset=utf-8');
+      toast('已给 ' + m.to + ' 发出提醒，并下载 .ics 日历');
+    }
+    else if (act === 'ics') {
+      const r = await api('/api/ics', { id });
+      saveBlob('ics', 'saig24-' + id + '.ics', r.text, 'text/calendar;charset=utf-8');
+      toast(r.name + ' 的 .ics 日历已下载');
+    }
+  } catch (e) { toast(e.message || '出错了', true); }
+  finally { busy = false; }
+}
+
+async function remindAll() {
+  if (busy) return;
+  busy = true; $('#btnRemindAll').disabled = true;
+  try {
+    const r = await api('/api/remind', {});
+    S = r.state; renderAll();
+    toast('已发出 ' + r.sent + ' 条活动前提醒（站内）· 可逐人下载 ics');
+  } catch (e) { toast(e.message || '出错了', true); }
+  finally { busy = false; $('#btnRemindAll').disabled = false; }
+}
+
+async function exportCsv() {
+  try {
+    const r = await api('/api/csv', {});
+    saveBlob('csv', 'saig24-roster-masked.csv', r.text, 'text/csv;charset=utf-8');
+    S = (await api('/api/state'));
+    renderAll();
+    toast('已导出 ' + r.rows + ' 行（联系方式脱敏）');
+  } catch (e) { toast(e.message || '出错了', true); }
+}
+
+async function makeSummary() {
+  if (busy) return;
+  busy = true; $('#btnSummary').disabled = true;
+  try {
+    const r = await api('/api/summary', {});
+    S = r.state; renderAll();
+    toast('一页小结已生成：报名 ' + r.summary.stats.signed + ' · 到场 ' + r.summary.stats.attended + ' · 预算 ' + yuan(r.summary.budget.total));
+  } catch (e) { toast(e.message || '出错了', true); }
+  finally { busy = false; $('#btnSummary').disabled = false; }
+}
+
+async function posterDownload(scale) {
+  try {
+    const r = await api('/api/poster', { scale });
+    if (!r.audit.ok) { toast('海报体检没过：' + r.audit.errs[0], true); return; }
+    saveBlob('svg', 'saig24-poster-' + scale + 'x.svg', r.svg, 'image/svg+xml;charset=utf-8');
+    toast('海报已下载（' + r.spec.w + '×' + r.spec.h + ' px · ' + scale + 'x · 带 AI 生成标识）');
+  } catch (e) { toast(e.message || '出错了', true); }
+}
+
+function copyForm() {
+  const p = S.plan;
+  const t = ['【' + p.name + ' · 报名表】', p.date + '（' + p.week + '）' + p.timeLabel + '｜' + p.place, '',
+    '请按下面三项回复（只收这三项）：', '1. 称呼：', '2. 联系方式（手机号或邮箱）：', '3. 场次：' + p.sessions.map((s) => s.id + ' ' + s.label + (s.left <= 0 ? '（满）' : '（余 ' + s.left + '）')).join(' / '), '',
+    '用途说明：' + S.purpose].join('\r\n');
+  copyText(t, '报名表已复制（含用途声明，可直接发到居民群）');
+}
+
+function copyText(txt, okMsg) {
+  const done = () => toast(okMsg);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done) {
+  try { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done(); }
+  catch (e) { toast('复制没成功，可手动选中文字复制', true); }
+}
+function saveBlob(kind, filename, text, mime) {
+  try {
+    const blob = new Blob([text], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } catch (e) { toast('下载没成功：' + (e.message || e), true); }
+}
+
+function bind() {
+  $('#btnTheme').addEventListener('click', () => setTheme($('#themeInput').value));
+  $('#themeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') setTheme($('#themeInput').value); });
+  $('#btnSignup').addEventListener('click', doSignup);
+  $('#formContact').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSignup(); });
+  $('#btnRemindAll').addEventListener('click', remindAll);
+  $('#btnCsv').addEventListener('click', exportCsv);
+  $('#btnSummary').addEventListener('click', makeSummary);
+  $('#btnSvg1').addEventListener('click', () => posterDownload(1));
+  $('#btnSvg2').addEventListener('click', () => posterDownload(2));
+  $('#btnSvg3').addEventListener('click', () => posterDownload(3));
+  $('#btnMain').addEventListener('click', copyForm);
+  $('#btnCopyPromo').addEventListener('click', () => copyText(S.promoText, '宣传文案已复制'));
+  document.addEventListener('click', (e) => {
+    const th = e.target.closest('[data-theme]');
+    if (th) { setTheme(th.dataset.theme); return; }
+    const sp = e.target.closest('#sessPick label');
+    if (sp) { session = sp.dataset.sess; renderSign(); return; }
+    const act = e.target.closest('[data-act]');
+    if (act) { doAct(act.dataset.act, act.dataset.id); return; }
+  });
+}
+
+async function init() {
+  bind();
+  try { S = await api('/api/state'); session = S.plan.sessions[0].id; renderAll(); }
+  catch (e) { toast('载入失败：' + (e.message || e), true); }
+}
+init();
+</script>
+</body>
+</html>

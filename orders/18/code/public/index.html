@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>店主语音记账 · 备料建议</title>
+<script>
+/* 先定主题防闪烁：浅色 / 深色 / 跟随系统 */
+(function(){try{var m=localStorage.getItem('saig18-theme')||'auto';var d=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();
+</script>
+<style>
+  /* 风格 id: track —— 账房纸感：账本米纸 + 墨绿 + 印章红播放头；放大一帧 + 低矮时间带 */
+  :root{
+    --paper:#f2ecdd; --paper-2:#e7dfc9; --card:#faf6ea;
+    --green:#2f5d50; --green-deep:#21443a; --green-soft:#dde8dd;
+    --red:#b03a2e; --red-deep:#7a1f16; --red-soft:#f4ddd6;
+    --amber:#8a5a00; --amber-soft:#f6e8c8;
+    --ink:#20261f; --ink-2:#4a5244; --ink-3:#5d6455;
+    --line:#cfc6ab; --line-2:#a89e80;
+    --hl:#f3dfae; --input-bg:#fffdf5;
+    --rule:rgba(47,93,80,.07);
+    --shadow:0 1px 0 rgba(32,38,31,.06),0 2px 6px rgba(32,38,31,.05);
+    --mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",monospace;
+    --song:"Songti SC","STSong","SimSun","宋体",serif;
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --paper:#171c17; --paper-2:#20271f; --card:#1e251e;
+    --green:#7fb8a4; --green-deep:#a8d4c2; --green-soft:#2a3a30;
+    --red:#e08a7a; --red-deep:#f0b3a6; --red-soft:#3d2a25;
+    --amber:#d9a84e; --amber-soft:#3a3220;
+    --ink:#e8e4d5; --ink-2:#b9b5a4; --ink-3:#94917f;
+    --line:#3a4237; --line-2:#57604f;
+    --hl:#4a3f22; --input-bg:#141a14;
+    --rule:rgba(168,212,194,.06);
+    --shadow:0 1px 0 rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;font-size:14px;line-height:1.55}
+  button{font-family:inherit;cursor:pointer}
+  input,select{font-family:inherit;color:var(--ink)}
+  :focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+  /* 顶栏 */
+  header.top{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+  .topin{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.02em}
+  .brand .sub{font-family:var(--song);font-size:12.5px;color:var(--ink-3)}
+  .stateline{flex:1;min-width:200px;font-size:13px;color:var(--ink-2)}
+  .stateline b{color:var(--green-deep);font-variant-numeric:tabular-nums;font-family:var(--mono)}
+  .mode{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink-2);white-space:nowrap}
+  .mode i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .btn{border:1px solid var(--line-2);background:var(--card);color:var(--ink);padding:6px 13px;border-radius:4px;font-size:13.5px;font-weight:600;transition:background .15s}
+  .btn:hover{background:var(--paper-2)}
+  .btn.primary{background:var(--green);border-color:var(--green-deep);color:var(--card)}
+  html[data-theme="dark"] .btn.primary{color:#12241c}
+  .btn.primary:hover{background:var(--green-deep)}
+  html[data-theme="dark"] .btn.primary:hover{background:#c2e4d4}
+  .btn.sm{padding:3px 9px;font-size:12.5px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  /* 设置：一个小齿轮按钮 */
+  .gear{width:32px;height:32px;border-radius:50%;border:1px solid var(--line-2);background:var(--card);color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;transition:transform .3s,background .15s}
+  .gear:hover{background:var(--paper-2);transform:rotate(40deg)}
+  .gear svg{width:17px;height:17px}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:16px 20px 36px}
+
+  /* 主舞台 */
+  .stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:stretch}
+  @media (max-width:940px){.stage{grid-template-columns:minmax(0,1fr)}}
+  .frame{background:var(--card);background-image:repeating-linear-gradient(transparent,transparent 27px,var(--rule) 27px,var(--rule) 28px);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;position:relative;min-height:268px;box-shadow:var(--shadow)}
+  .frame .cap{display:flex;align-items:baseline;gap:10px}
+  .frame .cap h2{margin:0;font-size:15px;letter-spacing:.06em;color:var(--ink-2);font-weight:700;font-family:var(--song)}
+  .frame .cap .ts{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .frame .big{font-family:var(--mono);font-size:62px;font-weight:700;line-height:1.05;color:var(--green-deep);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .frame .big small{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:18px;color:var(--ink-2);font-weight:600;margin-left:6px}
+  .frame .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .frame .chips span{font-size:12.5px;padding:2px 9px;border-radius:3px;background:var(--green-soft);color:var(--green-deep);border:1px solid var(--line)}
+  .frame .chips span.out{background:var(--red-soft);color:var(--red);border-color:var(--line)}
+  html[data-theme="dark"] .frame .chips span.out{color:var(--red-deep)}
+  .frame .chips span.neu{background:var(--paper-2);color:var(--ink-2);border-color:var(--line)}
+  .frame .sub{font-size:13px;color:var(--ink-2)}
+  .frame .acts{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  /* 金额飞入主帧 */
+  .fly{position:fixed;z-index:60;font-family:var(--mono);font-weight:800;font-size:22px;color:var(--green-deep);pointer-events:none;transition:transform .6s cubic-bezier(.3,.7,.3,1),opacity .6s;will-change:transform,opacity}
+  .fly.out{color:var(--red)}
+  /* 「已记」红章 */
+  .stamp{display:inline-block;font-family:var(--song);font-size:11px;color:var(--red);border:1.5px solid var(--red);border-radius:3px;padding:0 4px;margin-left:6px;transform:rotate(-6deg);animation:stampIn .35s ease-out}
+  @keyframes stampIn{0%{transform:rotate(-6deg) scale(1.7);opacity:0}100%{transform:rotate(-6deg) scale(1);opacity:1}}
+
+  /* 语音条 */
+  .saybox{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+  .saybox h3{margin:0;font-size:15px;letter-spacing:.06em;color:var(--ink-2);font-family:var(--song)}
+  .sayrow{display:flex;gap:10px;align-items:center}
+  .sayrow input{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:4px;padding:9px 11px;font-size:15px;background:var(--input-bg)}
+  .sayrow input.interim{color:var(--ink-3)}
+  .micwrap{position:relative;flex:0 0 auto;width:52px;height:52px}
+  .micbtn{position:relative;z-index:2;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--green-deep);background:var(--card);color:var(--green-deep);display:inline-flex;align-items:center;justify-content:center;transition:background .2s,color .2s,border-color .2s}
+  .micbtn svg{width:23px;height:23px}
+  .micbtn:hover{background:var(--green-soft)}
+  .micbtn.on{background:var(--red);border-color:var(--red-deep);color:var(--card)}
+  html[data-theme="dark"] .micbtn.on{color:#241511}
+  .micbtn.busy{background:var(--green);border-color:var(--green-deep);color:var(--card)}
+  html[data-theme="dark"] .micbtn.busy{color:#12241c}
+  .micbtn.busy svg{animation:spin 1.1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* 录音呼吸光圈（双层） */
+  .ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--red);opacity:0;pointer-events:none}
+  .micwrap.rec .ring{animation:breath 1.6s ease-out infinite}
+  .micwrap.rec .ring.r2{animation-delay:.8s}
+  @keyframes breath{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.75);opacity:0}}
+  /* 电平条：录音时跳动（拿不到音频流时是心跳式示意） */
+  .meter{display:none;align-items:flex-end;gap:3px;height:18px}
+  .meter.show{display:inline-flex}
+  .meter i{width:4px;background:var(--red);border-radius:2px;height:30%;animation:lvl 0.9s ease-in-out infinite}
+  .meter i:nth-child(2){animation-delay:.15s}.meter i:nth-child(3){animation-delay:.3s}.meter i:nth-child(4){animation-delay:.45s}.meter i:nth-child(5){animation-delay:.6s}
+  @keyframes lvl{0%,100%{height:22%}50%{height:95%}}
+  .micstate{font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:8px;min-height:20px}
+  .micstate .t{font-family:var(--mono);color:var(--red);font-weight:700}
+  .saybox .hint{font-size:12px;color:var(--ink-3)}
+  .saybox .samples{display:flex;flex-wrap:wrap;gap:6px}
+  .saybox .samples button{font-size:12px;padding:2px 8px;border-radius:999px;border:1px dashed var(--line-2);background:transparent;color:var(--ink-2)}
+  .saybox .samples button:hover{border-style:solid;background:var(--paper-2)}
+  .parsed{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;display:none}
+  .parsed.show{display:block;animation:rise .25s ease-out}
+  .parsed .hl{background:var(--hl);border-bottom:2px solid var(--red);padding:0 3px;border-radius:2px;font-weight:700;font-family:var(--mono)}
+  .parsed .err{color:var(--red);font-weight:600}
+  html[data-theme="dark"] .parsed .err{color:var(--red-deep)}
+  .parsed .undo{border:none;background:transparent;color:var(--red);font-size:12px;text-decoration:underline;padding:0 2px;margin-left:6px}
+  .parsed .modeTag{font-size:11px;color:var(--ink-3);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:6px}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* 时间带 */
+  .strip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px 10px;margin-top:16px;box-shadow:var(--shadow)}
+  .strip .head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+  .strip .head h3{margin:0;font-size:15px;letter-spacing:.06em;color:var(--ink-2);font-family:var(--song)}
+  .strip .head .note{font-size:12px;color:var(--ink-3)}
+  .strip .head .pick{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--green-deep);font-weight:700}
+  .bars{display:flex;align-items:flex-end;gap:3px;height:96px;border-bottom:1px solid var(--line-2);position:relative}
+  .bars button{flex:1;min-width:0;border:none;background:transparent;padding:0;height:100%;display:flex;align-items:flex-end;position:relative}
+  .bars button i{display:block;width:100%;background:var(--green-soft);border:1px solid var(--line);border-bottom:none;border-radius:2px 2px 0 0;min-height:3px;transition:height .4s ease,background .2s,transform .2s}
+  .bars button:hover i{background:var(--green);opacity:.55;transform:translateY(-2px)}
+  .bars button.on i{background:var(--green);border-color:var(--green-deep);opacity:1}
+  .bars button b{position:absolute;left:0;right:0;text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink-3);font-weight:500;pointer-events:none}
+  .bars button.on b{color:var(--green-deep);font-weight:700}
+  .marks{display:flex;gap:3px;font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-top:3px}
+  .marks span{flex:1;text-align:center;min-width:0;overflow:hidden;white-space:nowrap}
+  /* 播放头：红线 + 顶端小旗标，滑动过去 */
+  .playhead{position:absolute;top:-18px;bottom:0;width:2px;background:var(--red);left:0;transition:left .45s cubic-bezier(.25,.8,.3,1);pointer-events:none;z-index:3}
+  .playhead::before{content:attr(data-day);position:absolute;top:-2px;left:3px;font-family:var(--mono);font-size:10.5px;color:var(--card);background:var(--red);padding:0 4px;border-radius:2px;white-space:nowrap}
+  html[data-theme="dark"] .playhead::before{color:#241511}
+  .strip .finerow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--ink-3);flex-wrap:wrap}
+
+  /* 两列 */
+  .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+  @media (max-width:940px){.cols{grid-template-columns:minmax(0,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow)}
+  .card h3{margin:0;padding:9px 14px;font-size:13.5px;letter-spacing:.06em;color:var(--ink-2);background:var(--paper-2);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-family:var(--song)}
+  .card h3 .cnt{font-weight:500;font-family:var(--mono);font-size:12px;color:var(--ink-3);letter-spacing:0}
+  .card .body{padding:10px 14px 12px}
+
+  /* 账本页 */
+  .ledgerhead{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;padding:2px 0 8px;border-bottom:2px solid var(--ink);margin-bottom:8px}
+  .ledgerhead .day{font-family:var(--mono);font-size:15px;font-weight:700}
+  .ledgerhead .k{font-size:12.5px;color:var(--ink-2)}
+  .ledgerhead .k b{font-family:var(--mono);font-size:15px;color:var(--green-deep);font-variant-numeric:tabular-nums}
+  .ledgerhead .k b.out{color:var(--red)}
+  html[data-theme="dark"] .ledgerhead .k b.out{color:var(--red-deep)}
+  .lrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .lrow:last-child{border-bottom:none}
+  .lrow.new{animation:slideIn .4s ease-out}
+  @keyframes slideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+  .lrow .tm{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .lrow .tx{min-width:0}
+  .lrow .tx .it{font-weight:700}
+  .lrow .tx .raw{font-size:12px;color:var(--ink-3);margin-left:6px}
+  .lrow .am{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lrow .am.out{color:var(--red)}
+  html[data-theme="dark"] .lrow .am.out{color:var(--red-deep)}
+  .lrow .del{border:none;background:transparent;color:var(--ink-3);font-size:11.5px;text-decoration:underline;padding:0 2px}
+  .byitem{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .byitem span{font-size:12.5px;padding:2px 8px;border-radius:3px;background:var(--paper);border:1px solid var(--line);color:var(--ink-2)}
+  .byitem span b{font-family:var(--mono);color:var(--ink)}
+
+  /* 周报 */
+  table.wk{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+  table.wk th{text-align:left;color:var(--ink-3);font-weight:600;padding:4px 4px;border-bottom:1px solid var(--line);font-size:11.5px;white-space:nowrap}
+  table.wk td{padding:4px 4px;border-bottom:1px dashed var(--line);font-family:var(--mono);font-variant-numeric:tabular-nums}
+  table.wk td.d{font-family:var(--mono);color:var(--ink-2)}
+  table.wk tr:last-child td{border-bottom:none}
+  table.wk .sum td{border-top:2px solid var(--ink);font-weight:700}
+
+  /* 备料建议 */
+  .adv{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow)}
+  .adv h3{margin:0;padding:9px 14px;font-size:13.5px;letter-spacing:.06em;color:var(--ink-2);background:var(--paper-2);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-family:var(--song)}
+  .adv .wx{padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px dashed var(--line);font-size:12.5px;color:var(--ink-2)}
+  .adv .wx select,.adv .wx input{border:1px solid var(--line-2);border-radius:4px;padding:4px 6px;font-size:12.5px;background:var(--input-bg)}
+  .adv .wx input[type=number]{width:60px}
+  .adv .wx label{display:inline-flex;align-items:center;gap:4px}
+  .adv ol{margin:0;padding:4px 14px 12px;list-style:none}
+  .adv li{padding:9px 0;border-bottom:1px dashed var(--line);animation:rise .35s ease-out both}
+  .adv li:last-child{border-bottom:none}
+  .adv li .t{display:flex;align-items:baseline;gap:8px}
+  .adv li .nm{font-weight:800;font-size:15px}
+  .adv li .sug{margin-left:auto;font-family:var(--mono);font-size:19px;font-weight:800;color:var(--green-deep)}
+  .adv li .sug small{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:12px;font-weight:600;color:var(--ink-2);margin-left:2px}
+  .adv li .why{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+  .adv li .why b{font-family:var(--mono);color:var(--ink)}
+  .adv li .bar{height:6px;background:var(--paper-2);border-radius:3px;margin-top:6px;overflow:hidden}
+  .adv li .bar i{display:block;height:100%;background:var(--green);opacity:.7;border-right:2px solid var(--green-deep);transition:width .5s ease}
+
+  /* 经营建议 */
+  .biz{margin-top:14px}
+  .biz ul{margin:0;padding:6px 14px 12px;list-style:none}
+  .biz li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;display:flex;gap:8px;align-items:baseline;animation:rise .35s ease-out both}
+  .biz li:last-child{border-bottom:none}
+  .biz li .tag{flex:0 0 auto;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:var(--paper);white-space:nowrap}
+  .biz li.warn .tag{background:var(--amber-soft);color:var(--amber);border-color:var(--amber)}
+  .biz li .tx{color:var(--ink-2)}
+  .biz li .tx b{font-family:var(--mono);color:var(--ink)}
+
+  /* 10 句回放 */
+  .demo{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-top:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .demo h3{margin:0;padding:9px 14px;font-size:13.5px;letter-spacing:.06em;color:var(--ink-2);background:var(--paper-2);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:var(--song)}
+  .demo .list{padding:6px 14px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:0 22px}
+  @media (max-width:640px){.demo .list{grid-template-columns:minmax(0,1fr)}}
+  .demo .r{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12.5px;align-items:baseline}
+  .demo .r .ok{color:var(--green);font-weight:800}
+  .demo .r .no{color:var(--red);font-weight:800}
+  .demo .r .am{font-family:var(--mono);font-weight:700;white-space:nowrap}
+
+  footer{margin-top:22px;text-align:center;color:var(--ink-3);font-size:12px;line-height:1.9;border-top:1px solid var(--line);padding-top:14px}
+  footer .claim{display:inline-block;padding:3px 12px;border:1px dashed var(--green);border-radius:999px;color:var(--green-deep);font-weight:700}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:6px;font-size:13.5px;transition:.18s;z-index:70;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.bad{background:var(--red-deep);color:#fdf3ee}
+  html[data-theme="dark"] .toast.bad{color:#241511}
+
+  /* 设置浮层：一张纸 */
+  .setmask{position:fixed;inset:0;background:rgba(20,24,19,.35);z-index:50;display:none}
+  .setmask.show{display:block}
+  .setpanel{position:fixed;top:56px;right:16px;z-index:51;width:300px;max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--line-2);border-radius:8px;box-shadow:0 8px 28px rgba(20,24,19,.25);display:none;animation:rise .22s ease-out}
+  .setpanel.show{display:block}
+  .setpanel h4{margin:0;padding:10px 14px;font-size:13.5px;border-bottom:1px solid var(--line);background:var(--paper-2);display:flex;justify-content:space-between;align-items:center;font-family:var(--song)}
+  .setpanel h4 button{border:none;background:transparent;color:var(--ink-3);font-size:15px;padding:0 2px}
+  .setpanel .row{padding:10px 14px;border-bottom:1px dashed var(--line);font-size:13px}
+  .setpanel .row:last-child{border-bottom:none}
+  .setpanel .row .lb{font-weight:700;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+  .setpanel .row .note{font-size:11.5px;color:var(--ink-3);margin-top:4px}
+  .seg{display:flex;border:1px solid var(--line-2);border-radius:4px;overflow:hidden}
+  .seg button{flex:1;border:none;background:var(--card);color:var(--ink-2);padding:4px 0;font-size:12.5px}
+  .seg button.on{background:var(--green);color:var(--card);font-weight:700}
+  html[data-theme="dark"] .seg button.on{color:#12241c}
+  .switch{position:relative;width:36px;height:20px;border-radius:999px;border:1px solid var(--line-2);background:var(--paper-2);padding:0;transition:background .2s}
+  .switch::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--ink-3);transition:left .2s,background .2s}
+  .switch[aria-checked="true"]{background:var(--green)}
+  .switch[aria-checked="true"]::after{left:18px;background:var(--card)}
+
+  @media (max-width:640px){
+    .strip .head{flex-wrap:wrap;gap:4px 8px}
+    .strip .head .note{flex:1 1 100%;order:3}
+    .strip .head .pick{order:2;margin-left:auto}
+    .strip .head h3{white-space:nowrap}
+    .frame .big{font-size:46px}
+    .bars{height:76px}
+    .bars button b{display:none}
+    .marks span:nth-child(even){display:none}
+    .demo .list{padding:6px 10px 10px}
+    .playhead::before{font-size:10px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  }
+  html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <div class="brand"><h1>店主语音记账</h1><span class="sub">一句话记账 · 时间轴 · 备料建议</span></div>
+    <div class="stateline" id="stateline">正在读取这本账…</div>
+    <span class="mode"><i></i><span id="modeTxt">只存本机</span></span>
+    <button class="btn primary" id="btnSay" type="button">记一句</button>
+    <button class="gear" id="btnGear" type="button" aria-label="设置" aria-haspopup="dialog" title="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- 设置浮层 -->
+<div class="setmask" id="setMask"></div>
+<section class="setpanel" id="setPanel" role="dialog" aria-label="设置" aria-modal="false">
+  <h4>设置 <button type="button" id="setClose" aria-label="关闭设置">✕</button></h4>
+  <div class="row">
+    <div class="lb">主题</div>
+    <div class="seg" id="segTheme" role="group" aria-label="主题">
+      <button type="button" data-th="light">浅色</button>
+      <button type="button" data-th="dark">深色</button>
+      <button type="button" data-th="auto">跟随系统</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="lb">语音朗读回执 <button type="button" class="switch" id="swSpeak" role="switch" aria-checked="false" aria-label="语音朗读回执"></button></div>
+    <div class="note">记上一笔后用本机语音读一句「已记：收入 220 元」。用的是浏览器自带朗读，不联网。</div>
+  </div>
+  <div class="row">
+    <div class="lb">动效 <button type="button" class="switch" id="swMotion" role="switch" aria-checked="true" aria-label="动效"></button></div>
+    <div class="note">金额飞入、播放头滑动、卡片浮现。关掉后直接给结果（系统「减弱动态效果」也会自动关）。</div>
+  </div>
+  <div class="row">
+    <div class="lb">在线解析（可选） <button type="button" class="switch" id="swOnline" role="switch" aria-checked="false" aria-label="在线解析"></button></div>
+    <div class="note" id="onlineNote">默认关。开启后只把「这一句话」交给服务端配置的模型解析，失败自动回落本地规则；账本数据永远只存本机。</div>
+  </div>
+</section>
+
+<div class="wrap">
+  <!-- 主舞台：放大的那一帧 = 今天这一页账；右边是语音输入 -->
+  <div class="stage">
+    <section class="frame" aria-live="polite">
+      <div class="cap"><h2 id="frameCap">今天 · 2026-12-19</h2><span class="ts" id="frameTs"></span></div>
+      <div class="big" id="frameBig">¥0<small>今日净额</small></div>
+      <div class="chips" id="frameChips"></div>
+      <div class="sub" id="frameSub"></div>
+      <div class="sub" id="frameSub2"></div>
+      <div class="acts">
+        <button class="btn sm" id="btnPlay" type="button">▶ 回放今天 10 句</button>
+        <button class="btn sm" id="btnClose" type="button">收工一键结账</button>
+        <button class="btn sm" id="btnDelAll" type="button">清掉今天新记的</button>
+      </div>
+    </section>
+
+    <section class="saybox">
+      <h3>说一句：卖了什么 / 进了什么货</h3>
+      <div class="sayrow">
+        <input id="sayIn" type="text" maxlength="80" placeholder="比如：卖了十碗炸酱面，收了220块" aria-label="说一句">
+        <span class="micwrap" id="micWrap">
+          <span class="ring"></span><span class="ring r2"></span>
+          <button class="micbtn" id="btnMic" type="button" aria-label="开始说话记账" title="点一下开始说话">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+          </button>
+        </span>
+      </div>
+      <div class="micstate" id="micState">
+        <span class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span id="micStateTxt">点话筒说话，或直接打字；说完点「记上一笔」。</span>
+        <button class="btn sm primary" id="btnCommit" type="button" style="display:none">记上一笔</button>
+      </div>
+      <div class="hint" id="micHint">语音用浏览器自带的识别（Chrome / Edge），本地处理不上传；收不到就用输入框打字，效果一样。</div>
+      <div class="samples" id="samples"></div>
+      <div class="parsed" id="parsed"></div>
+    </section>
+  </div>
+
+  <!-- 低矮时间带 -->
+  <section class="strip" aria-label="30 天时间轴">
+    <div class="head">
+      <h3>30 天时间轴</h3>
+      <span class="note">点任意一天，红色播放头滑过去，上面那帧和下面账本换成那天的</span>
+      <span class="pick" id="pickTxt"></span>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="marks" id="marks"></div>
+    <div class="finerow">
+      <span>旧 → 新：越靠右越近；绿色高的是当天，红色竖线是播放头</span>
+      <span id="stripSum"></span>
+    </div>
+  </section>
+
+  <div class="cols">
+    <div>
+      <section class="card">
+        <h3>这一天记的账 <span class="cnt" id="dayCnt"></span></h3>
+        <div class="body">
+          <div class="ledgerhead" id="dayHead"></div>
+          <div id="dayList"></div>
+          <div class="byitem" id="dayByItem"></div>
+        </div>
+      </section>
+      <section class="card" style="margin-top:14px">
+        <h3>近 7 天（周报） <span class="cnt" id="wkCnt"></span></h3>
+        <div class="body">
+          <table class="wk" id="wkTable"></table>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="adv">
+        <h3>明天备料建议 <span class="cnt" id="advCnt"></span></h3>
+        <div class="wx">
+          <span>明天天气</span>
+          <select id="wxText" aria-label="明天天气">
+            <option value="晴">晴</option><option value="多云">多云</option><option value="小雨">小雨</option><option value="阴">阴</option><option value="高温">高温</option><option value="降温">降温</option>
+          </select>
+          <input id="wxTemp" type="number" min="-20" max="45" step="1" aria-label="温度"> <span>℃</span>
+          <label><input id="wxRain" type="checkbox"> 有雨</label>
+          <button class="btn sm" id="btnWx" type="button">重算</button>
+          <span id="wxNow"></span>
+        </div>
+        <ol id="advList"></ol>
+      </section>
+      <section class="card biz">
+        <h3>经营建议 <span class="cnt">每条都有数字依据</span></h3>
+        <ul id="bizList"></ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- 10 句语音样本回放 -->
+  <section class="demo">
+    <h3>现场 10 句语音：一眼看到对了几句 <span class="cnt" id="demoCnt"></span></h3>
+    <div class="list" id="demoList"></div>
+  </section>
+
+  <footer>
+    <span class="claim">账目只存在本机 · 店主自己的账户里</span><br/>
+    本页为 SAIG 比赛演示：店名、商品、流水均为虚构示例；账本只写本机文件，页面不向任何外部地址发请求；语音在浏览器本地识别，不上传录音。
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yuan = (fen) => { const y = (Number(fen) || 0) / 100; return '¥' + (Number.isInteger(y) ? String(y) : y.toFixed(2)); };
+const CN_DIGITS = '零一二三四五六七八九十百千万两';
+let S = null, pick = null, pickReport = null, pickWeather = null;
+let lastParsed = null, lastEntryId = null, prevNet = null;
+
+const api = async (method, path, body) => {
+  const r = await fetch(path, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok || (j && j.ok === false)) throw new Error((j && j.error) || ('请求失败 ' + r.status));
+  return j;
+};
+let toastT = null;
+function toast(msg, bad) { const el = $('#toast'); el.textContent = msg; el.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => { el.className = 'toast'; }, 2800); }
+async function act(method, path, body, okMsg) {
+  try { const r = await api(method, path, body); if (r.state) S = r.state; renderAll(); if (okMsg) toast(typeof okMsg === 'function' ? okMsg(r) : okMsg); return r; }
+  catch (e) { toast(e.message || '出错了', true); return null; }
+}
+
+/* ---------- 设置（小齿轮）：主题 / 朗读 / 动效 / 在线解析 ---------- */
+const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const motionOK = () => document.documentElement.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function applyTheme() {
+  const m = store.get('saig18-theme', 'auto');
+  const dark = m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelectorAll('#segTheme button').forEach((b) => b.classList.toggle('on', b.dataset.th === m));
+}
+function applyMotion() { document.documentElement.dataset.motion = store.get('saig18-motion', 'on') === 'off' ? 'off' : 'on'; $('#swMotion').setAttribute('aria-checked', String(store.get('saig18-motion', 'on') !== 'off')); }
+function setupSettings() {
+  applyTheme(); applyMotion();
+  $('#swSpeak').setAttribute('aria-checked', String(store.get('saig18-speak', 'off') === 'on'));
+  $('#swOnline').setAttribute('aria-checked', String(store.get('saig18-online', 'off') === 'on'));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (store.get('saig18-theme', 'auto') === 'auto') applyTheme(); });
+  const open = (on) => { $('#setPanel').classList.toggle('show', on); $('#setMask').classList.toggle('show', on); if (on) $('#setClose').focus(); else $('#btnGear').focus(); };
+  $('#btnGear').addEventListener('click', () => open(!$('#setPanel').classList.contains('show')));
+  $('#setClose').addEventListener('click', () => open(false));
+  $('#setMask').addEventListener('click', () => open(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#setPanel').classList.contains('show')) open(false); });
+  $('#segTheme').addEventListener('click', (e) => { const b = e.target.closest('button[data-th]'); if (!b) return; store.set('saig18-theme', b.dataset.th); applyTheme(); });
+  $('#swSpeak').addEventListener('click', () => { const on = store.get('saig18-speak', 'off') !== 'on'; store.set('saig18-speak', on ? 'on' : 'off'); $('#swSpeak').setAttribute('aria-checked', String(on)); if (on) speak('朗读回执已打开'); });
+  $('#swMotion').addEventListener('click', () => { const on = store.get('saig18-motion', 'on') === 'off'; store.set('saig18-motion', on ? 'on' : 'off'); applyMotion(); });
+  $('#swOnline').addEventListener('click', () => {
+    if (S && !S.llmReady && store.get('saig18-online', 'off') !== 'on') { toast('服务端还没配模型 Key：现在只能用本地规则解析（功能不受影响）。', true); return; }
+    const on = store.get('saig18-online', 'off') !== 'on'; store.set('saig18-online', on ? 'on' : 'off'); $('#swOnline').setAttribute('aria-checked', String(on));
+    toast(on ? '在线解析已开：只发这一句话，账本不外出；失败自动回落本地。' : '已回到本地规则解析。');
+  });
+}
+function speak(text) {
+  if (store.get('saig18-speak', 'off') !== 'on' || !('speechSynthesis' in window)) return;
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {}
+}
+
+/* ---------- 顶栏 / 主帧 ---------- */
+function renderTop() {
+  const d = S.daily;
+  $('#stateline').innerHTML = `今天 收入 <b>${yuan(d.income)}</b> · 进货 <b>${yuan(d.expense)}</b> · 净 <b>${yuan(d.net)}</b> · 这本账共 <b>${S.total}</b> 笔`;
+  $('#modeTxt').textContent = S.llmReady && store.get('saig18-online', 'off') === 'on' ? '只存本机 · 在线解析' : '只存本机';
+  if (S && !S.llmReady) $('#onlineNote').textContent = '服务端未配模型 Key，此开关暂不可开；本地规则解析全流程可用。开启后也只把「这一句话」交给服务端模型，失败自动回落；账本数据永远只存本机。';
+}
+function countUp(el, from, to, suffix) {
+  if (!motionOK() || from === to) { el.innerHTML = yuan(to) + suffix; return; }
+  const t0 = performance.now(), dur = 420;
+  const step = (t) => { const k = Math.min(1, (t - t0) / dur); const v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); el.innerHTML = yuan(v) + suffix; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function renderFrame() {
+  const isToday = pick === S.day;
+  const rep = isToday ? S.daily : pickReport;
+  $('#frameCap').textContent = isToday ? `${pick} · 今天` : `${pick} · 这一天的账`;
+  if (!rep) { $('#frameTs').textContent = ''; $('#frameBig').innerHTML = `—<small>正在翻到这一天…</small>`; $('#frameChips').innerHTML = ''; $('#frameSub').textContent = ''; $('#frameSub2').textContent = ''; return; }
+  const w = isToday ? S.weatherToday : (pickWeather || null);
+  $('#frameTs').textContent = `${rep.count} 笔`;
+  const suffix = `<small>${isToday ? '今日净额' : '当天净额'}</small>`;
+  const from = isToday && prevNet != null ? prevNet : rep.net;
+  countUp($('#frameBig'), from, rep.net, suffix);
+  if (isToday) prevNet = rep.net;
+  $('#frameChips').innerHTML = `<span class="neu">${w ? esc(w.text) + ' ' + w.temp + '℃' : '那天没记天气'}</span><span>收入 ${yuan(rep.income)}</span><span class="out">进货 ${yuan(rep.expense)}</span><span class="neu">卖了 ${rep.salesCount} 笔 · 进货 ${rep.purchaseCount} 笔</span>`;
+  const top = rep.byItem.slice(0, 3).map((x) => `${x.name} ${x.qty} 份`).join('、') || '还没有销售';
+  $('#frameSub').textContent = `${isToday ? '今天' : '当天'}卖得最多：${top}`;
+  $('#frameSub2').textContent = `按「净额 = 收入 − 进货」算；数字都是整数分，不会差一分钱。`;
+}
+/* 金额从语音条飞进主帧 */
+function flyAmount(fen, kind) {
+  if (!motionOK()) return;
+  const from = $('#sayIn').getBoundingClientRect(), to = $('#frameBig').getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'fly' + (kind === 'purchase' ? ' out' : '');
+  el.textContent = (kind === 'purchase' ? '−' : '+') + yuan(fen).slice(1);
+  el.style.left = (from.left + from.width / 2 - 30) + 'px'; el.style.top = (from.top - 6) + 'px';
+  document.body.appendChild(el);
+  requestAnimationFrame(() => { el.style.transform = `translate(${to.left + 40 - (from.left + from.width / 2 - 30)}px, ${to.top - from.top + 10}px) scale(.6)`; el.style.opacity = '0'; });
+  setTimeout(() => el.remove(), 700);
+}
+
+/* ---------- 时间带 ---------- */
+const barOf = (d) => (S.daysIncome && S.daysIncome[d]) || 0;
+function renderStrip() {
+  const max = Math.max(1, ...S.days.map((d) => barOf(d)));
+  const bars = $('#bars');
+  const oldPh = bars.querySelector('.playhead');
+  const oldLeft = oldPh ? oldPh.style.left : null;
+  bars.innerHTML = S.days.map((d, i) => {
+    const v = barOf(d);
+    const h = Math.max(3, Math.round((v / max) * 78));
+    return `<button type="button" data-d="${d}" class="${d === pick ? 'on' : ''}" title="${d} ${yuan(v)}" aria-label="${d} 收入 ${yuan(v)}"><i style="height:${h}%"></i>${i % 5 === 0 ? `<b>${v ? Math.round(v / 100) : 0}</b>` : ''}</button>`;
+  }).join('');
+  const idx = Math.max(0, S.days.indexOf(pick));
+  const left = idx === 0 ? '0%' : `calc(${(idx / S.days.length) * 100}% + 2px)`;
+  const ph = document.createElement('div'); ph.className = 'playhead'; ph.dataset.day = pick.slice(5);
+  ph.style.left = motionOK() && oldLeft ? oldLeft : left;
+  bars.appendChild(ph);
+  if (ph.style.left !== left) requestAnimationFrame(() => requestAnimationFrame(() => { ph.style.left = left; }));
+  $('#marks').innerHTML = S.days.map((d, i) => `<span>${i % 5 === 0 || i === S.days.length - 1 ? d.slice(5) : ''}</span>`).join('');
+  $('#pickTxt').textContent = `播放头：${pick}` + (pick === S.day ? '（今天）' : '');
+  const sum = S.days.reduce((a, d) => a + barOf(d), 0);
+  $('#stripSum').innerHTML = `30 天共 <b style="font-family:var(--mono)">${yuan(sum)}</b> 收入`;
+  bars.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pick = b.dataset.d; pickReport = null; pickWeather = null; renderAll(); loadDay(pick); }));
+}
+
+/* ---------- 账本页 ---------- */
+async function loadDay(d) {
+  if (d === S.day) return;
+  try {
+    const r = await api('GET', '/api/day?day=' + d);
+    pickReport = r.report; pickWeather = r.weather;
+    renderFrame(); renderDayList(r.report);
+  } catch (e) { toast(e.message, true); }
+}
+function rowHtml(e, isNew) {
+  const tm = new Date(e.at).toTimeString().slice(0, 5);
+  const items = (e.entries || []).map((x) => `${x.name}×${x.qty}`).join('、');
+  return `<div class="lrow${isNew ? ' new' : ''}" data-id="${e.id}">
+    <span class="tm">${tm}</span>
+    <span class="tx"><span class="it">${e.kind === 'sale' ? '收入' : '进货'} · ${esc(items)}</span>${isNew ? '<span class="stamp">已记</span>' : ''}<span class="raw">${esc(e.text || '')}</span></span>
+    <span class="am ${e.kind === 'sale' ? '' : 'out'}">${e.kind === 'sale' ? '+' : '−'}${yuan(e.amount).slice(1)} <button class="del" data-del="${e.id}" type="button" aria-label="删除这条记录">删除</button></span>
+  </div>`;
+}
+function renderDayList(rep) {
+  $('#dayCnt').textContent = `${rep.day} · ${rep.count} 笔`;
+  $('#dayHead').innerHTML = `<span class="day">${rep.day}</span><span class="k">收入 <b>${yuan(rep.income)}</b></span><span class="k">进货 <b class="out">${yuan(rep.expense)}</b></span><span class="k">净 <b>${yuan(rep.net)}</b></span>`;
+  $('#dayList').innerHTML = rep.entries.length ? rep.entries.slice().sort((a, b) => (a.at < b.at ? 1 : -1)).map((e) => rowHtml(e, e.id === lastEntryId)).join('') : '<div style="color:var(--ink-3);font-size:13px;padding:8px 0">这一天还没有记的账。</div>';
+  $('#dayByItem').innerHTML = rep.byItem.map((x) => `<span>${esc(x.name)} ×<b>${x.qty}</b> · <b>${yuan(x.amount)}</b></span>`).join('');
+  bindDel();
+}
+function bindDel() {
+  document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+    act('POST', '/api/voice/del', { id: b.dataset.del }, '已删除这条记录').then(() => { if (pick !== S.day) loadDay(pick); });
+  }));
+}
+
+/* ---------- 周报 / 备料 / 经营建议 ---------- */
+function renderWeek() {
+  const w = S.weekly;
+  $('#wkCnt').textContent = `${w.start} → ${w.end}`;
+  $('#wkTable').innerHTML = `<thead><tr><th>日期</th><th>收入</th><th>进货</th><th>净额</th><th>笔数</th></tr></thead><tbody>` +
+    w.days.map((r) => `<tr><td class="d">${r.day.slice(5)}</td><td>${yuan(r.income)}</td><td>${yuan(r.expense)}</td><td>${yuan(r.net)}</td><td>${r.count}</td></tr>`).join('') +
+    `<tr class="sum"><td>合计</td><td>${yuan(w.income)}</td><td>${yuan(w.expense)}</td><td>${yuan(w.net)}</td><td>${w.count}</td></tr></tbody>`;
+}
+function renderAdvice() {
+  const a = S.advice;
+  $('#advCnt').textContent = `共 ${a.length} 样菜，按建议量排`;
+  const w = S.weatherTomorrow;
+  $('#wxText').value = w.text; $('#wxTemp').value = w.temp; $('#wxRain').checked = !!w.rain;
+  $('#wxNow').textContent = `明天：${w.text} ${w.temp}℃${w.rain ? ' 有雨' : ''}`;
+  const max = Math.max(1, ...a.map((x) => x.suggest));
+  $('#advList').innerHTML = a.map((x, i) => `<li style="animation-delay:${motionOK() ? i * 60 : 0}ms">
+    <div class="t"><span class="nm">${esc(x.name)}</span><span class="sug">${x.suggest}<small>份</small></span></div>
+    <div class="why">${esc(x.reason)}</div>
+    <div class="bar"><i style="width:${Math.round((x.suggest / max) * 100)}%"></i></div>
+  </li>`).join('');
+}
+function renderBiz() {
+  const TAG = { stock: '压货', cost: '成本', weekend: '客流', close: '收工' };
+  $('#bizList').innerHTML = (S.biz || []).map((b, i) => `<li class="${b.level === 'warn' || b.kind === 'stock' ? 'warn' : ''}" style="animation-delay:${motionOK() ? i * 60 : 0}ms"><span class="tag">${TAG[b.kind] || '提示'}</span><span class="tx">${esc(b.text)}</span></li>`).join('');
+}
+
+/* ---------- 10 句回放 ---------- */
+function renderDemo() {
+  const rows = S.demoResult ? S.demoResult.rows : [];
+  const ok = rows.filter((x) => x.ok).length;
+  $('#demoCnt').textContent = rows.length ? `对 ${ok} / ${rows.length}` : '还没回放';
+  if (!rows.length) { $('#demoList').innerHTML = S.demo.speeches.map((s) => `<div class="r"><span style="color:var(--ink-3)">·</span><span>${esc(s)}</span><span style="font-family:var(--mono);font-size:12px;color:var(--ink-3)">待回放</span></div>`).join(''); return; }
+  $('#demoList').innerHTML = rows.map((r) => `<div class="r">
+    <span class="${r.ok ? 'ok' : 'no'}">${r.ok ? '✓' : '✗'}</span>
+    <span>${esc(r.text)}${r.ok ? `<span style="color:var(--ink-3)"> → ${esc(r.entries.map((x) => `${x.name}×${x.qty}`).join('、'))}</span>` : `<span style="color:var(--red)"> → ${esc(r.error || '没听清')}</span>`}</span>
+    <span class="am">${r.ok ? yuan(r.amount) : '—'}</span>
+  </div>`).join('');
+}
+/* ---------- 解析预览 + 记账 ---------- */
+function highlightParsed(text, p, mode) {
+  if (!p || p.ok === false) return `<span class="err">✗ ${esc((p && p.error) || '没听清')}</span>`;
+  const words = [];
+  for (const x of (p.entries || [])) {
+    if (!x.name || x.name.includes('杂项')) continue;
+    words.push(x.name);
+    const it = (S.items || []).find((k) => k.name === x.name);
+    if (it && it.aliases) for (const a of it.aliases) if (a.length >= 2) words.push(a);
+  }
+  const uniq = [...new Set(words)].sort((a, b) => b.length - a.length);
+  const re = new RegExp('([0-9]+(?:\\.[0-9]+)?|[' + CN_DIGITS + ']+)\\s*(?:块钱|块|元)|' + (uniq.length ? uniq.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') : '(?!)'), 'g');
+  const s = esc(text).replace(re, (m) => `<span class="hl">${m}</span>`);
+  const bits = p.entries.map((x) => `${x.name} × ${x.qty}（${yuan(x.amount)}）`).join(' + ');
+  const tag = mode === 'online' ? '<span class="modeTag">在线解析</span>' : mode === 'fallback' ? '<span class="modeTag">在线失败 · 已回落本地</span>' : '';
+  return `<b>${p.kind === 'sale' ? '收入' : '进货'}</b> ${yuan(p.amount)}：${bits}${tag}<br/><span style="color:var(--ink-2)">${s}</span>`;
+}
+let previewT = null, previewSeq = 0;
+async function preview(text) {
+  const raw = (text || '').trim();
+  const box = $('#parsed');
+  if (!raw) { box.classList.remove('show'); lastParsed = null; return; }
+  const seq = ++previewSeq;
+  const online = store.get('saig18-online', 'off') === 'on' && S && S.llmReady;
+  try {
+    const r = await api('POST', '/api/parse', { text: raw, online });
+    if (seq !== previewSeq) return;
+    lastParsed = online && r.mode === 'online' ? r.parsed : null;
+    box.classList.add('show');
+    box.innerHTML = highlightParsed(raw, r.parsed, online ? r.mode : 'local');
+  } catch (e) {
+    if (seq !== previewSeq) return;
+    lastParsed = null;
+    box.classList.add('show');
+    box.innerHTML = `<span class="err">✗ ${esc(e.message)}</span>`;
+  }
+}
+async function submitSay(text) {
+  const raw = (text || '').trim();
+  if (!raw) { toast('先说一句吧。', true); return; }
+  try {
+    const body = { text: raw };
+    if (lastParsed) body.parsed = lastParsed;
+    const r = await api('POST', '/api/voice', body);
+    S = r.state; pick = S.day;
+    lastEntryId = r.entry.id;
+    $('#parsed').classList.add('show');
+    $('#parsed').innerHTML = highlightParsed(raw, r.parsed) + `<span style="color:var(--ink-3)"> · 已记入账本（${r.entry.id}）</span><button class="undo" id="btnUndo" type="button">撤销这一笔</button>`;
+    $('#btnUndo').addEventListener('click', async () => { await act('POST', '/api/voice/del', { id: r.entry.id }, '已撤销这一笔'); lastEntryId = null; $('#parsed').classList.remove('show'); });
+    $('#sayIn').value = ''; $('#sayIn').classList.remove('interim');
+    lastParsed = null; previewSeq++;
+    renderAll();
+    flyAmount(r.parsed.amount, r.parsed.kind);
+    setTimeout(() => { lastEntryId = null; }, 1200);
+    const msg = `记上了：${r.parsed.kind === 'sale' ? '收入' : '进货'} ${yuan(r.parsed.amount)}`;
+    toast(msg);
+    speak(`已记，${r.parsed.kind === 'sale' ? '收入' : '进货'}${Math.round(r.parsed.amount / 100)}元`);
+    setMicState('idle');
+  } catch (e) {
+    $('#parsed').classList.add('show');
+    $('#parsed').innerHTML = `<span class="err">✗ ${esc(e.message)}</span>`;
+    toast(e.message, true);
+  }
+}
+
+/* ---------- 话筒三态：idle → rec（在听）→ busy（转写中） ---------- */
+let recog = null, micState = 'idle', recT0 = 0, recTimer = null, finalText = '';
+function setMicState(st) {
+  micState = st;
+  const wrap = $('#micWrap'), btn = $('#btnMic'), txt = $('#micStateTxt'), meter = $('#meter'), commit = $('#btnCommit');
+  wrap.classList.toggle('rec', st === 'rec');
+  btn.classList.toggle('on', st === 'rec');
+  btn.classList.toggle('busy', st === 'busy');
+  meter.classList.toggle('show', st === 'rec');
+  clearInterval(recTimer); recTimer = null;
+  if (st === 'rec') {
+    btn.setAttribute('aria-label', '结束说话并记账'); btn.title = '点一下结束并记账';
+    recT0 = Date.now();
+    const tick = () => { txt.innerHTML = `在听，说完点一下 · <span class="t">${Math.floor((Date.now() - recT0) / 1000)}s</span>`; };
+    tick(); recTimer = setInterval(tick, 1000);
+    commit.style.display = 'none';
+  } else if (st === 'busy') {
+    btn.setAttribute('aria-label', '正在转写，点一下取消'); btn.title = '正在转写，点一下取消';
+    txt.textContent = '正在转写…再点一下取消';
+    commit.style.display = 'none';
+  } else if (st === 'heard') {
+    btn.setAttribute('aria-label', '重新说话'); btn.title = '点一下重新说话';
+    txt.textContent = '听好了：核对一下，点「记上一笔」入账，也可以改字。';
+    commit.style.display = '';
+  } else {
+    btn.setAttribute('aria-label', '开始说话记账'); btn.title = '点一下开始说话';
+    txt.textContent = '点话筒说话，或直接打字；说完点「记上一笔」。';
+    commit.style.display = 'none';
+  }
+}
+function setupMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $('#micHint').textContent = '这个浏览器没有语音识别：请在输入框打字，效果完全一样（Chrome / Edge 可试试语音）。'; $('#btnMic').addEventListener('click', () => { $('#sayIn').focus(); toast('这个浏览器不支持语音，直接打字即可。'); }); return; }
+  recog = new SR(); recog.lang = 'zh-CN'; recog.interimResults = true; recog.continuous = false;
+  recog.onresult = (ev) => {
+    let interim = '', fin = '';
+    for (let i = 0; i < ev.results.length; i++) { const r = ev.results[i]; if (r.isFinal) fin += r[0].transcript; else interim += r[0].transcript; }
+    finalText = fin || finalText;
+    const shown = fin || interim;
+    $('#sayIn').value = shown;
+    $('#sayIn').classList.toggle('interim', !fin && !!interim);
+    clearTimeout(previewT); previewT = setTimeout(() => preview(shown), 200);
+  };
+  recog.onend = () => {
+    if (micState === 'busy') { setMicState('idle'); return; }   // 用户点了取消
+    const t = ($('#sayIn').value || finalText).trim();
+    $('#sayIn').classList.remove('interim');
+    if (t) { setMicState('heard'); preview(t); } else setMicState('idle');
+  };
+  recog.onerror = (ev) => {
+    setMicState('idle');
+    if (ev.error === 'aborted') return;
+    toast(ev.error === 'not-allowed' ? '麦克风没授权：允许麦克风，或直接打字。' : '没听清，再说一次或打到输入框里。', true);
+  };
+  $('#btnMic').addEventListener('click', () => {
+    if (micState === 'rec') { setMicState('busy'); try { recog.stop(); } catch { setMicState('idle'); } return; }
+    if (micState === 'busy') { try { recog.abort(); } catch {} setMicState('idle'); $('#sayIn').value = ''; return; }
+    finalText = ''; $('#sayIn').value = '';
+    try { recog.start(); setMicState('rec'); } catch { setMicState('idle'); }
+  });
+  $('#btnCommit').addEventListener('click', () => submitSay($('#sayIn').value));
+}
+
+/* ---------- 渲染全部 ---------- */
+function renderAll() {
+  if (!S) return;
+  renderTop(); renderFrame(); renderStrip(); renderWeek(); renderAdvice(); renderBiz(); renderDemo();
+  if (pick === S.day) renderDayList(S.daily);
+}
+
+/* ---------- 事件 ---------- */
+$('#btnSay').addEventListener('click', () => { $('#sayIn').focus(); });
+$('#sayIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitSay($('#sayIn').value); });
+$('#sayIn').addEventListener('input', () => { clearTimeout(previewT); previewT = setTimeout(() => preview($('#sayIn').value), 260); });
+$('#samples').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b) return; $('#sayIn').value = b.dataset.s; submitSay(b.dataset.s); });
+$('#btnWx').addEventListener('click', async () => {
+  const text = $('#wxText').value, temp = Number($('#wxTemp').value), rain = $('#wxRain').checked || text === '小雨';
+  await act('POST', '/api/weather', { text, temp, rain }, '天气改了，备料建议重新算过');
+});
+$('#btnPlay').addEventListener('click', async () => {
+  const r = await act('POST', '/api/demo/ten', {}, null);
+  if (r) { S.demoResult = { rows: r.rows }; renderDemo(); toast(`10 句回放：对 ${r.correct} / ${r.total}`); }
+});
+$('#btnClose').addEventListener('click', () => {
+  const c = (S.biz || []).find((b) => b.kind === 'close');
+  const msg = c ? c.text : `今天记了 ${S.daily.count} 笔，净额 ${yuan(S.daily.net)}。`;
+  toast('收工小结：' + msg);
+  speak('收工小结。' + msg.replace(/¥/g, '元'));
+  const li = [...document.querySelectorAll('#bizList li')].find((x) => x.textContent.includes('收工'));
+  if (li) { li.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto', block: 'center' }); }
+});
+$('#btnDelAll').addEventListener('click', async () => {
+  const base = S.seedSeq || 0;
+  const added = S.entries.filter((e) => Number(e.id.slice(1)) > base);
+  if (!added.length) { toast('今天还没有新记的账。'); return; }
+  for (const e of added) { try { await api('POST', '/api/voice/del', { id: e.id }); } catch {} }
+  const s = await api('GET', '/api/state'); S = s; renderAll(); toast(`已清掉今天新记的 ${added.length} 条`);
+});
+
+/* ---------- 初始化 ---------- */
+async function init() {
+  setupSettings();
+  const s = await api('GET', '/api/state');
+  S = s; pick = S.day; prevNet = S.daily.net;
+  $('#samples').innerHTML = S.demo.speeches.slice(0, 4).map((x) => `<button type="button" data-s="${esc(x)}">${esc(x)}</button>`).join('');
+  setupMic();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>陶仙居 · 门店海报和图文</title>
+<style>
+  :root{
+    --red:#a3281d; --red-deep:#7e1c14; --wall:#a3281d; --wall-2:#8f2118;
+    --cream:#fff8ec; --paper:#fdf3e1; --gold:#d9a441; --ink:#2a1a16; --ink-2:#5a4438; --line:#e6d2b4;
+    --kai:"Kaiti SC","KaiTi","STKaiti","楷体",serif;
+    --hei:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Heiti SC",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--hei);color:var(--ink);background:var(--wall);-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cream);background:var(--cream);color:var(--red-deep);border-radius:999px;padding:9px 18px;font-size:14px;font-weight:700;letter-spacing:.02em;transition:transform .15s ease,box-shadow .15s ease}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .btn.ghost{background:transparent;color:var(--cream)}
+  .btn.sm{padding:6px 12px;font-size:12.5px;border-radius:999px}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:var(--red-deep)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn:focus-visible,.chip:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* 顶栏：角落导航，标题 + 状态 + 唯一主按钮 */
+  header.top{display:flex;align-items:center;gap:18px;padding:16px 28px;border-bottom:1px solid rgba(255,248,236,.18);flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:14px;min-width:0}
+  .brand h1{font-family:var(--kai);font-size:26px;margin:0;color:var(--cream);letter-spacing:.06em;white-space:nowrap}
+  .brand .sub{font-size:12.5px;color:rgba(255,248,236,.75);letter-spacing:.04em}
+  .status{margin-left:auto;font-size:12.5px;color:rgba(255,248,236,.85);text-align:right;line-height:1.5}
+  .status b{color:var(--gold)}
+  .mode{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,248,236,.4);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--cream)}
+  .wrap{max-width:1360px;margin:0 auto;padding:0 28px 44px}
+
+  /* 主舞台：一整块红墙上开一个矩形窗口，展品整幅居中；名字与动作在窗口外 */
+  .stage{padding:26px 0 8px}
+  .wall{background:var(--wall-2);border:1px solid rgba(255,248,236,.16);border-radius:6px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+  .exhibit{background:var(--cream);border-radius:3px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+  .exhibit .frame{width:100%;display:flex;align-items:center;justify-content:center;background:#f6ead6;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  .exhibit .frame svg{display:block;max-width:100%;max-height:min(72vh,860px);width:auto;height:auto}
+  .exhibit .cap{font-size:12px;color:var(--ink-2);display:flex;gap:10px;flex-wrap:wrap;justify-content:center;text-align:center}
+  .exhibit .cap b{color:var(--ink)}
+
+  .outside{padding-top:6px;min-width:0}
+  .outside .kicker{font-size:12px;color:#f3cf7d;letter-spacing:.14em;margin-bottom:8px}
+  .outside h2{font-family:var(--kai);font-size:30px;line-height:1.2;color:var(--cream);margin:0 0 8px;letter-spacing:.04em}
+  .outside .desc{font-size:13px;color:rgba(255,248,236,.82);line-height:1.7;margin:0 0 14px}
+  .outside .acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:12.5px;color:rgba(255,248,236,.86);margin:0 0 14px}
+  .dl dt{color:rgba(255,248,236,.55)}
+  .dl dd{margin:0;color:var(--cream)}
+  .badge-ai{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;letter-spacing:.04em}
+  .badge-ai i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
+
+  /* 下面的展签条：可挑的 10 件 */
+  .shelf{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;padding:16px 0 4px}
+  .chip{display:flex;flex-direction:column;gap:2px;align-items:flex-start;border:1px solid rgba(255,248,236,.24);background:transparent;color:rgba(255,248,236,.82);border-radius:4px;padding:8px 10px;text-align:left;min-width:0;transition:background .15s ease,border-color .15s ease}
+  .chip b{font-size:12.5px;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .chip span{font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .chip.on{background:var(--cream);border-color:var(--cream)}
+  .chip.on b{color:var(--red-deep)} .chip.on span{color:var(--ink-2);opacity:1}
+
+  /* 下面三栏：文案 / 标识元数据 / 导出记录 */
+  .panels{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .panel{background:var(--cream);border-radius:4px;overflow:hidden;color:var(--ink)}
+  .panel h2{margin:0;padding:10px 14px;font-family:var(--kai);font-size:15px;letter-spacing:.06em;color:var(--red-deep);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .panel h2 small{font-family:var(--hei);font-weight:400;font-size:11.5px;color:var(--ink-2);letter-spacing:0}
+  .pbody{padding:12px 14px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .row label{font-size:12px;color:var(--ink-2);width:52px;flex:0 0 auto}
+  .row input[type=text],.row textarea,.row select{flex:1;min-width:0;border:1px solid #d9c4a4;background:#fffdf8;border-radius:3px;padding:6px 8px;font-size:13px;color:var(--ink);font-family:inherit}
+  .row textarea{min-height:54px;resize:vertical;line-height:1.5}
+  .row .hint{font-size:11.5px;color:var(--ink-2)}
+  .note{font-size:12px;color:var(--red-deep);background:#fbe9d2;border:1px solid #ecd0a4;border-radius:3px;padding:6px 9px;margin-top:6px}
+  .note:empty{display:none}
+  .pbody .btn{border-color:var(--red);color:var(--red-deep)}
+  .pbody .btn.gold{background:var(--red);border-color:var(--red);color:var(--cream)}
+  .meta-table{width:100%;border-collapse:collapse;font-size:12px}
+  .meta-table td{padding:5px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+  .meta-table td:first-child{width:96px;color:var(--ink-2)}
+  .meta-table code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;background:#f6ead6;padding:1px 5px;border-radius:2px}
+  .audit{list-style:none;margin:8px 0 0;padding:0;font-size:12px;display:grid;gap:4px}
+  .audit li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:3px 0}
+  .ok{color:#2f6b3a;font-weight:700}.bad{color:#a3281d;font-weight:700}
+  .exlog{list-style:none;margin:0;padding:0;font-size:12px;max-height:260px;overflow:auto}
+  .exlog li{padding:6px 0;border-bottom:1px dashed var(--line);line-height:1.5}
+  .exlog b{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--red-deep)}
+  .exlog time{color:var(--ink-2);font-size:11.5px}
+  .exlog .none{color:var(--ink-2);padding:8px 0}
+  footer{padding:18px 28px 30px;color:rgba(255,248,236,.92);font-size:12px;line-height:1.7;text-align:center}
+  footer b{color:var(--cream)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:var(--cream);padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:9;max-width:calc(100vw - 32px)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.bad{background:#7e1c14}
+
+  /* 选中的展品揭幕 */
+  @keyframes reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .exhibit .frame svg{animation:reveal .28s ease both}
+
+  @media (max-width:1080px){
+    .wall{grid-template-columns:minmax(0,1fr)}
+    .shelf{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .panels{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  }
+  @media (max-width:640px){
+    header.top{padding:12px 14px;gap:10px}
+    .brand h1{font-size:21px}
+    .brand .sub{display:none}
+    .status{text-align:left;margin-left:0;width:100%;order:3}
+    .wrap{padding:0 12px 30px}
+    .wall{padding:12px;gap:14px}
+    .exhibit{padding:8px}
+    .exhibit .frame svg{max-height:62vh}
+    .outside h2{font-size:24px}
+    .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .panels{grid-template-columns:minmax(0,1fr)}
+    .row label{width:100%}
+    footer{padding:14px 14px 24px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>陶仙居 · 门店海报和图文</h1>
+    <span class="sub">2 张 A2 海报 · 1 张 A3 菜单 · 6 张小红书图文 · 每张都带「AI 生成」</span>
+  </div>
+  <div class="status" id="statusline"></div>
+  <button class="btn" id="btnExport" type="button">下载当前展品</button>
+  <span class="mode" id="modeTxt">模板模式</span>
+</header>
+
+<div class="wrap">
+  <section class="stage" aria-label="主展台">
+    <div class="wall">
+      <div class="exhibit">
+        <div class="frame" id="frame"></div>
+        <div class="cap" id="cap"></div>
+      </div>
+      <div class="outside" id="outside"></div>
+    </div>
+    <div class="shelf" id="shelf" role="tablist" aria-label="全部展品"></div>
+  </section>
+
+  <div class="panels">
+    <section class="panel" aria-label="文案">
+      <h2>文案 <small>改字不改版 · 保存前过禁用词</small></h2>
+      <div class="pbody" id="copyBox"></div>
+    </section>
+    <section class="panel" aria-label="AI 标识与元数据">
+      <h2>AI 生成标识与元数据 <small id="auditSum"></small></h2>
+      <div class="pbody" id="metaBox"></div>
+    </section>
+    <section class="panel" aria-label="导出记录">
+      <h2>导出记录 <small id="exSum"></small></h2>
+      <div class="pbody"><ul class="exlog" id="exLog"></ul></div>
+    </section>
+  </div>
+</div>
+
+<footer>
+  <b>所有图都是自绘矢量图（SVG）</b>，不含他人肖像与版权素材；图上角标、页面标签、元数据字段三处都有「AI 生成」标识。<br/>
+  本页为 SAIG 比赛演示：陶仙居鱼籽炸酱面（示例店）与菜价均为虚构示例，不接真实社交平台。
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = null, sel = 'p1', busy = false;
+
+const api = async (method, path, body) => {
+  const r = await fetch(path, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok || (j && j.ok === false)) throw new Error((j && j.error) || ('请求失败 ' + r.status));
+  return j;
+};
+let toastT = null;
+function toast(msg, bad) { const el = $('#toast'); el.textContent = msg; el.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => { el.className = 'toast'; }, 2800); }
+const hm = (iso) => { const d = new Date(iso); return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const kb = (n) => n >= 1024 ? (n / 1024).toFixed(0) + ' KB' : n + ' B';
+
+function all() { return [...S.posters, S.menu, ...S.xhs]; }
+function cur() { return all().find((a) => a.id === sel) || all()[0]; }
+
+function renderTop() {
+  const a = S.list.find((x) => x.id === sel) || S.list[0];
+  const print = S.list.filter((x) => x.spec === 'a2' || x.spec === 'a3').length;
+  $('#statusline').innerHTML = `共 <b>${S.list.length}</b> 件展品（印刷尺寸 <b>${print}</b> 件 · 小红书图文 <b>${S.xhs.length}</b> 张）<br/>当前：<b>${esc(a.name)}</b> · ${a.w}×${a.h}px${a.wMm ? ' · ' + a.wMm + '×' + a.hMm + 'mm' : ''}`;
+}
+
+function renderStage() {
+  const a = cur();
+  if (!a) return;
+  $('#frame').innerHTML = a.svg;
+  $('#cap').innerHTML = `<span>展品 <b>${esc(a.id)}</b></span><span><b>${a.w}×${a.h}px</b></span>` + (a.wMm ? `<span><b>${a.wMm}×${a.hMm}mm</b> · ${a.dpi}dpi</span>` : `<span><b>${a.dpi}dpi</b> · 社交竖图</span>`);
+  const isPoster = a.kind === 'poster';
+  const isMenu = a.kind === 'menu';
+  const actions = isPoster
+    ? `<button class="btn gold" type="button" id="oPng">下载 PNG（${a.w}×${a.h}）</button><button class="btn ghost" type="button" id="oSvg">下载 SVG（矢量）</button>`
+    : isMenu
+      ? `<button class="btn gold" type="button" id="oPng">下载 PNG（A3 · ${a.dpi}dpi）</button><button class="btn ghost" type="button" id="oSvg">下载 SVG（送印）</button>`
+      : `<button class="btn gold" type="button" id="oPng">下载 PNG（1080×1440）</button><button class="btn ghost" type="button" id="oSvg">下载 SVG（矢量）</button>`;
+  const desc = isPoster
+    ? `海报文案：<b>${esc(a.copy.title.replace(/\n/g, ' / '))}</b>。版面按「一整块红墙开一个矩形窗口，展品居中」排；改文案、换模板都在下面，字号与版心不动。`
+    : isMenu
+      ? 'A3 竖版新菜单：左列 6 样面，右列 4 样小食饮品 + 一人食套餐卡，底部写清价格单位、过敏原与辣度备注。'
+      : `小红书 ${a.tpl} 图文：${esc(a.post.title)}。正文 ${a.post.body.length} 字，话题 ${a.post.tags.length} 个（${a.post.tags.map((t) => '#' + t).join(' ')}）。`;
+  $('#outside').innerHTML = `
+    <div class="kicker">${esc(isPoster ? '门店海报 · ' + a.tplLabel : isMenu ? '新菜单图' : '小红书图文 · 3:4')}</div>
+    <h2>${esc(a.name)}</h2>
+    <p class="desc">${desc}</p>
+    <div class="acts">${actions}</div>
+    <dl class="dl">
+      <dt>成品规格</dt><dd>${a.wMm ? `${a.wMm}×${a.hMm}mm${a.bleedMm ? '（四边各 ' + a.bleedMm + 'mm 出血）' : ''}` : '1080×1440px'} · ${a.w}×${a.h}px · ${a.dpi}dpi</dd>
+      <dt>AI 标识</dt><dd><span class="badge-ai"><i></i>${esc(S.label)}</span>（图上角标 + 页面标签 + 元数据）</dd>
+      <dt>文件</dt><dd>SVG 自绘矢量 · ${kb(a.svg.length)} · 可无损放大送印</dd>
+    </dl>`;
+  const bind = (id, fn) => { const b = $('#' + id); if (b) b.addEventListener('click', fn); };
+  bind('oPng', () => exportAsset('png'));
+  bind('oSvg', () => exportAsset('svg'));
+}
+
+function renderShelf() {
+  $('#shelf').innerHTML = S.list.map((x) => `<button type="button" class="chip${x.id === sel ? ' on' : ''}" data-id="${x.id}" role="tab" aria-selected="${x.id === sel}">
+      <b>${esc(x.id)} · ${esc(x.name.replace(/^门店海报 · |^小红书图文 · |^新菜单 · /, ''))}</b><span>${x.w}×${x.h}${x.spec === 'xhs' ? '' : ' · ' + x.dpi + 'dpi'}</span></button>`).join('');
+  $('#shelf').querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { sel = b.dataset.id; renderAll(); }));
+}
+
+/* ---------- 文案：海报可改 / 换模板；菜单与图文只读 ---------- */
+function renderCopy() {
+  const a = cur();
+  if (a.kind === 'poster') {
+    const c = a.copy;
+    $('#copyBox').innerHTML = `
+      <div class="row"><label for="cTpl">模板</label><select id="cTpl">
+        <option value="shop"${a.tpl === 'shop' ? ' selected' : ''}>门店张贴 · A2 竖版（300dpi）</option>
+        <option value="moments"${a.tpl === 'moments' ? ' selected' : ''}>朋友圈竖版 · 1080×1920</option>
+        <option value="menu"${a.tpl === 'menu' ? ' selected' : ''}>菜单合辑 · A3 竖版（300dpi）</option>
+      </select></div>
+      <div class="row"><label for="cEye">眉题</label><input id="cEye" type="text" maxlength="60" value="${esc(c.eyebrow)}"/></div>
+      <div class="row"><label for="cTitle">大标题</label><textarea id="cTitle" maxlength="60">${esc(c.title)}</textarea></div>
+      <div class="row"><label for="cSub">副标题</label><input id="cSub" type="text" maxlength="60" value="${esc(c.subtitle)}"/></div>
+      <div class="row"><label for="cAct">行动条</label><input id="cAct" type="text" maxlength="60" value="${esc(c.action)}"/></div>
+      <div class="row"><label for="cFacts">三条事实</label><textarea id="cFacts" maxlength="120">${esc(c.facts.join('\n'))}</textarea></div>
+      <div class="row"><button class="btn gold sm" type="button" id="cSave">保存文案</button><button class="btn sm" type="button" id="cReset">恢复原文</button><span class="hint">含绝对化 / 夸大 / 医疗保健类说法的词会在保存前被换掉</span></div>
+      <div class="note" id="cNote"></div>`;
+    $('#cSave').addEventListener('click', async () => {
+      const patch = { eyebrow: $('#cEye').value, title: $('#cTitle').value, subtitle: $('#cSub').value, action: $('#cAct').value, facts: $('#cFacts').value.split(/\n+/).map((s) => s.trim()).filter(Boolean).slice(0, 3) };
+      try {
+        const r = await api('POST', '/api/copy', { id: a.id, patch });
+        S = await api('GET', '/api/state');
+        renderAll();
+        const n = $('#cNote'); n.textContent = r.note.length ? '已保存。' + r.note.join('；') : '已保存。文案没有命中禁用词。';
+        toast('文案已保存到 ' + a.id);
+      } catch (e) { toast(e.message, true); }
+    });
+    $('#cReset').addEventListener('click', async () => {
+      const base = a.orig;
+      try { await api('POST', '/api/copy', { id: a.id, patch: base }); S = await api('GET', '/api/state'); renderAll(); toast('已恢复原始文案'); } catch (e) { toast(e.message, true); }
+    });
+    $('#cTpl').addEventListener('change', async (e) => {
+      try { await api('POST', '/api/poster/tpl', { id: a.id, tpl: e.target.value }); S = await api('GET', '/api/state'); renderAll(); toast('模板已换成：' + e.target.selectedOptions[0].textContent); } catch (err) { toast(err.message, true); }
+    });
+  } else if (a.kind === 'menu') {
+    $('#copyBox').innerHTML = `<div class="hint" style="font-size:12.5px;color:var(--ink-2);line-height:1.7">菜单图由菜品表直接生成（10 样 + 一人食套餐），不需要手改版面。</div>
+      <table class="meta-table" style="margin-top:8px"><tbody>${S.dishes.map((d) => `<tr><td>${esc(d.name)}</td><td><b>¥${d.price}</b> · ${esc(d.desc)}</td></tr>`).join('')}</tbody></table>
+      <div class="note" style="display:block">提示：改价请改 code/lib/rules.mjs 的 DISHES，图和页面会一起变。</div>`;
+  } else {
+    const p = a.post;
+    $('#copyBox').innerHTML = `<div class="row"><label>标题</label><div style="flex:1;font-size:15px;font-weight:700">${esc(p.title)}</div></div>
+      <div class="row"><label>正文</label><div style="flex:1;font-size:13px;line-height:1.7">${esc(p.body)}</div></div>
+      <div class="row"><label>话题</label><div style="flex:1">${p.tags.map((t) => `<span class="badge-ai" style="border-color:var(--red);color:var(--red-deep);margin:0 4px 4px 0">#${esc(t)}</span>`).join('')}</div></div>
+      <div class="row"><button class="btn sm" type="button" id="cCopy">复制文案（标题 + 正文 + 话题）</button></div>
+      <div class="note">直接粘贴到小红书发布页即可；图片点右边「下载当前展品」。</div>`;
+    $('#cCopy').addEventListener('click', async () => {
+      const txt = `${p.title}\n\n${p.body}\n\n${p.tags.map((t) => '#' + t).join(' ')}`;
+      try { await navigator.clipboard.writeText(txt); toast('文案已复制'); } catch { toast('浏览器没给剪贴板权限，请手动选中复制', true); }
+    });
+  }
+}
+
+function renderMeta() {
+  const a = cur();
+  const m = S.meta.find((x) => x.id === a.id);
+  $('#metaBox').innerHTML = `
+    <table class="meta-table"><tbody>
+      <tr><td>aigc</td><td><code>${m.aigc}</code>（true = 含 AI 生成内容）</td></tr>
+      <tr><td>aigcLabel</td><td><code>${esc(S.label)}</code> · 图上角标 + 页面标签</td></tr>
+      <tr><td>source</td><td>${esc(m.source)}</td></tr>
+      <tr><td>generatedBy</td><td>${esc(m.generatedBy)}</td></tr>
+      <tr><td>method</td><td>${esc(m.method)}</td></tr>
+      <tr><td>license</td><td>${esc(m.license)}</td></tr>
+      <tr><td>generatedAt</td><td>${esc(m.generatedAt)}</td></tr>
+    </tbody></table>
+    <ul class="audit">${S.audit.map((x) => `<li><span>${esc(x.id)} ${esc(x.name)}</span><span class="${x.ok ? 'ok' : 'bad'}">${x.ok ? '✓ 尺寸 / 标识 / 元数据齐全' : '✗ ' + esc(x.errs.join('；'))}</span></li>`).join('')}</ul>`;
+  $('#auditSum').textContent = S.auditOk ? `全部 ${S.audit.length} 件通过体检` : '有未通过项';
+}
+
+function renderExports() {
+  $('#exSum').textContent = S.exports.length ? `共 ${S.exports.length} 次 · 可追溯` : '还没有导出';
+  $('#exLog').innerHTML = S.exports.length ? S.exports.map((r) => { const dim = r.wMm ? ' · ' + r.wMm + '×' + r.hMm + 'mm · ' + r.dpi + 'dpi' : ''; return `<li><b>${esc(r.id)}</b> ${esc(r.assetId)} ${esc(r.format.toUpperCase())} · ${r.w}×${r.h}px${dim} · ${kb(r.bytes)}<br/><time>${hm(r.at)} · ${esc(r.by)}</time></li>`; }).join('') : '<li class="none">点展品右上的按钮下载一张，这里会出现导出记录（编号 / 尺寸 / 字节 / 时间 / 操作人）。</li>';
+}
+
+function renderAll() {
+  renderTop(); renderStage(); renderShelf(); renderCopy(); renderMeta(); renderExports();
+}
+
+/* ---------- 导出：SVG 直接下载；PNG 用 canvas 按原尺寸栅格化后下载，再把记录回填服务端 ---------- */
+function saveBlob(blob, name) {
+  const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+async function exportAsset(fmt) {
+  if (busy) return; const a = cur(); busy = true;
+  const btn = fmt === 'png' ? $('#oPng') : $('#oSvg');
+  try {
+    if (fmt === 'svg') {
+      const blob = new Blob([a.svg], { type: 'image/svg+xml;charset=utf-8' });
+      saveBlob(blob, `${a.id}-${a.tpl || 'asset'}-${a.w}x${a.h}.svg`);
+      await api('POST', '/api/export', { id: a.id, format: 'svg', bytes: blob.size });
+      S = await api('GET', '/api/state'); renderAll(); toast('已下载 SVG（矢量，可无损放大送印）');
+    } else {
+      if (btn) { btn.disabled = true; btn.textContent = '正在栅格化 ' + a.w + '×' + a.h + ' …'; }
+      await new Promise((r) => setTimeout(r, 30));
+      const img = new Image(); const url = URL.createObjectURL(new Blob([a.svg], { type: 'image/svg+xml;charset=utf-8' }));
+      await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('图没渲染出来')); img.src = url; });
+      const cv = document.createElement('canvas'); cv.width = a.w; cv.height = a.h;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff8ec'; ctx.fillRect(0, 0, a.w, a.h); ctx.drawImage(img, 0, 0, a.w, a.h);
+      URL.revokeObjectURL(url);
+      const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+      if (!blob) throw new Error('浏览器内存不够，这张 PNG 没生成，请改用 SVG 下载');
+      saveBlob(blob, `${a.id}-${a.tpl || 'asset'}-${a.w}x${a.h}.png`);
+      await api('POST', '/api/export', { id: a.id, format: 'png', bytes: blob.size });
+      S = await api('GET', '/api/state'); renderAll(); toast('已下载 PNG ' + a.w + '×' + a.h + '（' + kb(blob.size) + '）');
+    }
+  } catch (e) { toast(e.message || '导出失败', true); }
+  finally { busy = false; const b = $('#oPng'); if (b && fmt === 'png') { b.disabled = false; renderStage(); } }
+}
+
+async function init() {
+  try {
+    S = await api('GET', '/api/state');
+    $('#modeTxt').textContent = (await api('GET', '/api/health')).mode === 'online' ? '在线模式' : '模板模式';
+    renderAll();
+  } catch (e) { toast('加载失败：' + e.message, true); }
+}
+$('#btnExport').addEventListener('click', () => exportAsset('png'));
+init();
+</script>
+</body>
+</html>

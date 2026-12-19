@@ -1,0 +1,465 @@
+{
+  "v": 1,
+  "seed": 20261215,
+  "createdAt": "2026-12-19T02:24:26.504Z",
+  "helpers": [
+    {
+      "id": "h01",
+      "name": "糯米",
+      "building": "松风2栋",
+      "tag": "爱顺路",
+      "busy": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "willingness": 83,
+      "credit": 69,
+      "capacity": 4,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h02",
+      "name": "芝麻",
+      "building": "松风4栋",
+      "tag": "手速快",
+      "busy": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "willingness": 46,
+      "credit": 73,
+      "capacity": 3,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h03",
+      "name": "团子",
+      "building": "梧桐1栋",
+      "tag": "午休有空",
+      "busy": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "willingness": 80,
+      "credit": 94,
+      "capacity": 2,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h04",
+      "name": "豆包",
+      "building": "梧桐3栋",
+      "tag": "晚课结束晚",
+      "busy": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "willingness": 68,
+      "credit": 84,
+      "capacity": 2,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h05",
+      "name": "芋圆",
+      "building": "荷塘1栋",
+      "tag": "早八在",
+      "busy": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "willingness": 81,
+      "credit": 97,
+      "capacity": 4,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h06",
+      "name": "桃酥",
+      "building": "松风1栋",
+      "tag": "周末常在",
+      "busy": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "willingness": 86,
+      "credit": 71,
+      "capacity": 3,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h07",
+      "name": "年糕",
+      "building": "荷塘2栋",
+      "tag": "爱跑腿",
+      "busy": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "willingness": 56,
+      "credit": 77,
+      "capacity": 1,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h08",
+      "name": "米糕",
+      "building": "梧桐2栋",
+      "tag": "图书馆党",
+      "busy": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "willingness": 54,
+      "credit": 85,
+      "capacity": 4,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h09",
+      "name": "春卷",
+      "building": "松风3栋",
+      "tag": "夜猫子",
+      "busy": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "willingness": 62,
+      "credit": 73,
+      "capacity": 1,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h10",
+      "name": "汤圆",
+      "building": "荷塘3栋",
+      "tag": "饭点方便",
+      "busy": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true
+      ],
+      "willingness": 74,
+      "credit": 78,
+      "capacity": 3,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h11",
+      "name": "粽子",
+      "building": "梧桐4栋",
+      "tag": "午后才起",
+      "busy": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "willingness": 80,
+      "credit": 70,
+      "capacity": 4,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "h12",
+      "name": "凉粉",
+      "building": "教学楼",
+      "tag": "课间顺路",
+      "busy": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "willingness": 84,
+      "credit": 75,
+      "capacity": 2,
+      "taken": 0,
+      "takenSlots": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "text": "帮我把一食堂的午饭带到荷塘2栋楼下",
+      "building": "荷塘2栋",
+      "slot": 2,
+      "type": "带饭",
+      "id": "r01",
+      "status": "queued",
+      "acceptor": null,
+      "rounds": [],
+      "askedIds": [],
+      "createdAt": null
+    },
+    {
+      "text": "快递驿站有个小包裹，帮我取到梧桐3栋",
+      "building": "梧桐3栋",
+      "slot": 5,
+      "type": "取快递",
+      "id": "r02",
+      "status": "queued",
+      "acceptor": null,
+      "rounds": [],
+      "askedIds": [],
+      "createdAt": null
+    },
+    {
+      "text": "下午两点前把打印好的材料从图书馆送到教学楼",
+      "building": "教学楼",
+      "slot": 3,
+      "type": "送文件",
+      "id": "r03",
+      "status": "queued",
+      "acceptor": null,
+      "rounds": [],
+      "askedIds": [],
+      "createdAt": null
+    },
+    {
+      "text": "晚上帮我从松风1栋带一杯热豆浆到图书馆",
+      "building": "图书馆",
+      "slot": 6,
+      "type": "带饭",
+      "id": "r04",
+      "status": "queued",
+      "acceptor": null,
+      "rounds": [],
+      "askedIds": [],
+      "createdAt": null
+    },
+    {
+      "text": "早上帮我把落在松风4栋的课本带到梧桐1栋",
+      "building": "梧桐1栋",
+      "slot": 0,
+      "type": "送文件",
+      "id": "r05",
+      "status": "queued",
+      "acceptor": null,
+      "rounds": [],
+      "askedIds": [],
+      "createdAt": null
+    },
+    {
+      "text": "帮我从圆通驿站取两箱书到松风3栋",
+      "building": "松风3栋",
+      "slot": 4,
+      "type": "取快递",
+      "id": "r06",
+      "status": "queued",
+      "acceptor": null,
+      "rounds": [],
+      "askedIds": [],
+      "createdAt": null
+    },
+    {
+      "text": "中午帮我去一食堂排份牛肉面带回来",
+      "building": "梧桐4栋",
+      "slot": 1,
+      "type": "带饭",
+      "id": "r07",
+      "status": "queued",
+      "acceptor": null,
+      "rounds": [],
+      "askedIds": [],
+      "createdAt": null
+    },
+    {
+      "text": "帮我借一下图书馆三楼的那本参考书，送到松风3栋",
+      "building": "松风3栋",
+      "slot": 3,
+      "type": "借东西",
+      "id": "r08",
+      "status": "queued",
+      "acceptor": null,
+      "rounds": [],
+      "askedIds": [],
+      "createdAt": null
+    },
+    {
+      "text": "傍晚下班前帮我打印一叠表格送到教学楼",
+      "building": "教学楼",
+      "slot": 5,
+      "type": "送文件",
+      "id": "r09",
+      "status": "queued",
+      "acceptor": null,
+      "rounds": [],
+      "askedIds": [],
+      "createdAt": null
+    },
+    {
+      "text": "帮我从快递驿站带个雨伞到梧桐2栋",
+      "building": "梧桐2栋",
+      "slot": 4,
+      "type": "取快递",
+      "id": "r10",
+      "status": "queued",
+      "acceptor": null,
+      "rounds": [],
+      "askedIds": [],
+      "createdAt": null
+    }
+  ]
+}

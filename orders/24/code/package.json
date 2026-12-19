@@ -1,0 +1,14 @@
+{
+  "name": "saig-24-culture-event",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "文化活动策划和报名助手 · 输入主题出策划案（时间/地点/人员/物料/预算）+ 宣传文案 + 海报 → 报名表 + 站内提醒 + ics 日历 → 活动后一页小结（零依赖 Node ≥18）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node backend/server.mjs",
+    "dev": "node backend/server.mjs",
+    "test": "node --test backend/test/acceptance.test.mjs"
+  }
+}

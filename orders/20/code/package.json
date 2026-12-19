@@ -1,0 +1,10 @@
+{
+  "name": "saig-20-shop-poster",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "鱼籽炸酱面门店海报和图文 · 2 张 A2 门店海报 + 1 张 A3 新菜单 + 6 张小红书图文（1080×1440），全部自绘 SVG，带「AI 生成」标识与元数据（零依赖 Node）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.mjs", "test": "node --test test/acceptance.test.mjs" }
+}

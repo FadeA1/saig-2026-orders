@@ -1,0 +1,10 @@
+{
+  "name": "saig-15-tuntu-match",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "需求匹配：按距离 / 空闲 / 意愿 / 信用四维排序，每轮最多问 3 个豚豚，没人接再扩大（零依赖 Node）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" }
+}

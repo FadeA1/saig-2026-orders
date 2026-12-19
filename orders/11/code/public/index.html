@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>豚豚帮我找人带饭 · A2A 互助单</title>
+<style>
+  :root{
+    --cream:#fbf8f1; --cream-2:#f4eee2; --ink:#26221c; --ink-2:#5c554a; --ink-3:#8a8072;
+    --pink:#e86a92; --pink-soft:#fbe3ea; --green:#1f6f5c; --green-soft:#e2f0ea;
+    --amber:#c98a1b; --amber-soft:#fbf0d7; --line:#e4dccd; --card:#fffdf8;
+    --r:16px; --shadow:0 1px 0 #efe8da, 0 8px 24px -18px rgba(38,34,28,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--cream); color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.round{font-family:"PingFang SC","Microsoft YaHei",ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .wrap{max-width:1240px;margin:0 auto;padding:18px 18px 48px}
+
+  /* 顶栏 */
+  header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 2px 14px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand .mark{width:38px;height:38px;border-radius:12px;background:var(--pink);display:grid;place-items:center;flex:none;box-shadow:0 4px 0 #d4527a}
+  .brand h1{font-size:19px;margin:0;letter-spacing:.3px}
+  .brand small{display:block;color:var(--ink-3);font-size:12px;font-weight:400;letter-spacing:.2px}
+  .spacer{flex:1}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .badge.b-pink{background:var(--pink-soft);border-color:#f3c3d2;color:#9c2f55}
+  .badge.b-green{background:var(--green-soft);border-color:#bcdccf;color:#155245}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:12px;font-size:13px;transition:transform .06s ease, background .15s}
+  .btn:hover{background:#fff}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 0 #155245}
+  .btn.primary:hover{background:#1a6251}
+  .btn.pink{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 3px 0 #d4527a}
+  .btn.pink:hover{background:#e15a86}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:5px 10px;border-radius:10px;font-size:12px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+  /* 状态条 */
+  .flow{display:flex;gap:0;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:14px;box-shadow:var(--shadow);overflow-x:auto}
+  .step{display:flex;align-items:center;gap:8px;padding:4px 12px;color:var(--ink-3);font-size:13px;white-space:nowrap;border-radius:10px}
+  .step .num{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;flex:none;background:#fff}
+  .step.done{color:var(--green)}
+  .step.done .num{background:var(--green);border-color:var(--green);color:#fff}
+  .step.now{color:var(--ink);font-weight:600;background:var(--pink-soft)}
+  .step.now .num{background:var(--pink);border-color:var(--pink);color:#fff}
+  .step .arrow{color:#d8cfbd;margin-left:8px}
+
+  /* 三栏 */
+  .grid{display:grid;grid-template-columns:1.05fr 1.25fr 1fr;gap:14px;align-items:start}
+  @media (max-width:1020px){.grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:720px){.grid{grid-template-columns:1fr}}
+  .col{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;min-height:120px}
+  .col > h2{margin:0;padding:12px 14px 10px;font-size:14px;letter-spacing:.4px;display:flex;align-items:center;gap:8px;border-bottom:1px dashed var(--line);color:var(--ink)}
+  .col > h2 .tag{font-size:11px;font-weight:400;color:var(--ink-3);margin-left:auto}
+  .col .body{padding:12px 14px}
+
+  /* 对话气泡 */
+  .chat{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto;padding:4px 2px}
+  .bubble{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+  .bubble.me{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
+  .bubble.bot{align-self:flex-start;background:var(--cream-2);color:var(--ink);border-bottom-left-radius:4px}
+  .bubble.sys{align-self:center;background:var(--amber-soft);color:#7a5410;font-size:12.5px;border-radius:10px;text-align:center}
+  .bubble .who{display:block;font-size:11px;opacity:.75;margin-bottom:2px}
+  .say{display:flex;gap:8px;margin-top:10px}
+  .say input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;background:#fff}
+  .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .quick button{border:1px dashed var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;color:var(--ink-2)}
+  .quick button:hover{border-color:var(--pink);color:#9c2f55}
+
+  /* 任务卡 */
+  .task{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+  .task .k{font-size:11px;color:var(--ink-3);letter-spacing:.4px}
+  .task .row{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}
+  .task .cell strong{font-size:17px}
+  .task .cell span{display:block;font-size:11px;color:var(--ink-3);letter-spacing:.3px}
+  .task .fee{color:var(--pink)}
+
+  /* 豚豚候选 */
+  .offers{display:flex;flex-direction:column;gap:10px}
+  .offer{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;display:flex;gap:10px;align-items:flex-start;transition:border-color .15s, box-shadow .15s}
+  .offer:hover{border-color:#d8cbb4}
+  .offer.picked{border-color:var(--green);box-shadow:0 0 0 2px var(--green-soft)}
+  .avatar{width:40px;height:40px;border-radius:50%;background:var(--pink-soft);display:grid;place-items:center;flex:none;font-size:18px}
+  .offer .info{flex:1;min-width:0}
+  .offer .line1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .offer .nm{font-weight:600}
+  .offer .meta{color:var(--ink-3);font-size:12px}
+  .offer .msg{font-size:13px;color:var(--ink-2);margin-top:4px;white-space:pre-wrap}
+  .offer .price{font-weight:700;color:var(--pink);white-space:nowrap}
+  .more{margin-top:8px;border:1px dashed var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+  .more summary{font-size:12px;color:var(--ink-3);cursor:pointer}
+  .conf{scroll-margin-top:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .chip{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--cream-2);color:var(--ink-2)}
+  .chip.ok{background:var(--green-soft);color:#155245}
+  .chip.warn{background:var(--amber-soft);color:#7a5410}
+
+  /* 确认面板 */
+  .conf{margin-top:10px;border:1.5px solid var(--pink);border-radius:14px;background:var(--pink-soft);padding:10px 12px}
+  .conf h3{margin:0 0 6px;font-size:13px;color:#9c2f55;letter-spacing:.3px}
+  .conf .item{background:#fff;border:1px solid #f3c3d2;border-radius:12px;padding:10px;margin-top:8px}
+  .conf .item .q{font-size:13.5px}
+  .conf .item .acts{display:flex;gap:8px;margin-top:8px;align-items:center}
+  .conf .item .dec{font-size:12px;color:var(--ink-3)}
+
+  /* 协议日志 */
+  .log{display:flex;flex-direction:column;gap:8px;max-height:430px;overflow:auto}
+  .m{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px}
+  .m .hd{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-3)}
+  .m .ty{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--cream-2);color:var(--ink)}
+  .m .ty.task_card{background:#e8f0fb;color:#1d4c8a}
+  .m .ty.offer{background:#fde9ef;color:#9c2f55}
+  .m .ty.ask_owner{background:var(--pink-soft);color:#9c2f55}
+  .m .ty.decline{background:#f1ede4;color:#6b6458}
+  .m .ty.system{background:#f1ede4;color:#6b6458}
+  .m .ty.confirm{background:var(--green-soft);color:#155245}
+  .m .ty.done{background:var(--green-soft);color:#0f4b3d}
+  .m .ty.rate{background:var(--amber-soft);color:#7a5410}
+  .m .tx{font-size:12.5px;margin-top:4px;white-space:pre-wrap}
+  .m details{margin-top:4px}
+  .m summary{font-size:11px;color:var(--ink-3);cursor:pointer}
+  .m pre{margin:6px 0 0;font-size:11px;line-height:1.5;background:#faf7f0;border-radius:8px;padding:8px;overflow:auto;max-height:180px}
+
+  /* 评分 */
+  .rate-box{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px}
+  .stars{display:flex;gap:4px;font-size:26px;line-height:1}
+  .star{background:none;border:none;padding:0 2px;color:#ddd2bd;transition:transform .08s}
+  .star.on{color:#e0a020}
+  .star:hover{transform:scale(1.12)}
+  .rate-box textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;margin-top:8px;resize:vertical;min-height:52px}
+
+  /* 同学一览 */
+  .people{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
+  .people h2{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+  .people h2 .tag{font-size:11px;font-weight:400;color:var(--ink-3)}
+  .people .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+  .pp{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:#fff}
+  .pp .av{width:26px;height:26px;border-radius:50%;background:var(--cream-2);display:grid;place-items:center;font-size:13px;flex:none}
+  .pp .t{min-width:0}
+  .pp .t b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pp .t span{font-size:11px;color:var(--ink-3)}
+  .pp.me{border-color:var(--green);background:var(--green-soft)}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.warn{background:#9c2f55}
+  .muted{color:var(--ink-3);font-size:12px}
+  .empty{padding:18px 6px;text-align:center;color:var(--ink-3);font-size:13px}
+  .peekwrap{position:relative}
+  .peek{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+  .peek svg{display:block}
+  .rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  footer{margin-top:22px;color:var(--ink-3);font-size:12px;text-align:center;line-height:1.8}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:640px){
+    .wrap{padding:12px 12px 36px}
+    body{font-size:14px}
+    header.top{gap:8px}
+    .brand h1{font-size:17px}
+    .brand small{font-size:11px;white-space:normal}
+    .brand{flex:1 1 100%}
+    header.top .spacer{display:none}
+    header.top .btn{padding:8px 10px;font-size:13px}
+    .flow{padding:8px}
+    .step{padding:4px 8px}
+    .col > h2{flex-wrap:wrap}
+    .chat{max-height:300px}
+    .offer{flex-wrap:wrap}
+    .offer .line1{row-gap:2px}
+    .conf .item .acts{flex-wrap:wrap}
+    .task .row{gap:8px 12px}
+    .people .list{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+    .toast{width:calc(100vw - 32px)}
+  }
+  img,svg,pre,textarea{max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="13" rx="8" ry="6.2" fill="#fff"/><circle cx="9" cy="11.5" r="1.2" fill="#26221c"/><circle cx="15" cy="11.5" r="1.2" fill="#26221c"/><path d="M9.5 15.2c1.4 1 3.6 1 5 0" stroke="#26221c" stroke-width="1.3" stroke-linecap="round"/><path d="M4.5 9.6c1-1.6 2.6-2.6 4.4-3.2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <h1>豚豚帮我找人带饭</h1>
+        <small>A2A 互助单 · 一句话 → 任务卡 → 豚豚协商 → 主人确认 → 送达互评</small>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <span class="badge" id="modeBadge"><span class="dot"></span><span id="modeText">模板模式</span></span>
+    <button class="btn ghost" id="btnReset" title="把数据和进度重置回初始状态">重置演示</button>
+    <button class="btn pink" id="btnDemo">一键演示整单</button>
+  </header>
+
+  <div class="flow" id="flow" aria-label="订单进度"></div>
+
+  <div class="grid">
+    <!-- 左：主人端 -->
+    <section class="col" aria-labelledby="h-me">
+      <h2 id="h-me">
+        <span class="peek" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#fbe3ea"/><ellipse cx="12" cy="13" rx="6" ry="4.6" fill="#e86a92"/><circle cx="10" cy="12" r="1" fill="#fff"/><circle cx="14" cy="12" r="1" fill="#fff"/></svg>
+        </span>
+        我的豚豚 <span class="tag" id="meName">—</span>
+      </h2>
+      <div class="body">
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <div class="say">
+          <input id="sayInput" type="text" placeholder="说一句：谁能帮我带份饭，12:30 前，8 币" autocomplete="off" aria-label="对豚豚说一句话" />
+          <button class="btn primary" id="btnSay">说给豚豚</button>
+        </div>
+        <div class="quick" id="quick">
+          <button type="button" data-t="谁能帮我带份饭，一食堂的炸鸡饭，送到松风1栋，12:30 前，跑腿费 8 币">带份炸鸡饭</button>
+          <button type="button" data-t="中午帮我带碗牛肉面，送到梧桐3栋，12:20 前，跑腿费 12 币，见面给我">牛肉面·要见面</button>
+          <button type="button" data-t="帮我带杯奶茶，送到松风1栋，13:00 前，跑腿费 6 币">带杯奶茶</button>
+          <button type="button" data-t="谁能帮我带份饭，送到松风1栋，12:30 前，跑腿费 80 币">试试 80 币</button>
+        </div>
+        <div id="taskBox"></div>
+      </div>
+    </section>
+
+    <!-- 中：豚豚们 / 确认 -->
+    <section class="col" aria-labelledby="h-agents">
+      <h2 id="h-agents">
+        <span class="peek" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#e2f0ea"/><ellipse cx="12" cy="13" rx="6" ry="4.6" fill="#1f6f5c"/><circle cx="10" cy="12" r="1" fill="#fff"/><circle cx="14" cy="12" r="1" fill="#fff"/></svg>
+        </span>
+        豚豚们的回复 <span class="tag" id="agentsTag">0 个能接</span>
+      </h2>
+      <div class="body">
+        <div class="offers" id="offers"></div>
+        <div id="confBox"></div>
+        <div id="doneBox"></div>
+      </div>
+    </section>
+
+    <!-- 右：协议日志 -->
+    <section class="col" aria-labelledby="h-log">
+      <h2 id="h-log">
+        协商日志 · 消息格式 <span class="tag">JSON · A2A 风格</span>
+      </h2>
+      <div class="body">
+        <div class="log" id="log" aria-live="off"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="people">
+    <h2>附近的同学与他们的豚豚 <span class="tag" id="peopleTag">22 位同学 · 全部虚构数据</span></h2>
+    <div class="list" id="people"></div>
+  </div>
+
+  <footer>
+    本页为 SAIG 比赛演示：所有同学、楼栋、价格均为虚构；跑腿费用「豚币」虚拟积分记账，<b>不接任何真实支付</b>，单笔上限 50 豚币。<br/>
+    对话模式：<span id="footMode">模板模式</span> · 协议文档见 <code>code/PROTOCOL.md</code>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = null;
+let stars = 5;
+let busy = false;
+
+const FLOW = [
+  { k: 'idle', label: '等你说一句' },
+  { k: 'dispatching', label: '发单中' },
+  { k: 'negotiating', label: '协商中' },
+  { k: 'pending_owner', label: '待主人确认' },
+  { k: 'in_progress', label: '进行中' },
+  { k: 'delivered', label: '已送达' },
+  { k: 'rated', label: '已互评' },
+];
+
+function toast(msg, warn) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (warn ? ' warn' : '');
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(() => (t.className = 'toast'), 2600);
+}
+
+async function api(method, url, body) {
+  const res = await fetch(url, { method, headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('请求失败 ' + res.status));
+  return data;
+}
+
+function me() { return S.people.find((p) => p.id === S.me); }
+function statusNow() {
+  if (!S.order) return 'idle';
+  return S.order.status === 'cancelled' ? 'cancelled' : S.order.status;
+}
+
+function renderFlow() {
+  const st = statusNow();
+  const idx = st === 'cancelled' ? -1 : FLOW.findIndex((f) => f.k === st);
+  const cur = Math.max(0, idx);
+  $('#flow').innerHTML = FLOW.map((f, i) => {
+    const cls = i < cur ? 'done' : i === cur ? 'now' : '';
+    return `<div class="step ${cls}"><span class="num">${i < cur ? '✓' : i}</span>${esc(f.label)}${i < FLOW.length - 1 ? '<span class="arrow">›</span>' : ''}</div>`;
+  }).join('') + (st === 'cancelled' ? '<div class="step now" style="background:#fde9ef"><span class="num">!</span>已取消</div>' : '');
+}
+
+function renderChat() {
+  const m = me();
+  const out = [];
+  out.push(`<div class="bubble bot"><span class="who">${esc(m.agentName)}</span>我在呢。想让我帮你找人带饭，就直接说一句，比如「谁能帮我带份饭，12:30 前，跑腿费 8 币」。</div>`);
+  for (const msg of (S.messages || [])) {
+    if (msg.type === 'task_card' && msg.from === m.agentId) {
+      out.push(`<div class="bubble me"><span class="who">我</span>${esc(S.order?.card?.raw || '')}</div>`);
+      out.push(`<div class="bubble bot"><span class="who">${esc(m.agentName)}</span>任务卡拆好了：<b>${esc(msg.payload.what)}</b>　送到 ${esc(msg.payload.to)}　${esc(msg.payload.byWhen)}　跑腿费 ${msg.payload.fee} 币。正在问附近同学的豚豚。</div>`);
+    } else if (msg.type === 'ask_owner' && msg.payload?.forWho === 'me') {
+      out.push(`<div class="bubble bot"><span class="who">${esc(m.agentName)}</span>${esc(msg.text)}</div>`);
+    } else if (msg.type === 'confirm' && msg.from === m.agentId) {
+      out.push(`<div class="bubble bot"><span class="who">${esc(m.agentName)}</span>${esc(msg.text)}</div>`);
+    } else if (msg.type === 'system') {
+      out.push(`<div class="bubble sys">${esc(msg.text)}</div>`);
+    } else if (msg.type === 'done') {
+      out.push(`<div class="bubble bot"><span class="who">${esc(m.agentName)}</span>${esc(msg.text)}</div>`);
+    } else if (msg.type === 'rate') {
+      out.push(`<div class="bubble bot"><span class="who">${esc(m.agentName)}</span>${esc(msg.text)}</div>`);
+    }
+  }
+  const el = $('#chat');
+  el.innerHTML = out.join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function renderTask() {
+  const o = S.order;
+  if (!o) { $('#taskBox').innerHTML = ''; return; }
+  const c = o.card;
+  $('#taskBox').innerHTML = `
+    <div class="task">
+      <div class="k">任务卡 · TASK CARD · ${esc(c.taskId)}</div>
+      <div class="row">
+        <div class="cell"><span>要什么</span><strong>${esc(c.what)}</strong></div>
+        <div class="cell"><span>送到</span><strong>${esc(c.to)}</strong></div>
+        <div class="cell"><span>几点前</span><strong>${esc(c.byWhen)}</strong></div>
+        <div class="cell"><span>跑腿费</span><strong class="fee">${c.fee} 豚币</strong></div>
+      </div>
+      ${c.feeNote ? `<div class="muted" style="margin-top:6px">${esc(c.feeNote)}</div>` : ''}
+    </div>`;
+}
+
+function renderOffers() {
+  const o = S.order;
+  const box = $('#offers');
+  if (!o) { box.innerHTML = `<div class="empty">还没发单。在左边说一句话，你的豚豚就会去问附近同学的豚豚。</div>`; $('#agentsTag').textContent = '0 个能接'; return; }
+  const offers = o.offers || [];
+  $('#agentsTag').textContent = o.status === 'negotiating' ? `${offers.length} 个能接` : (o.chosenOffer ? '已选定' : offers.length + ' 个能接');
+  if (!offers.length) {
+    box.innerHTML = `<div class="empty">${o.status === 'cancelled' ? '附近暂时没有豚豚能接这单。把跑腿费调高一点或换个时间再试。' : ''}</div>`;
+    return;
+  }
+  const chosen = o.chosenOffer ? o.chosenOffer.payload.agentId : null;
+  const card = (of) => {
+    const p = of.payload;
+    const person = S.people.find((x) => x.id === p.ownerId) || {};
+    const picked = chosen === p.agentId;
+    const canPick = o.status === 'negotiating';
+    return `<div class="offer ${picked ? 'picked' : ''}">
+      <div class="avatar" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="13" rx="7" ry="5.4" fill="#e86a92"/><circle cx="10" cy="12" r="1" fill="#fff"/><circle cx="14" cy="12" r="1" fill="#fff"/><path d="M10 15.4c1.2.8 2.8.8 4 0" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><path d="M5.6 9.8c.8-1.4 2.2-2.3 3.8-2.8" stroke="#e86a92" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+      <div class="info">
+        <div class="line1">
+          <span class="nm">${esc(p.ownerName)}的豚豚</span>
+          <span class="meta">${esc(p.building)} ${esc(p.floor)}</span>
+          <span class="price">${p.price} 豚币</span>
+        </div>
+        <div class="msg">${esc(of.text)}</div>
+        <div class="chips">
+          <span class="chip">信用 ${person.credit ?? '—'}</span>
+          <span class="chip">${p.needMeet ? '见面需双方确认' : '可放取餐架'}</span>
+          <span class="chip">${p.sameBuildingOnly ? '只接同楼栋' : '可跨楼栋'}</span>
+          ${picked ? '<span class="chip ok">已选它</span>' : ''}
+        </div>
+        ${canPick ? `<div class="rowbtns"><button class="btn ${picked ? 'ghost' : 'primary'} sm" data-pick="${esc(p.agentId)}" ${picked ? 'disabled' : ''}>${picked ? '已选' : '选它，进入确认'}</button></div>` : ''}
+      </div>
+    </div>`;
+  };
+  // 选定之后：把选中的那位放在最上面，其余收进“其他也能接”，确认面板就不会被挤到屏幕外
+  if (chosen) {
+    const pick = offers.find((x) => x.payload.agentId === chosen);
+    const rest = offers.filter((x) => x.payload.agentId !== chosen);
+    box.innerHTML = pick ? card(pick) : '' ;
+    if (rest.length) {
+      box.innerHTML += `<details class="more"><summary>其他 ${rest.length} 个也能接（未选，可改选前先点不同意）</summary><div class="offers" style="margin-top:8px">${rest.map(card).join('')}</div></details>`;
+    }
+    return;
+  }
+  box.innerHTML = offers.map(card).join('');
+}
+
+function renderConf() {
+  const o = S.order;
+  const box = $('#confBox');
+  if (!o || o.status !== 'pending_owner' || !o.confirmations?.length) { box.innerHTML = ''; return; }
+  const items = o.confirmations.map((c) => {
+    const decided = c.decision !== null;
+    const mine = c.forWho === 'me';
+    return `<div class="item">
+      <div class="q">${esc(c.text)}</div>
+      <div class="acts">
+        ${decided
+          ? `<span class="dec">${c.decision === 'yes' ? '✅ 已同意' : '❌ 不同意'} · ${new Date(c.decidedAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</span>`
+          : `<button class="btn primary sm" data-conf="${esc(c.id)}" data-ok="1">${mine ? '同意' : '替对方主人同意（演示）'}</button>
+             <button class="btn sm" data-conf="${esc(c.id)}" data-ok="0">不同意</button>
+             <span class="dec">${mine ? '等你点确认' : '对方豚豚在等它主人回话'}</span>`}
+      </div>
+    </div>`;
+  }).join('');
+  box.innerHTML = `<div class="conf"><h3>等你确认（${o.confirmations.filter((c) => c.decision === null).length} 项待定）</h3>${items}</div>`;
+}
+
+function renderDone() {
+  const o = S.order;
+  const box = $('#doneBox');
+  if (!o) { box.innerHTML = ''; return; }
+  if (o.status === 'in_progress') {
+    const p = o.chosenOffer.payload;
+    box.innerHTML = `<div class="rate-box"><div class="muted">对方豚豚正在带「${esc(o.card.what)}」，${esc(p.time)}前送到 ${esc(p.place)}。</div>
+      <div class="rowbtns"><button class="btn primary" id="btnDeliver">模拟送达（对方豚豚回消息）</button></div></div>`;
+    $('#btnDeliver').onclick = async () => { try { await api('POST', '/api/deliver'); await refresh('已送达，可以互评了'); } catch (e) { toast(e.message, true); } };
+    return;
+  }
+  if (o.status === 'delivered') {
+    box.innerHTML = `<div class="rate-box">
+      <div class="muted">互评：给 ${esc(o.chosenOffer.payload.ownerName)} 的豚豚打个分</div>
+      <div class="stars" id="stars" role="radiogroup" aria-label="评分 1 到 5 星">${[1, 2, 3, 4, 5].map((n) => `<button class="star ${n <= stars ? 'on' : ''}" data-star="${n}" role="radio" aria-checked="${n === stars}" aria-label="${n} 星">★</button>`).join('')}</div>
+      <textarea id="rateText" placeholder="说点什么（可不填）" maxlength="200"></textarea>
+      <div class="rowbtns"><button class="btn primary" id="btnRate">提交评价</button></div>
+    </div>`;
+    box.querySelectorAll('.star').forEach((b) => {
+      b.onclick = () => { stars = Number(b.dataset.star); renderDone(); };
+    });
+    $('#btnRate').onclick = async () => {
+      try { const r = await api('POST', '/api/rate', { stars, comment: $('#rateText').value }); toast('已评价：' + stars + ' 星'); await refresh(); } catch (e) { toast(e.message, true); }
+    };
+    return;
+  }
+  if (o.status === 'rated') {
+    const p = o.chosenOffer.payload;
+    box.innerHTML = `<div class="rate-box">
+      <div class="muted">这一单完成了</div>
+      <div style="font-size:15px;margin-top:4px">你给了 <b>${esc(o.chosenOffer.payload.ownerName)}</b> 的豚豚一单好评，它的信用分更新为 <b>${o.creditAfter}</b>。（初始 80，4–5 星 +2，3 星不变，1–2 星 −6，区间 0–100）</div>
+      <div class="rowbtns"><button class="btn primary" id="btnAgain">再来一单</button></div>
+    </div>`;
+    $('#btnAgain').onclick = () => { $('#sayInput').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('说一句新的话，就能再发一单'); };
+    return;
+  }
+  if (o.status === 'cancelled') {
+    box.innerHTML = `<div class="rate-box"><div class="muted">这一单没有豚豚能接，已取消。可以改一下跑腿费或时间，再说一句重新发单。</div></div>`;
+    return;
+  }
+  box.innerHTML = '';
+}
+
+function renderLog() {
+  const el = $('#log');
+  const msgs = (S.messages || []).slice().reverse();
+  if (!msgs.length) { el.innerHTML = `<div class="empty">协议消息会在这里出现。每种消息都有 type / from / to / payload / text 字段。</div>`; return; }
+  const who = (id) => {
+    if (id === 'broadcast') return '广播';
+    if (String(id).startsWith('owner:')) {
+      const o = S.people.find((x) => x.id === String(id).slice(6));
+      return o ? `${o.name}（主人）` : '主人';
+    }
+    const p = S.people.find((x) => x.agentId === id);
+    return p ? `${p.name}的豚豚` : id;
+  };
+  el.innerHTML = msgs.map((m) => `
+    <div class="m">
+      <div class="hd"><span class="ty ${esc(m.type)}">${esc(m.type)}</span><span>${esc(who(m.from))} → ${esc(who(m.to))}</span></div>
+      <div class="tx">${esc(m.text)}</div>
+      <details><summary>看 JSON</summary><pre>${esc(JSON.stringify({ type: m.type, from: m.from, to: m.to, payload: m.payload, text: m.text, at: m.at }, null, 2))}</pre></details>
+    </div>`).join('');
+}
+
+function renderPeople() {
+  const el = $('#people');
+  el.innerHTML = S.people.map((p) => `
+    <div class="pp ${p.id === S.me ? 'me' : ''}" title="${esc(p.vibe)}性格 · 最低接单 ${p.rules.minFee} 币 · 信用 ${p.credit}">
+      <div class="av" aria-hidden="true">${esc(p.name.slice(0, 1))}</div>
+      <div class="t"><b>${esc(p.name)}${p.id === S.me ? '（我）' : ''}</b><span>${esc(p.building)} ${esc(p.floor)} · 信用 ${p.credit}</span></div>
+    </div>`).join('');
+}
+
+function renderBadges() {
+  const online = S.mode === 'online';
+  $('#modeText').textContent = online ? '在线模式' : '模板模式';
+  $('#footMode').textContent = online ? '在线模式（调网关模型，失败自动回落模板）' : '模板模式（本地模板，不联网）';
+  $('#modeBadge').className = 'badge ' + (online ? 'b-green' : '');
+  const m = me();
+  $('#meName').textContent = m ? `${m.name} · 余额 ${m.balance} 豚币` : '';
+}
+
+function renderAll() {
+  if (!S) return;
+  renderBadges();
+  renderFlow();
+  renderChat();
+  renderTask();
+  renderOffers();
+  renderConf();
+  renderDone();
+  renderLog();
+  renderPeople();
+}
+
+async function refresh(msg) {
+  S = await api('GET', '/api/state');
+  renderAll();
+  if (msg) toast(msg);
+}
+
+async function act(label, fn) {
+  if (busy) return;
+  busy = true;
+  try { await fn(); } catch (e) { toast(e.message || String(e), true); } finally { busy = false; }
+}
+
+// ---------- 事件 ----------
+$('#btnSay').onclick = () => act('', async () => {
+  const text = $('#sayInput').value.trim();
+  if (!text) { toast('先说一句吧，比如“谁能帮我带份饭”', true); return; }
+  const r = await api('POST', '/api/order', { text });
+  $('#sayInput').value = '';
+  S = r.state; renderAll();
+  if (r.notice) toast(r.notice, true); else toast('任务卡已发出，看看右边豚豚们的回复');
+});
+$('#sayInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btnSay').click(); });
+$('#quick').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-t]');
+  if (!b) return;
+  $('#sayInput').value = b.dataset.t;
+  $('#btnSay').click();
+});
+$('#offers').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-pick]');
+  if (!b) return;
+  act('', async () => {
+    const r = await api('POST', '/api/order/choose', { agentId: b.dataset.pick });
+    S = r.state; renderAll();
+    toast('已选它，等你确认');
+  });
+});
+$('#confBox').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-conf]');
+  if (!b) return;
+  act('', async () => {
+    const r = await api('POST', '/api/confirm', { id: b.dataset.conf, ok: b.dataset.ok === '1' });
+    S = r.state; renderAll();
+    if (S.order.status === 'in_progress') toast('确认通过，对方豚豚开始带饭了');
+    else if (S.order.status === 'negotiating') toast('你点了不同意，回到协商中');
+    else toast('已记下');
+  });
+});
+$('#btnDemo').onclick = () => act('', async () => {
+  toast('正在自动走一单…');
+  const r = await api('POST', '/api/demo');
+  S = r.state; renderAll();
+  toast('演示完成：一句话 → 送达 → 互评，全流程走通');
+});
+$('#btnReset').onclick = () => act('', async () => {
+  const r = await api('POST', '/api/reset');
+  S = r.state; stars = 5; renderAll();
+  toast('已重置回初始数据');
+});
+
+// ---------- 启动 ----------
+(async function init() {
+  try {
+    S = await api('GET', '/api/state');
+    renderAll();
+  } catch (e) {
+    toast('连不上服务：' + e.message, true);
+  }
+})();
+</script>
+</body>
+</html>

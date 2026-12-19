@@ -1,0 +1,10 @@
+{
+  "name": "saig-12-tuntu-privacy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "主人授权和隐私边界 · 豚豚替主人说话（零依赖 Node）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" }
+}

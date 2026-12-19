@@ -1,0 +1,10 @@
+{
+  "name": "saig-21-repeat-customer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "老顾客复购助手 · 入会 / 退订一步完成 + 积分与券核销 + 复购率统计 + 同意才发提醒（零依赖 Node ≥18）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.mjs", "test": "node --test test/acceptance.test.mjs" }
+}

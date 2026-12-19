@@ -1,0 +1,13 @@
+{
+  "name": "saig-22-oldstreet-print",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "老街文创图案设计助手 · 输入主题出 3 套文创图案 + 自动套明信片/帆布袋/冰箱贴（含 3mm 出血）+ 素材来源表（零依赖 Node ≥18）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/acceptance.test.mjs"
+  }
+}

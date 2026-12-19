@@ -1,0 +1,13 @@
+{
+  "name": "saig-23-oldstreet-story",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "江岸老街故事讲解智能体 · 10 栋老建筑问答（每条史实带出处，查不到回「暂无确切资料」，中英文 + 语音朗读）（零依赖 Node ≥18）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/acceptance.test.mjs"
+  }
+}

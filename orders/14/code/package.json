@@ -1,0 +1,10 @@
+{
+  "name": "saig-14-tuntu-credit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "互评与信用规则 · 履约率 / 信用分公开公式 + 3 种刷分识别（账本矩阵，零依赖 Node）",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" }
+}

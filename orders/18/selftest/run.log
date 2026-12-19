@@ -1,0 +1,72 @@
+# #18 优化棒自测输出（2026-12-19 11:32，Node v24.21.0，Windows x64）
+
+== cd code && node --test ==
+✔ D1 素材：30 天模拟流水确定性生成，条数与序号一致，商品字典 18 项 (130.104ms)
+✔ D2 中文数字与金额解析：整十/百/千、块元角分、小数 (1.7361ms)
+✔ A1-1 验收 1 · 10 句样本：品名 / 份数 / 金额逐句对账，至少对 9 句 (0.7775ms)
+✔ A1-2 验收 1 · 多品分摊与合计：豆浆和卤蛋一共卖了32块 → 两份合计等于总额，且按字典价权重分 (0.9528ms)
+✔ A1-3 验收 1 · 边界：空 / 没金额 / 无品名 / 非法输入都不炸，报错文案说人话 (0.3487ms)
+✔ A1-4 验收 1 · 接口走一遍：POST /api/voice 记账 → 账本落盘 → 记错删掉 → 日报回落 (148.1013ms)
+✔ A1-5 验收 1 · 接口 /api/demo/ten：10 句批量回放，correct=10 且不落账 (69.2897ms)
+✔ A2-1 验收 2 · 日报：收入 / 支出 / 净额 / 笔数 / 按品汇总，逐项用原始流水复算 (3.0567ms)
+✔ A2-2 验收 2 · 周报：截至当天的 7 天，逐日 = 日报，合计 = 逐日相加 (108.4406ms)
+✔ A3-1 验收 3 · 备料建议：每条都带「近 7 天卖了多少 / 昨天怎样 / 天气 / 还剩多少 / 建议备多少」，公式可复算 (3.6153ms)
+✔ A3-2 验收 3 · 天气 / 库存 / 昨日销量变化会改建议，并且理由跟着变 (99.2794ms)
+✔ A4-1 验收 4 · README 四项齐全（模型 / 许可证 / 自测结果 / 硬件环境）+ 一页说清怎么演 (1.6689ms)
+✔ A4-2 红线「账目数据只存在店主自己的账户」：只写本机文件；无对外导出、无外发请求、无外链 (49.4528ms)
+✔ A4-3 接口约定：/api/health 报 title 与 template 模式；未知 /api 404；并发写不互相踩 (213.0257ms)
+✔ A4-4 页面契约：首页含输入框 / 10 句回放 / 时间轴 / 备料 / 日报周报 的挂载点，移动端有媒体查询 (0.9796ms)
+✔ U1 经营建议：每条带数字依据（压货 / 成本占比 / 周末客流 / 收工小结），可复算 (27.0002ms)
+✔ U2 /api/parse：只解析不落账；无 Key 时 online 请求也走本地；空句 400 (34.8817ms)
+✔ U3 /api/voice 采信在线解析结果前必须服务端校验：金额=Σ明细、正整数，否则回落本地 (609.8274ms)
+✔ U4 设置与动效契约：小齿轮按钮 / 主题三态 / 朗读与动效开关 / 在线解析开关 / reduced-motion (1.0529ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1818.2339
+
+== node redcheck.mjs --strict ==
+# redcheck #18  scanned 9 files, hits: 0
+通过：未命中红线词 / 占位 / 外链 / 硬编码密钥。
+
+== node selftest/contrast18.mjs（明/暗 × 桌面/手机 + 设置面板）==
+light desktop: []
+after demo: []
+settings open: []
+dark settings: []
+dark desktop: []
+dark mobile: []
+light mobile: []
+
+== node selftest/shoot18.mjs（无头 Edge 真实点击取证）==
+saved 01_main.png
+preview: 收入 ¥220：鱼籽炸酱面 × 10（¥220）卖了十碗炸酱面，收了220块
+fly exists: true
+net before/after: ¥1426.50今日净额 → ¥1646.50今日净额
+stamp: true
+undo btn: true
+saved 02_ledger.png
+after undo: ¥1426.50今日净额
+playhead moving: calc(76.6667% + 2px)
+pick: 播放头：2026-12-13
+day rows: 23
+saved 03_strip.png
+advice hot: true
+biz items: 4
+saved 04_advice.png
+demo: 对 10 / 10
+saved 05_demo10.png
+panel open: true
+theme: dark/dark
+saved 07_settings_dark.png
+motion off: off
+online guard toast: 服务端还没配模型 Key：现在只能用本地规则解析（功能不受影响）。
+close toast: 收工小结：今天记了 22 笔：收入 ¥1868、进货 ¥441.50、净额 ¥1426.50。账已记齐，明天备料照右列建
+mobile metrics: {"sw":390,"cw":390,"small":[]}
+saved 06_mobile.png
+saved 06b_mobile_scroll.png
+DONE
