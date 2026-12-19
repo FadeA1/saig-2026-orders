@@ -636,12 +636,25 @@ function renderAI() {
   if (c.model && !$('#aiModel').value) $('#aiModel').value = c.model;
   $('#aiKey').placeholder = c.enabled ? `已存 ${c.keyMask}（要换就重填）` : '填一次即可，页面不回显';
 }
+const DETAIL_CHIPS = {
+  food: ['番茄牛腩面，不要香菜', '一份黄焖鸡米饭', '都行，你看着带'],
+  express: ['驿站纸箱，取件码 8-2-301', '小件，手机尾号 6688', '都行，你看着办'],
+  deliver: ['送到教学楼 302 交给班长', '打印好的报告一份', '都行，你安排'],
+  book: ['《算法导论》，找隔壁班借', '图书馆那本参考书', '都行，你看着办'],
+  generic: ['就按你说的办', '都行，你安排'],
+};
 function renderAll() { if (!S) return; renderMe(); renderChat(); renderTabs(); renderDiary(); renderHistory(); renderVersions(); renderAI();
   $('#lede').innerHTML = `跟 <b>${esc(S.me.name)}</b>（${esc(PNAME[S.me.personality])}）说一句要办的事，它会先问清细节，再去「商量现场」找另一只豚豚聊，日记自动写好`;
   const ph = $('#pendHint');
-  if (S.pending) { ph.hidden = false; ph.innerHTML = `${esc(S.me.name)}在等你说个大概时间（比如「中午十二点」），也可以说「都行」让它自己安排`; }
-  else ph.hidden = true;
-  const chipList = S.pending ? ['中午十二点', '下午三点前', '都行，你安排'] : ['帮我带一份午饭', '帮我去取快递吧', '今天中午吃什么？', '你在干什么呀'];
+  if (S.pending) {
+    ph.hidden = false;
+    ph.innerHTML = S.pending.step === 'detail'
+      ? `${esc(S.me.name)}在等你说具体要办什么（比如带什么吃的），也可以说「都行」让它自己安排`
+      : `${esc(S.me.name)}在等你说个大概时间（比如「中午十二点」），也可以说「都行」让它自己安排`;
+  } else ph.hidden = true;
+  const chipList = S.pending
+    ? (S.pending.step === 'detail' ? (DETAIL_CHIPS[S.pending.kind] || DETAIL_CHIPS.generic) : ['中午十二点', '下午三点前', '都行，你安排'])
+    : ['帮我带一份午饭', '帮我去取快递吧', '今天中午吃什么？', '你在干什么呀'];
   $('#chips').innerHTML = chipList.map((t) => `<button data-say="${esc(t)}">${esc(t)}</button>`).join('');
   $('#seedTxt').textContent = S.seed;
 }
@@ -702,7 +715,7 @@ $('#btnSay').onclick = () => act(() => withBtn($('#btnSay'), async () => {
     const wait = pace().think - (Date.now() - t0);
     if (wait > 0 && !reduceMotion()) await new Promise((r) => setTimeout(r, wait));
     S = await api('GET', '/api/state'); renderAll(); hopMascot();
-    if (cr.goNegotiate) await chatNegotiate(cr.task, { slot: cr.slot || '', peerPersonality: cr.peerPersonality });
+    if (cr.goNegotiate) await chatNegotiate(cr.task, { slot: cr.slot || '', item: cr.item || '', peerPersonality: cr.peerPersonality });
   } catch (e) { $('#typingBub')?.remove(); throw e; }
 }));
 
@@ -725,7 +738,7 @@ function peerPick() {
 async function chatNegotiate(text, opts = {}) {
   const box = $('#chat');
   const peerP = opts.peerPersonality || peerPick();
-  const payload = { text, mePersonality: S.me.personality, peerPersonality: peerP, meName: S.me.name, peerName: '阿墨', slot: opts.slot || '', fromChat: true };
+  const payload = { text, mePersonality: S.me.personality, peerPersonality: peerP, meName: S.me.name, peerName: '阿墨', slot: opts.slot || '', item: opts.item || '', fromChat: true };
   const pre = await api('POST', '/api/negotiate/preview', payload);
   const done = api('POST', '/api/negotiate', payload);
   box.insertAdjacentHTML('beforeend', negBlockHTML({ peerName: '阿墨', peerPersonality: peerP, lines: [] }, true));

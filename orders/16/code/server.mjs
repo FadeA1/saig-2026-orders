@@ -46,9 +46,46 @@ const HISTORY_CAP = 30;
 const TASK_RE = /帮|替|带|取|送|借|还|买|拿|寄|贴|搬|打印|交给/;
 const SLOT_RE = /\d|点|中午|下午|上午|晚上|早上|明天|今天|傍晚|周|礼拜|小时后|分钟/;
 const ASK_TPL = {
-  lively: ['好呀好呀！想几点去办呀？要不要挑个口味～', '嘿嘿，包在我身上啦！大概什么时候要呀？'],
-  steady: ['好的，我记下了。想确认一下，大概什么时间要办好。', '收到。这件事希望几点前完成，我先记下。'],
+  lively: ['好呀好呀！想几点去办呀？', '嘿嘿，包在我身上啦！大概什么时候要呀？'],
+  steady: ['好的，我记下了。想确认一下，大概什么时间要办好？', '收到。这件事希望几点前完成？我先记下。'],
   concise: ['行。几点要？', '可以。啥时要？'],
+};
+// 追问「办什么」：按事情类型问一句具体的（带饭问口味、取快递问取件码…）
+const detailKind = (t) => /吃|饭|餐|面|奶茶|咖啡|豆浆|早餐|午饭|晚饭|外卖|水果|零食/.test(t) ? 'food'
+  : (/快递|包裹|纸箱/.test(t) ? 'express' : (/送|报告|材料|文件|打印|海报|作业/.test(t) ? 'deliver' : (/借|书/.test(t) ? 'book' : 'generic')));
+const DETAIL_TPL = {
+  food: {
+    lively: ['好呀好呀！想吃什么呀？有忌口也告诉我～', '嘿嘿，带吃的我在行！想吃哪家呀？'],
+    steady: ['好的，我记下了。想确认一下，具体带什么吃的，有忌口吗？', '收到。吃什么、哪家的，我先记下？'],
+    concise: ['行。吃啥？', '可以。带什么？'],
+  },
+  express: {
+    lively: ['好呀好呀！在哪个驿站呀？取件码发我～', '嘿嘿，取快递我在行！是哪家的件呀？'],
+    steady: ['好的，我记下了。想确认一下，哪个驿站、取件码是多少？', '收到。取件码和驿站名是什么，我先记下？'],
+    concise: ['行。取件码？', '可以。哪个驿站？'],
+  },
+  deliver: {
+    lively: ['好呀好呀！送到哪里呀？交给谁～', '嘿嘿，跑腿我在行！东西送到哪呀？'],
+    steady: ['好的，我记下了。想确认一下，送到哪里、交给谁？', '收到。要送到哪里、交给谁？我先记下。'],
+    concise: ['行。送到哪？', '可以。交给谁？'],
+  },
+  book: {
+    lively: ['好呀好呀！要借哪本呀？书名告诉我～', '嘿嘿，借书我在行！是哪本呀？'],
+    steady: ['好的，我记下了。想确认一下，书名是哪本、找谁借？', '收到。书名和找谁借，我先记下？'],
+    concise: ['行。哪本？', '可以。找谁借？'],
+  },
+  generic: {
+    lively: ['好呀好呀！具体要办什么样的呀？跟我说说～', '嘿嘿，包在我身上啦！细节跟我讲讲呀？'],
+    steady: ['好的，我记下了。想确认一下，具体要办成什么样？', '收到。具体细节是什么，我先记下？'],
+    concise: ['行。具体呢？', '可以。说细节。'],
+  },
+};
+const DETAIL_CHIPS = {
+  food: ['番茄牛腩面，不要香菜', '一份黄焖鸡米饭', '都行，你看着带'],
+  express: ['驿站纸箱，取件码 8-2-301', '小件，手机尾号 6688', '都行，你看着办'],
+  deliver: ['送到教学楼 302 交给班长', '打印好的报告一份', '都行，你安排'],
+  book: ['《算法导论》，找隔壁班借', '图书馆那本参考书', '都行，你看着办'],
+  generic: ['就按你说的办', '都行，你安排'],
 };
 const pickOtherPersona = (mine) => { const o = ['lively', 'steady', 'concise'].filter((x) => x !== mine); return o[Math.floor(Math.random() * o.length)]; };
 function pushHistory(db, diary) {
@@ -195,6 +232,7 @@ serve({
       const name = String(body.name || '').trim().slice(0, 8);
       if (name.length < 1) return { status: 400, error: '给豚豚起个名字（1~8 个字）。' };
       db.me = { name, personality: sanitizePersona(body.personality) };
+      db.pending = null;
       return { me: db.me };
     },
     // 和我的豚豚聊一句：配了 Key 由大模型按性格生成（过自检，不达标回退模板）；无 Key 用确定性模板
@@ -212,26 +250,45 @@ serve({
       const isTaskText = TASK_RE.test(text) && text.length >= 4;
       let said, extra = {};
       if (db.pending && !body.personality) {
-        // 主人在回答细节：按性格确认一句，然后它自己出发去商量（细节带进商量）
-        const pend = db.pending; db.pending = null;
+        const pend = db.pending;
         const vague = /都行|随便|都可以|你定|你安排|看着办|不用问/.test(text);
-        const slotAns = (vague || !SLOT_RE.test(text)) ? '' : text.slice(0, 20);
         const confirmTpl = {
           lively: ['好呀好呀！我这就去找{peer}商量啦～', '好嘞！我去跟{peer}碰个头呀～'],
           steady: ['好的，我这就去找{peer}商量。', '收到，我去和{peer}对一下安排。', '好的，细节记下了，我去找{peer}。'],
           concise: ['行，去找{peer}。', '可以，这就去。', '好，我去找{peer}。', '行，这就去。', '能，我去找{peer}。', '好，这就出发。'],
         };
-        const cf = confirmTpl[personaId][hc % confirmTpl[personaId].length].replaceAll('{peer}', '阿墨');
-        said = await personaSpeak(personaId, `主人托付的事是「${pend.task}」，你刚问了细节，主人回答：「${text}」。像聊天一样确认一句，并说你要去找阿墨商量了。`, cf);
-        extra = { goNegotiate: true, task: pend.task, slot: slotAns, peerPersonality: pickOtherPersona(personaId) };
+        if (pend.step === 'detail') {
+          // 第一问「办什么」答完：记下内容；还没说时间就接着问一句时间，说过了就直接出发
+          const item = vague ? '' : text.slice(0, 40);
+          if (SLOT_RE.test(pend.task) || SLOT_RE.test(text)) {
+            db.pending = null;
+            const slotAns = SLOT_RE.test(text) ? text.slice(0, 20) : '';
+            const cf = confirmTpl[personaId][hc % confirmTpl[personaId].length].replaceAll('{peer}', '阿墨');
+            said = await personaSpeak(personaId, `主人托付的事是「${pend.task}」，你刚问了要办什么，主人回答：「${text}」。像聊天一样确认一句，并说你要去找阿墨商量了。`, cf);
+            extra = { goNegotiate: true, task: pend.task, slot: slotAns, item, peerPersonality: pickOtherPersona(personaId) };
+          } else {
+            db.pending = { task: pend.task, step: 'slot', item, kind: pend.kind, askedAt: new Date().toISOString() };
+            const ask2 = ASK_TPL[personaId][hc % ASK_TPL[personaId].length];
+            said = { text: ask2, tone: checkTone(personaId, ask2), mode: 'template' };
+            extra = { pending: db.pending };
+          }
+        } else {
+          // 第二问「几点」答完：确认一句，自己出发去商量（内容+时间都带进商量）
+          db.pending = null;
+          const slotAns = (vague || !SLOT_RE.test(text)) ? '' : text.slice(0, 20);
+          const cf = confirmTpl[personaId][hc % confirmTpl[personaId].length].replaceAll('{peer}', '阿墨');
+          said = await personaSpeak(personaId, `主人托付的事是「${pend.task}」，你刚问了细节，主人回答：「${text}」。像聊天一样确认一句，并说你要去找阿墨商量了。`, cf);
+          extra = { goNegotiate: true, task: pend.task, slot: slotAns, item: pend.item || '', peerPersonality: pickOtherPersona(personaId) };
+        }
       } else {
         said = await personaSpeak(personaId, `${recent ? '刚才聊到：\n' + recent + '\n' : ''}主人现在对你说：「${text}」。像聊天一样接一句，可以带心里话。`, fallback);
-        if (isTaskText && !SLOT_RE.test(text)) {
-          // 托付了一件事但没说时间：先追问一句具体的，等主人回答
-          const ask = ASK_TPL[personaId][h % ASK_TPL[personaId].length];
+        if (isTaskText) {
+          // 托付了一件事：先问「办什么」（吃的问口味、快递问取件码…），没说时间的话答完再问时间
+          const dk = detailKind(text);
+          const ask = DETAIL_TPL[dk][personaId][h % DETAIL_TPL[dk][personaId].length];
           if (checkTone(personaId, ask).ok) {
             said = { text: ask, tone: checkTone(personaId, ask), mode: 'template' };
-            db.pending = { task: text, askedAt: new Date().toISOString() };
+            db.pending = { task: text, step: 'detail', kind: dk, askedAt: new Date().toISOString() };
             extra = { pending: db.pending };
           }
         }
@@ -252,6 +309,15 @@ serve({
         slot: String(body.slot || '').trim().slice(0, 20), place: String(body.place || '').trim().slice(0, 30), item: String(body.item || '').trim().slice(0, 40),
       });
       if (!r.ok) return { status: r.status, error: r.error };
+      // 主人亲口说的内容/时间以主人为准：商量台词已按它生成，说定的事也用同一份，不回退到样例默认
+      const saidItem = String(body.item || '').trim().slice(0, 40);
+      const saidSlot = String(body.slot || '').trim().slice(0, 20);
+      if (saidItem) r.neg.plan.item = saidItem;
+      if (saidSlot) r.neg.plan.time = saidSlot;
+      r.neg.decisions = r.neg.agreed
+        ? [`时间：${r.neg.plan.time}`, `地点：${r.neg.plan.place}`, `要办的事：${r.neg.plan.item}`, `谁去办：${r.neg.plan.who}`]
+        : r.neg.decisions;
+      r.diary = makeDiary(r.neg);
       let aiUsed = 0;
       if (llmCfg.apiKey) {
         aiUsed = await negotiateBatch(r.neg, String(body.text || '').trim().slice(0, 80));

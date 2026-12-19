@@ -153,11 +153,11 @@ test('N7 AI 输入校验与连通测试：坏地址 400、无 Key 测试 400、�
   const t = await API('POST', '/api/llm/test', {});
   assert.equal(t.status, 200);
   assert.equal(t.json.result.mode, 'fallback', '不可达应降级不报错');
-  // 聊天与商量在 AI 不可达时照常完成（模板兜底），性格自检仍过
+  // 聊天与商量在 AI 不可达时照常完成（追问/兜底台词都过自检），性格自检仍过
   const chat = await API('POST', '/api/chat', { text: '明天帮我带一份午饭', personality: 'steady' });
   assert.equal(chat.status, 200);
   assert.equal(chat.json.reply.tone.ok, true);
-  assert.equal(chat.json.reply.mode, 'fallback');
+  assert.ok(chat.json.pending, '不可达时仍按本地规则追问细节');
   const neg = await API('POST', '/api/negotiate', { text: '帮我送一份材料到教学楼' });
   assert.equal(neg.status, 200);
   assert.equal(neg.json.aiUsed, 0);
@@ -233,36 +233,80 @@ test('N11 聊天节奏可调：三档节奏在页内、可记忆、播放间隔�
   assert.ok(!/https?:\/\//.test(html), '仍不允许外链');
 });
 
-test('N12 先问细节再商量：托付→追问→回答→出发，商量现场是独立对话页', async () => {
+test('N12 先问细节再商量：托付→问办什么→问几点→出发，商量现场是独立对话页', async () => {
   await API('POST', '/api/reset');
   const c1 = await API('POST', '/api/chat', { text: '帮我带一份午饭', personality: 'lively' });
   assert.equal(c1.status, 200);
-  assert.ok(c1.json.pending && c1.json.pending.task === '帮我带一份午饭', '没说时间应先追问细节');
+  assert.ok(c1.json.pending && c1.json.pending.task === '帮我带一份午饭', '托付后应先追问');
+  assert.equal(c1.json.pending.step, 'detail', '第一问应是「办什么」');
+  assert.ok(/吃|带什么|哪家/.test(c1.json.reply.text), '带饭应问吃什么');
   assert.ok(/[？?]/.test(c1.json.reply.text), '追问应是个问句');
   assert.equal(c1.json.reply.tone.ok, true);
   let st = (await API('GET', '/api/state')).json;
   assert.ok(st.pending, 'state 应带 pending');
-  const c2 = await API('POST', '/api/chat', { text: '中午十二点' });
-  assert.equal(c2.json.goNegotiate, true, '答完细节应出发去商量');
-  assert.equal(c2.json.task, '帮我带一份午饭');
-  assert.equal(c2.json.slot, '中午十二点');
-  assert.ok(['steady', 'concise'].includes(c2.json.peerPersonality), '对方应是另一种性格');
+  const c2 = await API('POST', '/api/chat', { text: '番茄牛腩面，不要香菜' });
+  assert.equal(c2.json.pending && c2.json.pending.step, 'slot', '答完吃什么应接着问时间');
+  assert.equal(c2.json.pending.item, '番茄牛腩面，不要香菜');
+  assert.ok(/[？?]/.test(c2.json.reply.text));
+  const c3 = await API('POST', '/api/chat', { text: '中午十二点' });
+  assert.equal(c3.json.goNegotiate, true, '答完细节应出发去商量');
+  assert.equal(c3.json.task, '帮我带一份午饭');
+  assert.equal(c3.json.slot, '中午十二点');
+  assert.equal(c3.json.item, '番茄牛腩面，不要香菜');
+  assert.ok(['steady', 'concise'].includes(c3.json.peerPersonality), '对方应是另一种性格');
   st = (await API('GET', '/api/state')).json;
   assert.equal(st.pending, null, '出发后 pending 应清掉');
-  const neg = await API('POST', '/api/negotiate', { text: c2.json.task, slot: c2.json.slot, mePersonality: 'lively', peerPersonality: c2.json.peerPersonality, fromChat: true });
+  const neg = await API('POST', '/api/negotiate', { text: c3.json.task, slot: c3.json.slot, item: c3.json.item, mePersonality: 'lively', peerPersonality: c3.json.peerPersonality, fromChat: true });
   assert.equal(neg.status, 200);
   assert.ok(neg.json.diary.decisions.some((d) => d.includes('中午十二点')), '答应的时间应带进商量结果');
-  // 「都行」也放行（用默认安排）；句子里已带时间则不追问
+  assert.ok(neg.json.diary.decisions.some((d) => d.includes('番茄牛腩面')), '答应的吃什么应带进商量结果');
+  // 「都行」两问都放行（用默认安排）
   await API('POST', '/api/reset');
   await API('POST', '/api/chat', { text: '帮我取一个快递', personality: 'concise' });
-  const c3 = await API('POST', '/api/chat', { text: '都行，你安排' });
-  assert.equal(c3.json.goNegotiate, true);
-  assert.equal(c3.json.slot, '');
+  const v1 = await API('POST', '/api/chat', { text: '都行，你看着办' });
+  assert.equal(v1.json.pending && v1.json.pending.step, 'slot');
+  assert.equal(v1.json.pending.item, '');
+  const v2 = await API('POST', '/api/chat', { text: '都行，你安排' });
+  assert.equal(v2.json.goNegotiate, true);
+  assert.equal(v2.json.slot, '');
+  // 句子里已带时间：只问办什么，答完直接出发
   await API('POST', '/api/reset');
   const c4 = await API('POST', '/api/chat', { text: '明天帮我带一份午饭', personality: 'steady' });
-  assert.ok(!c4.json.pending, '已说时间就不追问');
+  assert.equal(c4.json.pending && c4.json.pending.step, 'detail', '有时间也要问吃什么');
+  const c5 = await API('POST', '/api/chat', { text: '一份黄焖鸡米饭' });
+  assert.equal(c5.json.goNegotiate, true, '已说时间答完吃什么就出发');
+  assert.equal(c5.json.item, '一份黄焖鸡米饭');
+  // 切性格应清掉追问，避免旧问题串到新性格
+  await API('POST', '/api/reset');
+  await API('POST', '/api/chat', { text: '帮我去取快递吧', personality: 'lively' });
+  await API('POST', '/api/me', { name: '团子', personality: 'concise' });
+  st = (await API('GET', '/api/state')).json;
+  assert.equal(st.pending, null, '切性格应清掉 pending');
   const html = (await API('GET', '/')).text;
   for (const k of ['negPage', 'npChat', 'openNegPage', 'data-open-neg', 'pendHint', 'goNegotiate']) assert.ok(html.includes(k), `页面缺「${k}」`);
   assert.ok(!/https?:\/\//.test(html), '仍不允许外链');
   assert.equal((html.match(/download\s*=/g) || []).length, 1, '图片下载动作仍只有一个');
+});
+
+test('N13 追问按事情类型问具体的：吃的问口味、快递问取件码、送件问地点，chips 随类型换', async () => {
+  const cases = [
+    { text: '帮我买杯奶茶', re: /吃|哪家|带什么/, chip: '番茄牛腩面' },
+    { text: '帮我取个快递', re: /驿站|取件码|哪家/, chip: '取件码' },
+    { text: '帮我把报告送到教学楼', re: /送到|交给/, chip: '教学楼' },
+    { text: '帮我借一本参考书', re: /哪本|书名|找谁/, chip: '算法导论' },
+  ];
+  for (const pid of ['lively', 'steady', 'concise']) {
+    for (const c of cases) {
+      await API('POST', '/api/reset');
+      const r = await API('POST', '/api/chat', { text: c.text, personality: pid });
+      assert.equal(r.status, 200);
+      assert.ok(r.json.pending && r.json.pending.step === 'detail', `${pid}/${c.text} 应先问办什么`);
+      assert.ok(c.re.test(r.json.reply.text), `${pid} 对「${c.text}」的追问「${r.json.reply.text}」应问到点上`);
+      assert.ok(/[？?]/.test(r.json.reply.text));
+      assert.equal(r.json.reply.tone.ok, true, `${pid} 追问不串味`);
+    }
+  }
+  const html = (await API('GET', '/')).text;
+  for (const k of ['DETAIL_CHIPS', '番茄牛腩面，不要香菜', '取件码 8-2-301', 'pending.step']) assert.ok(html.includes(k), `页面缺「${k}」`);
+  assert.ok(!/https?:\/\//.test(html), '仍不允许外链');
 });
