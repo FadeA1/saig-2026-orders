@@ -1,0 +1,9 @@
+$ curl -s -D - -o /dev/null "https://culture-event.app.workbuddy.host/api/source.zip?sharecode=GY3HT4EB2S"
+HTTP/1.1 200 Connection Established
+HTTP/1.1 200 OK
+Content-Type: application/zip
+Content-Length: 84174
+Content-Disposition: attachment; filename="saig-24-culture-event-source.zip"
+
+$ python -c "import zipfile; z=zipfile.ZipFile(...); print(len(z.namelist()))"
+21 files · 192.8 KB unpacked

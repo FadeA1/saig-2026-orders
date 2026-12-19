@@ -1,0 +1,80 @@
+
+> saig-24-culture-event@1.0.0 test
+> node --test backend/test/acceptance.test.mjs
+
+TAP version 13
+# Subtest: D1 模板确定性：3 套内置主题 + 通用模板，seed 稳定可复现
+ok 1 - D1 模板确定性：3 套内置主题 + 通用模板，seed 稳定可复现
+  ---
+  duration_ms: 574.1087
+  type: 'test'
+  ...
+# Subtest: A1-1 三个内置主题的策划案五项齐全：时间 / 地点 / 人员 / 物料 / 预算
+ok 2 - A1-1 三个内置主题的策划案五项齐全：时间 / 地点 / 人员 / 物料 / 预算
+  ---
+  duration_ms: 2.5908
+  type: 'test'
+  ...
+# Subtest: A1-2 主题自定也能出完整五项；换主题后座位与预算跟着换
+ok 3 - A1-2 主题自定也能出完整五项；换主题后座位与预算跟着换
+  ---
+  duration_ms: 1.3831
+  type: 'test'
+  ...
+# Subtest: A2-1 报名校验：只收 称呼/联系方式/场次，格式、重复、满员都拦住
+ok 4 - A2-1 报名校验：只收 称呼/联系方式/场次，格式、重复、满员都拦住
+  ---
+  duration_ms: 6.2197
+  type: 'test'
+  ...
+# Subtest: A2-2 现场报名一人 → 名单立刻出现（脱敏）+ 自动生成确认提醒；到场 / 取消 / 提醒 / 导出 / 小结跑通
+ok 5 - A2-2 现场报名一人 → 名单立刻出现（脱敏）+ 自动生成确认提醒；到场 / 取消 / 提醒 / 导出 / 小结跑通
+  ---
+  duration_ms: 409.8713
+  type: 'test'
+  ...
+# Subtest: A3-1 海报：三主题 + 通用模板，纯矢量 SVG，尺寸与文案过审，带 AI 生成标识
+ok 6 - A3-1 海报：三主题 + 通用模板，纯矢量 SVG，尺寸与文案过审，带 AI 生成标识
+  ---
+  duration_ms: 31.985
+  type: 'test'
+  ...
+# Subtest: A3-2 海报接口：换倍率出图、非法倍率 400、页面内嵌 SVG 与规格
+ok 7 - A3-2 海报接口：换倍率出图、非法倍率 400、页面内嵌 SVG 与规格
+  ---
+  duration_ms: 79.207
+  type: 'test'
+  ...
+# Subtest: A4 README 与 docs 说明齐全：四项验收 + 启动步骤 + 现场 5 分钟
+ok 8 - A4 README 与 docs 说明齐全：四项验收 + 启动步骤 + 现场 5 分钟
+  ---
+  duration_ms: 14.0813
+  type: 'test'
+  ...
+# Subtest: B1 红线自查：只收三项、用途声明固定、所有响应脱敏、导出无完整号码、无第三方外链
+ok 9 - B1 红线自查：只收三项、用途声明固定、所有响应脱敏、导出无完整号码、无第三方外链
+  ---
+  duration_ms: 100.7634
+  type: 'test'
+  ...
+# Subtest: B2 接口契约：health / state / theme / 坏请求 / 404 / reset / 并发报名
+ok 10 - B2 接口契约：health / state / theme / 坏请求 / 404 / reset / 并发报名
+  ---
+  duration_ms: 418.6481
+  type: 'test'
+  ...
+# Subtest: B3 前端：playbill 节目单结构、关键节点齐全、手机端适配、无外链资源
+ok 11 - B3 前端：playbill 节目单结构、关键节点齐全、手机端适配、无外链资源
+  ---
+  duration_ms: 20.471
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2236.9658

@@ -8,3 +8,7 @@ _tmp_*.mjs
 .tmp_manual/
 *.log
 !orders/*/selftest/run.log
+# 视频素材（非交付物）
+orders/24/video/frames/
+orders/24/video/_concat.txt
+orders/24/video/shots/

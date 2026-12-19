@@ -1,0 +1,29 @@
+$ cd orders/24/code
+$ ls -R .
+.:
+backend
+data
+frontend
+package.json
+
+./backend:
+lib
+package.json
+server.mjs
+test
+
+./backend/lib:
+kit.mjs
+planner.mjs
+
+./backend/test:
+acceptance.test.mjs
+
+./data:
+db.json
+run.json
+
+./frontend:
+index.html
+package.json
+saig-24-culture-event-source.zip

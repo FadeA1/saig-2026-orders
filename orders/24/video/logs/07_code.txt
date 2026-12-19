@@ -1,0 +1,37 @@
+$ sed -n "527,540p" frontend/index.html
+async function doSignup() {
+  const name = $('#formName').value.trim(), contact = $('#formContact').value.trim();
+  if (!name) { toast('先写一个称呼', true); $('#formName').focus(); return; }
+  if (!contact) { toast('留一个联系方式（手机号或邮箱）', true); $('#formContact').focus(); return; }
+  if (busy) return;
+  busy = true; $('#btnSignup').disabled = true; $('#btnSignup').textContent = '在报…';
+  try {
+    const r = await api('/api/signup', { name, contact, session });
+    S = r.state; $('#formName').value = ''; $('#formContact').value = '';
+    renderAll();
+    toast('报名成功：' + r.row.id + ' ' + r.row.name + ' · ' + r.row.contact + ' · 确认提醒已生成');
+  } catch (e) { toast(e.message || '出错了', true); }
+  finally { busy = false; $('#btnSignup').disabled = false; $('#btnSignup').textContent = '报名这一场'; }
+}
+
+$ sed -n "73,92p" backend/server.mjs
+    'POST /api/signup': ({ db, body }) => {
+      const plan = planOf(db);
+      const ck = checkSignup(plan, body, db.signups || []);
+      if (!ck.ok) return { status: ck.status || 400, error: ck.error };
+      db.seq = (db.seq || 0) + 1;
+      const row = { id: 'r' + String(db.seq).padStart(2, '0'), ...ck.row, at: new Date().toISOString(), status: 'signed' };
+      db.signups = db.signups || [];
+      db.signups.push(row);
+      const se = plan.sessions.find((s) => s.id === row.session);
+      db.mseq = (db.mseq || 0) + 1;
+      const rem = {
+        id: 'm' + String(db.mseq).padStart(3, '0'), rid: row.id, to: row.name, kind: 'confirm',
+        text: '已收到「' + plan.name + '」的报名（' + (se ? se.label : row.session) + '）。' + plan.dateLabel + ' ' + plan.start + ' 在' + plan.meet + '，凭称呼签到。来不了
+        at: new Date().toISOString(), by: '系统（报名成功即生成）', status: '已生成',
+      };
+      db.reminders = db.reminders || [];
+      db.reminders.push(rem);
+      pushLog(db, '新报名', row.name + ' · ' + (se ? se.label : row.session));
+      return { row: maskRow(row), reminder: rem, plan: buildPlan(themeOf(db.theme), db.signups) };
+    },
