@@ -24,6 +24,8 @@
 | #01–#10 | 公共安全视觉线（本地离线部署，不联外网） | —（本地） | 本地离线 |
 
 > 线上链接均带分享口令（`?sharecode=...`），无口令访问返回 403 属正常保护。
+>
+> **源码包外网直链（随时可下载，zip，解压即用）**：https://culture-event.app.workbuddy.host/api/source.zip?sharecode=GY3HT4EB2S （约 82 KB，含 code / docs / README / acceptance / selftest / 拆包提示词；页面页脚「下载源码包」按钮同一入口）
 
 ## 二、本次提交演示单：#24 文化活动策划和报名助手
 
@@ -41,7 +43,7 @@ orders/24/code/
 │   ├── package.json           前端包描述
 │   └── saig-24-culture-event-source.zip   源码包（页面页脚可一键下载）
 ├── backend/                   后端（零依赖 Node HTTP 服务）
-│   ├── server.mjs             10 条 API 路由 + 静态托管 frontend/ + 单文件 JSON 数据读写
+│   ├── server.mjs             11 条 API 路由（含 GET /api/source.zip 源码包下载）+ 静态托管 frontend/ + 单文件 JSON 数据读写
 │   ├── lib/planner.mjs        纯函数：策划案五项 / 海报 SVG / 报名校验 / ics / 脱敏 CSV / 一页小结
 │   ├── lib/kit.mjs            共享 HTTP 小框架（路由分发、写请求串行化、/api/health、/api/state、/api/reset）
 │   ├── test/acceptance.test.mjs  验收测试（node --test，11 条）
