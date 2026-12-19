@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外卖评价回复 · 柜台工单：两行对照，店主确认才发出</title>
+<style>
+  /* 风格：柜台工单（本单独有）——墨绿招牌 + 冷调纸面 + 票据式对照舞台；右栏是页签工作台，不是三张堆叠卡 */
+  :root{
+    --bg:#e9ede8; --panel:#fbfcfa; --panel-2:#f0f4ef;
+    --ink:#182420; --ink-2:#43524b; --ink-3:#5a695f;
+    --green:#1e6b4f; --green-deep:#14503a; --green-soft:#dfeee6;
+    --mid:#8a6d1f; --mid-soft:#f4ecd6;
+    --bad:#b3362b; --bad-deep:#8c241b; --bad-soft:#f7e4e1;
+    --other:#5b6470; --other-soft:#e6eaee;
+    --amber:#b7791f;
+    --line:#ccd6cd; --line-2:#aebcae;
+    --sans:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6}
+  button,input,textarea,select{font-family:inherit}
+  button{cursor:pointer}
+
+  /* 招牌：深墨绿横带，白字，左侧印章式标记 */
+  header.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#f2f6f1}
+  .topin{max-width:1360px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px}
+  .seal{width:38px;height:38px;border-radius:8px;background:var(--green);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .seal svg{display:block}
+  .brand h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.02em;color:#f2f6f1}
+  .brand .sub{display:block;font-size:12px;color:#a9bfae;font-weight:500;letter-spacing:.04em}
+  .statusline{flex:1;min-width:230px;font-size:13px;color:#c4d4c6}
+  .statusline b{color:#fff;font-variant-numeric:tabular-nums}
+  .statusline .hot{color:#f0a89e;font-weight:700}
+  .mode{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 11px;border-radius:999px;border:1px solid #3c4f44;color:#c4d4c6;background:#20302a}
+  .mode i{width:7px;height:7px;border-radius:50%;background:#7fc79f}
+  .mode.online i{background:#e8c476}
+  .btn{border:1px solid var(--line-2);background:var(--panel);color:var(--ink);padding:6px 14px;border-radius:8px;font-size:13.5px;font-weight:600}
+  .btn:hover{background:var(--panel-2)}
+  .btn.primary{background:var(--green);border-color:var(--green-deep);color:#fff}
+  .btn.primary:hover{background:var(--green-deep)}
+  .btn.good{background:var(--green);border-color:var(--green-deep);color:#fff}
+  .btn.good:hover{background:var(--green-deep)}
+  .btn.danger{color:var(--bad);border-color:#dcb1aa}
+  .btn.sm{padding:3px 10px;font-size:12.5px}
+  .btn[disabled]{opacity:.42;cursor:not-allowed}
+  header .btn.primary{background:#f2f6f1;border-color:#f2f6f1;color:var(--ink)}
+  header .btn.primary:hover{background:#dde8dd}
+
+  .wrap{max-width:1360px;margin:0 auto;padding:16px 22px 44px}
+
+  /* 差评即时提醒：票据打孔边风格的红条 */
+  .alertbar{display:none;align-items:center;gap:10px;background:var(--bad-soft);border:1px solid #e3b7b0;border-radius:8px;padding:9px 14px;margin-bottom:14px;font-size:13px;color:var(--bad-deep);flex-wrap:wrap}
+  .alertbar.show{display:flex}
+  .alertbar b{font-size:14px}
+  .alertbar .dot{width:9px;height:9px;border-radius:50%;background:var(--bad);flex:0 0 auto}
+  .alertbar .last{margin-left:auto;font-weight:600;color:var(--bad-deep)}
+
+  /* 读入新评价 */
+  .newbox{display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+  .newbox.show{display:block}
+  .newbox h2{margin:0 0 8px;font-size:14px}
+  .newbox .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .newbox select,.newbox input[type=text]{border:1px solid var(--line-2);border-radius:7px;padding:6px 10px;font-size:13px;background:#fff;color:var(--ink)}
+  .newbox input[type=text]{flex:1;min-width:220px}
+  .newbox .hint{font-size:12px;color:var(--ink-3)}
+  .newbox .err{color:var(--bad);font-size:12.5px;margin-top:4px}
+
+  /* 布局：左收件格 + 中票据舞台 + 右页签工作台 */
+  .grid{display:grid;grid-template-columns:296px minmax(0,1fr) 324px;gap:16px;align-items:start}
+  @media (max-width:1120px){.grid{grid-template-columns:256px minmax(0,1fr)}.rail{grid-column:1 / -1}}
+  @media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+  /* 左：收件格 */
+  .queue{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto;padding:0 6px;background:var(--panel-2)}
+  .tabs button{flex:1;min-width:52px;border:none;background:transparent;padding:9px 4px 8px;font-size:12.5px;color:var(--ink-2);border-bottom:2px solid transparent;white-space:nowrap}
+  .tabs button.on{color:var(--green-deep);font-weight:700;border-bottom-color:var(--green)}
+  .tabs button .n{font-size:11px;color:var(--ink-3);margin-left:2px;font-variant-numeric:tabular-nums}
+  .qlist{max-height:calc(100vh - 240px);overflow:auto;padding:6px}
+  .qitem{display:grid;grid-template-columns:4px 1fr;gap:0;border:none;background:transparent;width:100%;text-align:left;padding:0;border-radius:7px;overflow:hidden;margin-bottom:2px}
+  .qitem .bar{background:var(--line)}
+  .qitem.c-good .bar{background:var(--green)}
+  .qitem.c-mid .bar{background:var(--amber)}
+  .qitem.c-bad .bar{background:var(--bad)}
+  .qitem.c-other .bar{background:var(--other)}
+  .qitem .body{padding:8px 10px 8px 9px;min-width:0}
+  .qitem:hover .body{background:var(--panel-2)}
+  .qitem.on .body{background:var(--green-soft)}
+  .qitem .r1{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);margin-bottom:2px}
+  .qitem .r1 .who{color:var(--ink-2);font-weight:600}
+  .qitem .r1 .st{margin-left:auto;font-weight:700;letter-spacing:1px;color:var(--amber)}
+  .qitem .tx{font-size:13px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:4px;font-weight:600;line-height:18px}
+  .tag.good{background:var(--green-soft);color:var(--green-deep)}
+  .tag.mid{background:var(--mid-soft);color:var(--mid)}
+  .tag.bad{background:var(--bad-soft);color:var(--bad-deep)}
+  .tag.other{background:var(--other-soft);color:var(--other)}
+  .empty{padding:18px 12px;color:var(--ink-3);font-size:13px}
+
+  /* 中：票据舞台（两行错位对照保留：顾客原文在上，回复向右错一步） */
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px 20px;position:relative}
+  .stage .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3);margin-bottom:14px}
+  .stage .meta .who{color:var(--ink);font-weight:700;font-size:14.5px}
+  .stamp{margin-left:auto;font-size:12px;font-weight:700;padding:2px 11px;border-radius:5px;border:1.5px solid currentColor;letter-spacing:.06em}
+  .stamp.draft{color:var(--amber)}
+  .stamp.sent{color:var(--green-deep)}
+  .stamp.skipped{color:var(--ink-3)}
+  .line1{position:relative;padding:13px 16px 13px 15px;background:var(--panel-2);border-left:4px solid var(--line-2);border-radius:0 8px 8px 0;margin-left:0}
+  .line1 .lab,.line2 .lab{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink-3);display:block;margin-bottom:4px}
+  .line1 .txt{font-size:15.5px;font-weight:600;color:var(--ink)}
+  .steprow{display:flex;align-items:center;gap:10px;padding:7px 0 7px 16px}
+  .steprow .v{width:1px;height:26px;background:var(--line-2);position:relative;margin-left:10px}
+  .steprow .v::after{content:"";position:absolute;left:-3px;bottom:-1px;width:7px;height:7px;border-right:1.5px solid var(--green);border-bottom:1.5px solid var(--green);transform:rotate(45deg)}
+  .steprow .h{width:44px;height:1px;background:var(--line-2)}
+  .steprow .why{font-size:12px;color:var(--ink-3)}
+  .line2{position:relative;margin-left:56px;padding:13px 16px 13px 15px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:0 8px 8px 0}
+  .line2 .reply{font-size:14.5px;line-height:1.75;color:var(--ink);white-space:pre-wrap;word-break:break-word;min-height:44px}
+  .line2 textarea{width:100%;min-height:110px;border:1px solid var(--line-2);border-radius:7px;padding:10px 12px;font-size:14.5px;line-height:1.75;color:var(--ink);resize:vertical;background:#fff}
+  .line2 textarea:focus{outline:2px solid var(--green);outline-offset:1px}
+  .line2 .who2{font-size:12px;color:var(--ink-3);margin-top:7px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .line2 .who2 .chip{display:inline-block;padding:1px 9px;border-radius:4px;background:var(--green-soft);color:var(--green-deep);font-weight:600;font-size:12px}
+  .line2 .who2 .chip.edit{background:var(--mid-soft);color:var(--mid)}
+  .facts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .facts span{font-size:12px;padding:1px 9px;border-radius:4px;background:var(--panel-2);color:var(--ink-2);border:1px solid var(--line)}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:56px;margin-top:13px}
+  .acts .note{font-size:12px;color:var(--ink-3);margin-left:auto}
+  .donebox{margin-left:56px;margin-top:13px;padding:9px 13px;border-radius:8px;font-size:13px;display:none}
+  .donebox.show{display:block}
+  .donebox.sent{background:var(--green-soft);color:var(--green-deep);border:1px solid #b9d8c6}
+  .donebox.skipped{background:var(--panel-2);color:var(--ink-2);border:1px solid var(--line)}
+
+  /* 右：页签工作台（提醒 / 台账 / 已发 / 模板·AI） */
+  .rail{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .rtabs{display:flex;border-bottom:1px solid var(--line);background:var(--panel-2)}
+  .rtabs button{flex:1;border:none;background:transparent;padding:10px 4px;font-size:12.5px;color:var(--ink-2);border-bottom:2px solid transparent;white-space:nowrap}
+  .rtabs button.on{color:var(--green-deep);font-weight:700;border-bottom-color:var(--green);background:var(--panel)}
+  .rtabs button .n{font-size:11px;color:var(--bad);font-weight:700;margin-left:2px}
+  .pane{display:none;padding:12px 14px 14px}
+  .pane.on{display:block}
+  .pane h3{margin:0 0 8px;font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;align-items:center}
+  .pane h3 .cnt{font-weight:500;font-size:12px;color:var(--ink-3)}
+  #alertList{max-height:420px;overflow:auto}
+  .alert{display:block;width:100%;text-align:left;border:1px solid #e3b7b0;background:var(--bad-soft);border-radius:7px;padding:8px 10px;margin-bottom:7px;font-size:12.5px;color:var(--bad-deep)}
+  .alert:hover{background:#f2d6d1}
+  .alert .who{font-weight:700}
+  .alert .t{display:block;color:#6d2a23}
+  .alert .w{font-size:12px;color:#96493f}
+  .none{font-size:12.5px;color:var(--ink-3);padding:4px 0}
+  .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+  .kpi div{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--panel-2)}
+  .kpi b{display:block;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--green-deep)}
+  .kpi span{font-size:12px;color:var(--ink-3)}
+  .table{width:100%;border-collapse:collapse;font-size:12px}
+  .table th,.table td{padding:4px 5px;text-align:left;border-bottom:1px solid var(--line)}
+  .table th{color:var(--ink-3);font-weight:600}
+  .table td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .sentlog{max-height:420px;overflow:auto}
+  .sentitem{border-bottom:1px solid var(--line);padding:6px 0;font-size:12px;color:var(--ink-2)}
+  .sentitem b{color:var(--ink)}
+  .sentitem .at{color:var(--ink-3);font-size:12px}
+
+  /* 模板·AI 页签 */
+  .setblk{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px;background:var(--panel-2)}
+  .setblk h4{margin:0 0 6px;font-size:12.5px;color:var(--ink-2);letter-spacing:.04em}
+  .setblk .hint{font-size:12px;color:var(--ink-3);margin:4px 0 0}
+  .setblk input,.setblk textarea,.setblk select{width:100%;border:1px solid var(--line-2);border-radius:6px;padding:6px 9px;font-size:12.5px;background:#fff;color:var(--ink);margin-bottom:6px}
+  .setblk textarea{min-height:52px;resize:vertical;line-height:1.6}
+  .setblk .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .llmstate{font-size:12px;color:var(--ink-2);margin-bottom:6px}
+  .llmstate b{color:var(--green-deep)}
+  .tplrow{margin-bottom:8px}
+  .tplrow label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:3px}
+  .tryout{font-size:12.5px;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 10px;margin-top:6px;display:none}
+  .tryout.show{display:block}
+  .tryout b{color:var(--ink)}
+
+  footer{margin-top:24px;font-size:12px;color:var(--ink-3);text-align:center;line-height:1.9;border-top:1px solid var(--line);padding-top:12px}
+  footer .claim{display:inline-block;padding:2px 12px;border:1px solid var(--line-2);border-radius:999px;color:var(--ink-2);font-weight:600;background:var(--panel)}
+
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(12px);opacity:0;pointer-events:none;background:var(--ink);color:#f2f6f1;padding:8px 16px;border-radius:8px;font-size:13.5px;transition:.18s;z-index:60;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.bad{background:var(--bad-deep)}
+
+  /* 手机端：错位收紧到 22px，右栏页签照用 */
+  @media (max-width:640px){
+    .wrap{padding:12px 12px 40px}
+    .topin{padding:10px 14px}
+    .line2{margin-left:22px}
+    .acts{margin-left:22px}
+    .donebox{margin-left:22px}
+    .steprow{padding-left:6px}
+    .line1 .txt{font-size:15px}
+    .qlist{max-height:300px}
+    .stage{padding:14px 14px 16px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <div class="brand">
+      <span class="seal" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 12h16c0 4-3.6 7-8 7s-8-3-8-7z" fill="#f2f6f1"/><path d="M6 9c0-2 1.4-3 1.4-4.4M11 9c0-2 1.4-3 1.4-4.4M16 9c0-2 1.4-3 1.4-4.4" stroke="#f2f6f1" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <div><h1>外卖评价回复</h1><span class="sub">柜台工单 · 两行对照 · 店主确认才发出</span></div>
+    </div>
+    <div class="statusline" id="statusline">正在读入评价…</div>
+    <span class="mode" id="modeBox"><i></i><span id="modeTxt">本地模板</span></span>
+    <button class="btn primary" id="btnNew" type="button">读入一条评价</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="alertbar" id="alertbar">
+    <span class="dot"></span>
+    <span id="alertTxt"></span>
+    <span class="last" id="alertLast"></span>
+  </div>
+
+  <section class="newbox" id="newbox">
+    <h2>读入一条评价（只能给已完成、且还没评过的订单写）</h2>
+    <div class="row">
+      <select id="nbOrder" aria-label="订单"></select>
+      <span class="hint" id="nbHint"></span>
+    </div>
+    <div class="row">
+      <select id="nbStars" aria-label="星级">
+        <option value="5">5 星</option><option value="4">4 星</option><option value="3" selected>3 星</option><option value="2">2 星</option><option value="1">1 星</option>
+      </select>
+      <input id="nbText" type="text" maxlength="200" placeholder="评价内容，比如：面有点坨了，汤也凉了" aria-label="评价内容">
+      <button class="btn" id="nbGo" type="button">分类并放进草稿箱</button>
+      <button class="btn sm" id="nbCancel" type="button">收起</button>
+    </div>
+    <div class="err" id="nbErr"></div>
+  </section>
+
+  <div class="grid">
+    <section class="queue" aria-label="评价队列">
+      <div class="tabs" id="tabs">
+        <button type="button" data-f="all" class="on">全部<span class="n" id="nAll"></span></button>
+        <button type="button" data-f="good">好评<span class="n" id="nGood"></span></button>
+        <button type="button" data-f="mid">中评<span class="n" id="nMid"></span></button>
+        <button type="button" data-f="bad">差评<span class="n" id="nBad"></span></button>
+        <button type="button" data-f="other">其他<span class="n" id="nOther"></span></button>
+        <button type="button" data-f="draft">待确认<span class="n" id="nDraft"></span></button>
+      </div>
+      <div class="qlist" id="qlist"></div>
+    </section>
+
+    <section class="stage" id="stage" aria-live="polite"></section>
+
+    <aside class="rail" aria-label="工作台">
+      <div class="rtabs" id="railTabs">
+        <button type="button" data-p="alerts" class="on">差评提醒<span class="n" id="rtAlertN"></span></button>
+        <button type="button" data-p="ledger">台账</button>
+        <button type="button" data-p="sent">已发出</button>
+        <button type="button" data-p="set">模板·AI</button>
+      </div>
+      <div class="pane on" id="paneAlerts">
+        <h3>差评即时提醒 <span class="cnt" id="alertCnt"></span></h3>
+        <div id="alertList"></div>
+      </div>
+      <div class="pane" id="paneLedger">
+        <h3>本月回复台账 <span class="cnt" id="lgCnt"></span></h3>
+        <div class="kpi" id="kpi"></div>
+        <table class="table" id="lgTable"></table>
+        <div style="margin-top:9px"><button class="btn sm" id="btnCsv" type="button">导出台账 CSV</button></div>
+      </div>
+      <div class="pane" id="paneSent">
+        <h3>已发出的回复 <span class="cnt" id="sentCnt"></span></h3>
+        <div class="sentlog" id="sentLog"></div>
+      </div>
+      <div class="pane" id="paneSet">
+        <div class="setblk">
+          <h4>内置 AI 接入（可选）</h4>
+          <div class="llmstate" id="llmState">当前：本地模板，无 Key 全流程可跑。</div>
+          <input id="llmUrl" type="text" placeholder="API 地址（OpenAI 兼容，/v1 结尾）" aria-label="API 地址">
+          <input id="llmKey" type="password" placeholder="API Key（只存服务端内存，不落盘）" aria-label="API Key" autocomplete="off">
+          <input id="llmModel" type="text" placeholder="模型名（默认 qwen3.8-max）" aria-label="模型名">
+          <div class="row">
+            <button class="btn sm primary" id="llmSave" type="button">保存</button>
+            <button class="btn sm" id="llmTest" type="button">连通测试</button>
+            <button class="btn sm danger" id="llmClear" type="button">清除 Key</button>
+          </div>
+          <p class="hint">配好后「重新生成」由模型按这条评价写草稿；四道检查（称呼/空话/禁词/顾客信息）不过或调不通，自动回本地模板。发出的每一步仍要店主确认。</p>
+        </div>
+        <div class="setblk">
+          <h4>回复模板（店主的规矩，四类各一句）</h4>
+          <div class="tplrow"><label for="tplGood">好评</label><textarea id="tplGood" maxlength="120" placeholder="例：结尾提醒收藏店铺，常来的顾客送一份小菜"></textarea></div>
+          <div class="tplrow"><label for="tplMid">中评</label><textarea id="tplMid" maxlength="120" placeholder="例：提醒下次备注口味，我们按备注做"></textarea></div>
+          <div class="tplrow"><label for="tplBad">差评</label><textarea id="tplBad" maxlength="120" placeholder="例：结尾写「店长亲自跟进这单」"></textarea></div>
+          <div class="tplrow"><label for="tplOther">其他</label><textarea id="tplOther" maxlength="120" placeholder="例：请顾客补一句订单尾号（不要全号）"></textarea></div>
+          <div class="row"><button class="btn sm primary" id="tplSave" type="button">保存模板</button><span class="hint" id="tplMsg"></span></div>
+          <p class="hint">模板进 AI 提示词；禁词与顾客信息保存时同样先擦掉。留空 = 用内置话术。</p>
+        </div>
+        <div class="setblk">
+          <h4>分类小试验（不产生评价）</h4>
+          <textarea id="tryText" maxlength="400" placeholder="贴一句评价试试分类，比如：等了一个小时，面都凉透了" aria-label="试分类的评价"></textarea>
+          <div class="row">
+            <select id="tryStars" aria-label="星级" style="width:auto">
+              <option value="">不带星级</option><option value="5">5 星</option><option value="4">4 星</option><option value="3">3 星</option><option value="2">2 星</option><option value="1">1 星</option>
+            </select>
+            <button class="btn sm" id="tryGo" type="button">试分类</button>
+          </div>
+          <div class="tryout" id="tryOut"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <span class="claim">评价只来自已完成订单 · 回复不出现顾客手机号 / 详细地址</span><br/>
+    本页为 SAIG 比赛演示：店名、订单、评价均为虚构示例；不接真实外卖平台，草稿只在店主点「确认发送」后才记为已发出。
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = null, filter = 'all', sel = null, editing = false, railPane = 'alerts';
+
+const api = async (method, path, body) => {
+  const r = await fetch(path, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok || (j && j.ok === false)) throw new Error((j && j.error) || ('请求失败 ' + r.status));
+  return j;
+};
+let toastT = null;
+function toast(msg, bad) { const el = $('#toast'); el.textContent = msg; el.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => { el.className = 'toast'; }, 2600); }
+async function act(method, path, body, okMsg) {
+  try { const r = await api(method, path, body); if (r.state) S = r.state; renderAll(); if (okMsg) toast(typeof okMsg === 'function' ? okMsg(r) : okMsg); return r; }
+  catch (e) { toast(e.message || '出错了', true); return null; }
+}
+const stars = (n) => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+const hm = (iso) => { const d = new Date(iso); return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+
+function renderTop() {
+  const c = S.counts;
+  $('#statusline').innerHTML = `共 <b>${c.all}</b> 条评价 · 待店主确认 <b>${c.draft}</b> · 已发出 <b>${c.sent}</b>` + (S.alerts.length ? ` · <span class="hot">差评未回 ${S.alerts.length} 条</span>` : ' · 差评都已处理');
+  const L = S.llm || {};
+  $('#modeTxt').textContent = L.enabled ? '在线模式' : '本地模板';
+  $('#modeBox').classList.toggle('online', !!L.enabled);
+}
+
+function renderAlerts() {
+  const a = S.alerts;
+  $('#alertbar').classList.toggle('show', a.length > 0);
+  if (a.length) {
+    $('#alertTxt').innerHTML = `<b>差评即时提醒：</b>还有 ${a.length} 条差评没回复，最新一条「${esc(a[0].text)}」`;
+    $('#alertLast').textContent = a[0].stars + ' 星 · ' + hm(a[0].at);
+  }
+  $('#rtAlertN').textContent = a.length || '';
+  $('#alertCnt').textContent = a.length ? `${a.length} 条待回` : '无未回差评';
+  $('#alertList').innerHTML = a.length ? a.map((x) => `<button type="button" class="alert" data-pick="${x.reviewId}">
+      <span class="who">${esc(x.nick)} ${stars(x.stars)}</span>
+      <span class="t">${esc(x.text)}</span>
+      <span class="w">${hm(x.at)} 提交 · 等店主确认（还没发出）</span>
+    </button>`).join('') : '<div class="none">没有未回复的差评。有新差评会自动出现在这里。</div>';
+  $('#alertList').querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { sel = b.dataset.pick; filter = 'all'; syncTabs(); renderQueue(); renderStage(); }));
+}
+
+function list() {
+  const arr = S.tasks.slice();
+  if (filter === 'draft') return arr.filter((t) => t.status === 'draft');
+  if (filter === 'all') return arr;
+  return arr.filter((t) => t.cls === filter);
+}
+function syncTabs() { document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.f === filter)); }
+function renderQueue() {
+  const c = S.counts;
+  $('#nAll').textContent = c.all; $('#nGood').textContent = c.good; $('#nMid').textContent = c.mid; $('#nBad').textContent = c.bad; $('#nOther').textContent = c.other; $('#nDraft').textContent = c.draft;
+  const arr = list();
+  if (!arr.length) { $('#qlist').innerHTML = '<div class="empty">这个筛选下没有评价。</div>'; return; }
+  if (!sel || !arr.some((t) => t.reviewId === sel)) sel = arr[0].reviewId;
+  $('#qlist').innerHTML = arr.map((t) => `<button type="button" class="qitem c-${t.cls} ${t.reviewId === sel ? 'on' : ''}" data-id="${t.reviewId}">
+      <span class="bar"></span>
+      <span class="body">
+        <span class="r1"><span class="who">${esc(t.nick)}</span><span class="tag ${t.cls}">${esc(t.clsLabel)}</span><span>${t.status === 'sent' ? '已发出' : t.status === 'skipped' ? '不回复' : '待确认'}</span><span class="st">${stars(t.stars)}</span></span>
+        <span class="tx">${esc(t.text)}</span>
+      </span>
+    </button>`).join('');
+  $('#qlist').querySelectorAll('.qitem').forEach((b) => b.addEventListener('click', () => { sel = b.dataset.id; editing = false; renderQueue(); renderStage(); }));
+}
+
+function renderStage() {
+  const t = S.tasks.find((x) => x.reviewId === sel);
+  if (!t) { $('#stage').innerHTML = '<div class="empty">从左边选一条评价。</div>'; return; }
+  const refs = (t.replyRefs || []).map((x) => `<span>回应到了：${esc(x)}</span>`).join('');
+  const stampTxt = t.status === 'draft' ? '待店主确认' : t.status === 'sent' ? '已发出' : '不回复';
+  const sentInfo = t.status === 'sent'
+    ? `<div class="donebox sent show">✓ 已发出 · ${hm(t.sentAt)} · ${esc(t.sentBy || '店主本人')} 确认${t.edited ? '（店主改过）' : ''}</div>`
+    : t.status === 'skipped'
+      ? `<div class="donebox skipped show">已标为「不回复」 · 可放回草稿箱</div>`
+      : '';
+  const draftState = t.status === 'draft'
+    ? `<div class="acts">
+         <button class="btn good" id="btnSend" type="button">确认发送</button>
+         ${editing ? `<button class="btn" id="btnSave" type="button">保存修改</button><button class="btn sm" id="btnCancelEdit" type="button">取消</button>` : `<button class="btn" id="btnEdit" type="button">改一版</button><button class="btn" id="btnRedo" type="button">重新生成</button><button class="btn sm danger" id="btnSkip" type="button">不回复</button>`}
+         <span class="note">不点「确认发送」就不会发出 —— 草稿只在草稿箱里</span>
+       </div>`
+    : t.status === 'skipped'
+      ? `<div class="acts"><button class="btn" id="btnRequeue" type="button">放回草稿箱</button></div>`
+      : '';
+  const replyHtml = editing
+    ? `<textarea id="ta" aria-label="回复草稿">${esc(t.reply)}</textarea>`
+    : `<div class="reply">${esc(t.reply)}</div>`;
+  $('#stage').innerHTML = `
+    <div class="meta">
+      <span class="who">${esc(t.nick)}</span>
+      <span class="tag ${t.cls}">${esc(t.clsLabel)}</span>
+      <span class="st" style="color:var(--amber);font-weight:700">${stars(t.stars)}</span>
+      <span>${esc(t.day)} · ${esc((t.dishes || []).join('、') || '—')} · 订单 ${esc(t.reviewId)}</span>
+      <span class="stamp ${t.status}">${stampTxt}</span>
+    </div>
+
+    <div class="line1">
+      <span class="lab">顾客原文</span>
+      <span class="txt">${esc(t.text)}</span>
+    </div>
+
+    <div class="steprow">
+      <span class="v"></span><span class="h"></span>
+      <span class="why">${esc(t.clsLabel)} · 判定依据：${esc((t.clsWhy && t.clsWhy.length ? t.clsWhy.join('、') : '星级与措辞'))}</span>
+    </div>
+
+    <div class="line2">
+      <span class="lab">店主回复${editing ? '（修改中）' : '草稿'}</span>
+      ${replyHtml}
+      <span class="who2">
+        <span class="chip${t.edited ? ' edit' : ''}">${t.edited ? '店主手改' : esc(t.replyKind || '模板草稿')}</span>
+        ${t.note ? `<span class="chip edit">${esc(t.note)}</span>` : ''}
+        <span>${t.status === 'sent' ? '已发出' : '还没发出'}</span>
+      </span>
+      ${!editing && refs ? `<div class="facts">${refs}</div>` : ''}
+    </div>
+    ${draftState}
+    ${sentInfo}
+  `;
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  on('btnEdit', () => { editing = true; renderStage(); const ta = $('#ta'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } });
+  on('btnCancelEdit', () => { editing = false; renderStage(); });
+  on('btnSave', async () => { const v = ($('#ta') || {}).value || ''; const r = await act('POST', '/api/draft', { id: sel, text: v }, '已保存修改'); if (r) { editing = false; renderStage(); } });
+  on('btnRedo', async () => {
+    const b = $('#btnRedo'); if (b) { b.disabled = true; b.textContent = '生成中…'; }
+    const r = await act('POST', '/api/draft', { id: sel }, (x) => x && x.mode === 'online' ? 'AI 重新生成了一版草稿（店主确认后才发出）' : '重新生成了一版草稿');
+    if (!r && b) { b.disabled = false; b.textContent = '重新生成'; }
+  });
+  on('btnSend', async () => { const r = await act('POST', '/api/send', { id: sel, confirm: true }, (x) => (x && x.task && x.task.cls === 'bad' ? '已确认发送（差评已回复）' : '已确认发送')); if (r) { editing = false; renderStage(); } });
+  on('btnSkip', () => act('POST', '/api/skip', { id: sel }, '已标为不回复'));
+  on('btnRequeue', () => act('POST', '/api/requeue', { id: sel }, '已放回草稿箱，待确认'));
+}
+/* ---------- 右：台账 / 已发 ---------- */
+function renderLedger() {
+  const l = S.ledger;
+  $('#lgCnt').textContent = `${l.days.length} 天`;
+  $('#kpi').innerHTML = `<div><b>${l.sent}</b><span>已发出回复</span></div><div><b>${l.draft}</b><span>待店主确认</span></div><div><b>${l.bad}</b><span>差评（含已回）</span></div><div><b>${l.total ? Math.round((l.sent / l.total) * 100) : 0}%</b><span>回复完成率</span></div>`;
+  $('#lgTable').innerHTML = `<thead><tr><th>日期</th><th class="n">评价</th><th class="n">差评</th><th class="n">已发</th><th class="n">待确认</th></tr></thead><tbody>` +
+    l.days.slice().sort((a, b) => (a.day < b.day ? 1 : -1)).slice(0, 7).map((d) => `<tr><td>${d.day.slice(5)}</td><td class="n">${d.total}</td><td class="n">${d.bad}</td><td class="n">${d.sent}</td><td class="n">${d.draft}</td></tr>`).join('') +
+    `<tr><td><b>合计</b></td><td class="n"><b>${l.total}</b></td><td class="n"><b>${l.bad}</b></td><td class="n"><b>${l.sent}</b></td><td class="n"><b>${l.draft}</b></td></tr></tbody>`;
+  const sl = S.sentLog || [];
+  $('#sentCnt').textContent = `${sl.length} 条`;
+  $('#sentLog').innerHTML = sl.length ? sl.map((x) => `<div class="sentitem"><b>${esc(x.reviewId)}</b> · ${hm(x.at)} · ${esc(x.by)}${x.edited ? '（改过）' : ''}<br/>${esc(x.text)}</div>`).join('') : '<div class="none">还没有发出的回复。点「确认发送」后才会计到这里。</div>';
+}
+
+/* ---------- 右：模板·AI ---------- */
+function renderSet() {
+  const L = S.llm || {};
+  $('#llmState').innerHTML = L.enabled
+    ? `当前：<b>在线模式</b> · ${esc(L.model)} · Key ${esc(L.keyMask)}（${L.source === 'env' ? '来自环境变量' : '页面填入，仅存服务端内存'}）`
+    : '当前：本地模板，无 Key 全流程可跑。';
+  if (L.baseUrl && !$('#llmUrl').value) $('#llmUrl').value = L.baseUrl;
+  if (L.model && !$('#llmModel').value) $('#llmModel').value = L.model;
+  const tpl = (S.settings && S.settings.tpl) || {};
+  const map = { good: '#tplGood', mid: '#tplMid', bad: '#tplBad', other: '#tplOther' };
+  for (const k in map) { const el = $(map[k]); if (document.activeElement !== el) el.value = tpl[k] || ''; }
+}
+
+function renderNewBox() {
+  const os = S.openOrders.filter((o) => o.can && o.can.ok);
+  const all = S.openOrders;
+  $('#nbOrder').innerHTML = all.map((o) => {
+    const ok = o.can && o.can.ok;
+    return `<option value="${o.id}" ${ok ? '' : 'disabled'}>${o.id} · ${esc(o.nick)} · ${esc((o.dishes || []).join('、'))} · ${ok ? '已完成，可评价' : (o.can && o.can.error) || '不可评价'}</option>`;
+  }).join('');
+  const first = os[0];
+  $('#nbHint').textContent = first ? `可评价订单 ${os.length} 张（已完成且未评过）；未完成或已评过的单不可选` : '没有可评价的订单';
+}
+
+function renderAll() {
+  if (!S) return;
+  renderTop(); renderAlerts();
+  if (!S.tasks.some((t) => t.reviewId === sel)) { const l = list(); sel = l.length ? l[0].reviewId : (S.tasks[0] && S.tasks[0].reviewId); }
+  renderQueue(); renderStage(); renderLedger(); renderSet(); renderNewBox();
+  if (S.alerts.length && !window.__alerted) { window.__alerted = true; setTimeout(() => toast(`有 ${S.alerts.length} 条差评还没回复`, true), 400); }
+}
+
+/* ---------- 事件：队列筛选 / 右栏页签 ---------- */
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-f]'); if (!b) return; filter = b.dataset.f; syncTabs(); renderQueue(); renderStage(); });
+const PANES = { alerts: '#paneAlerts', ledger: '#paneLedger', sent: '#paneSent', set: '#paneSet' };
+function syncRail() {
+  document.querySelectorAll('#railTabs button').forEach((b) => b.classList.toggle('on', b.dataset.p === railPane));
+  for (const k in PANES) $(PANES[k]).classList.toggle('on', k === railPane);
+}
+$('#railTabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-p]'); if (!b) return; railPane = b.dataset.p; syncRail(); });
+
+/* ---------- 事件：读入评价 ---------- */
+$('#btnNew').addEventListener('click', () => { $('#newbox').classList.toggle('show'); if ($('#newbox').classList.contains('show')) $('#nbText').focus(); });
+$('#nbCancel').addEventListener('click', () => $('#newbox').classList.remove('show'));
+$('#nbGo').addEventListener('click', async () => {
+  const oid = $('#nbOrder').value, starsV = Number($('#nbStars').value), text = $('#nbText').value.trim();
+  $('#nbErr').textContent = '';
+  if (!text) { $('#nbErr').textContent = '评价内容不能为空。'; return; }
+  try {
+    const r = await api('POST', '/api/review/new', { orderId: oid, stars: starsV, text });
+    S = r.state; sel = r.task.reviewId; filter = 'all'; editing = false; $('#nbText').value = '';
+    syncTabs(); renderAll();
+    if (r.task.cls === 'bad') { railPane = 'alerts'; syncRail(); }
+    toast(`已分类为「${r.task.clsLabel}」并放进草稿箱${r.task.cls === 'bad' ? ' · 差评已提醒' : ''}`);
+  } catch (e) { $('#nbErr').textContent = e.message; }
+});
+
+/* ---------- 事件：台账 CSV ---------- */
+$('#btnCsv').addEventListener('click', () => {
+  const rows = [['评价编号', '日期', '顾客称呼', '星级', '分类', '状态', '是否店主改过', '回复内容', '发出时间']];
+  for (const t of S.tasks.slice().sort((a, b) => (a.at < b.at ? 1 : -1))) rows.push([t.reviewId, t.day, t.nick, t.stars, t.clsLabel, t.status === 'sent' ? '已发出' : t.status === 'skipped' ? '不回复' : '待确认', t.edited ? '是' : '否', String(t.reply || '').replace(/[\r\n]+/g, ' '), t.sentAt || '']);
+  const csv = '﻿' + rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'review-reply-ledger.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('已导出台账 CSV（只含脱敏后的称呼与回复）');
+});
+
+/* ---------- 事件：AI 接入 ---------- */
+$('#llmSave').addEventListener('click', async () => {
+  try {
+    const r = await api('POST', '/api/llm/config', { baseUrl: $('#llmUrl').value.trim(), apiKey: $('#llmKey').value.trim(), model: $('#llmModel').value.trim() });
+    S.llm = r.llm; $('#llmKey').value = ''; renderTop(); renderSet();
+    toast(r.llm.enabled ? '已保存：在线模式（Key 只存服务端内存）' : '已保存设置');
+  } catch (e) { toast(e.message, true); }
+});
+$('#llmTest').addEventListener('click', async () => {
+  const b = $('#llmTest'); b.disabled = true; b.textContent = '测试中…';
+  try {
+    const r = await api('POST', '/api/llm/test');
+    const x = r.result;
+    toast(x.mode === 'online' ? `连通正常 · ${x.ms}ms · 模型回了「${x.sample}」` : `没调通（${x.status || '超时'}），草稿会自动用本地模板`, x.mode !== 'online');
+  } catch (e) { toast(e.message, true); }
+  b.disabled = false; b.textContent = '连通测试';
+});
+$('#llmClear').addEventListener('click', async () => {
+  try {
+    const r = await api('POST', '/api/llm/clear');
+    S.llm = r.llm; $('#llmKey').value = ''; renderTop(); renderSet();
+    toast(r.llm.enabled ? '已清除页面 Key（环境变量里还有 Key，仍是在线模式）' : '已清除 Key，回到本地模板');
+  } catch (e) { toast(e.message, true); }
+});
+
+/* ---------- 事件：模板保存 / 分类小试验 ---------- */
+$('#tplSave').addEventListener('click', async () => {
+  const map = { good: '#tplGood', mid: '#tplMid', bad: '#tplBad', other: '#tplOther' };
+  let filtered = 0, scrubbed = 0;
+  try {
+    for (const k in map) {
+      const r = await api('POST', '/api/template', { cls: k, text: $(map[k]).value.trim() });
+      filtered += r.filtered; scrubbed += (r.scrubbed || []).length;
+      if (r.state) S = r.state;
+    }
+    renderSet();
+    $('#tplMsg').textContent = filtered || scrubbed ? '已保存（禁词/顾客信息已擦掉）' : '已保存';
+    toast('模板已保存，「重新生成」时按店主的规矩写');
+  } catch (e) { toast(e.message, true); }
+});
+$('#tryGo').addEventListener('click', async () => {
+  const text = $('#tryText').value.trim();
+  const sv = $('#tryStars').value;
+  if (!text) { toast('写一句评价再试', true); return; }
+  try {
+    const r = await api('POST', '/api/try', { text, stars: sv ? Number(sv) : null });
+    const c = r.result;
+    const out = $('#tryOut');
+    out.classList.add('show');
+    out.innerHTML = `判定：<b>${esc(c.label)}</b>${c.stars ? ` · ${c.stars} 星` : ' · 未打星'}<br/>依据：${esc((c.reasons || []).join('、') || '措辞里没有明显信号')}`;
+  } catch (e) { toast(e.message, true); }
+});
+
+async function init() {
+  try {
+    S = await api('GET', '/api/state');
+    sel = (S.alerts[0] && S.alerts[0].reviewId) || (S.tasks[0] && S.tasks[0].reviewId);
+    renderAll(); syncRail();
+  } catch (e) { toast('读入失败：' + e.message, true); }
+}
+init();
+</script>
+</body>
+</html>
