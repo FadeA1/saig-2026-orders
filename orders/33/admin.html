@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mark印 时间胶囊 · 后台</title>
+<style>
+  :root{--bg:#f4efe6;--card:#fffdf8;--ink:#2a241c;--sub:#7a6f5e;--line:#e2d8c6;--accent:#9c6b3f;--green:#3f7d4f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px;line-height:1.6}
+  .wrap{max-width:860px;margin:0 auto;padding:24px 18px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--sub);font-size:13px;margin-bottom:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+  .card h2{font-size:16px;margin:0 0 12px}
+  label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+  input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}
+  .btn{border:1px solid var(--accent);background:var(--accent);color:#fff;padding:9px 18px;border-radius:7px;font:inherit;cursor:pointer;margin-top:12px}
+  .btn.ghost{background:transparent;color:var(--accent)}
+  .big{font-size:40px;font-weight:800;color:var(--accent)}
+  .row{display:flex;gap:24px;flex-wrap:wrap;align-items:baseline}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);font-weight:600}
+  td.mono{font-family:ui-monospace,Consolas,monospace}
+  .msg{font-size:13px;margin-top:10px;min-height:18px}
+  .ok{color:var(--green)} .err{color:#b23a2e}
+  .hint{font-size:12px;color:var(--sub);margin-top:6px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs button{border:1px solid var(--line);background:var(--card);padding:7px 16px;border-radius:7px;cursor:pointer;font:inherit}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mark印 · 时间胶囊 后台</h1>
+  <div class="sub">只看填写编号与人数，不查看任何信件内容 · 需管理口令</div>
+
+  <div class="card" id="loginCard">
+    <h2>进入后台</h2>
+    <label>管理口令</label>
+    <input id="pass" type="password" placeholder="默认 mark2026，可在设置里修改">
+    <button class="btn" onclick="enter()">进入</button>
+    <div class="msg err" id="loginMsg"></div>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="tabs">
+      <button class="on" id="tabStat" onclick="showTab('stat')">填写统计</button>
+      <button id="tabSet" onclick="showTab('set')">设置</button>
+    </div>
+
+    <div id="statPane">
+      <div class="card">
+        <h2>填写人数</h2>
+        <div class="row">
+          <div><div class="big" id="total">—</div><div class="hint">累计封存编号数</div></div>
+          <div><div class="big" id="today">—</div><div class="hint">今日新增</div></div>
+        </div>
+        <button class="btn ghost" onclick="loadSeals()">刷新</button>
+      </div>
+      <div class="card">
+        <h2>按日统计</h2>
+        <table><thead><tr><th>日期</th><th>人数</th></tr></thead><tbody id="byDay"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>编号列表（最新在前）</h2>
+        <table><thead><tr><th>编号</th><th>封存时间</th></tr></thead><tbody id="sealList"></tbody></table>
+        <div class="hint">仅编号与时间，不含信件文字 / 配图。</div>
+      </div>
+    </div>
+
+    <div id="setPane" class="hide">
+      <div class="card">
+        <h2>AI 接口设置</h2>
+        <div class="hint">Key 只存服务端，页面不回显完整 Key。无 Key 时 AI 对话/生图不可用，但填写与计数照常。</div>
+        <label>当前 Key</label>
+        <input id="curKey" disabled value="读取中…">
+        <label>填入 / 更新 API Key</label>
+        <input id="newKey" type="password" placeholder="留空则不修改">
+        <label>修改管理口令（可选，≥4 位）</label>
+        <input id="newPass" type="password" placeholder="留空则不修改">
+        <button class="btn" onclick="saveCfg()">保存设置</button>
+        <div class="msg" id="setMsg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+let PASS = '';
+const $ = id => document.getElementById(id);
+async function enter() {
+  PASS = $('pass').value.trim();
+  if (!PASS) { $('loginMsg').textContent = '请输入口令'; return; }
+  const r = await fetch('/api/admin/seals?pass=' + encodeURIComponent(PASS));
+  if (r.status === 403) { $('loginMsg').textContent = '口令不对'; return; }
+  $('loginCard').classList.add('hide');
+  $('panel').classList.remove('hide');
+  loadSeals(); loadCfg();
+}
+function showTab(t) {
+  $('tabStat').classList.toggle('on', t==='stat');
+  $('tabSet').classList.toggle('on', t==='set');
+  $('statPane').classList.toggle('hide', t!=='stat');
+  $('setPane').classList.toggle('hide', t!=='set');
+}
+async function loadSeals() {
+  const r = await fetch('/api/admin/seals?pass=' + encodeURIComponent(PASS));
+  const d = await r.json();
+  $('total').textContent = d.total;
+  const today = new Date().toISOString().slice(0,10);
+  $('today').textContent = d.byDay[today] || 0;
+  $('byDay').innerHTML = Object.entries(d.byDay).sort().reverse().map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('') || '<tr><td colspan=2>暂无</td></tr>';
+  $('sealList').innerHTML = d.seals.map(x=>`<tr><td class="mono">${x.sealNo}</td><td class="mono">${(x.at||'').replace('T',' ').slice(0,19)}</td></tr>`).join('') || '<tr><td colspan=2>暂无</td></tr>';
+}
+async function loadCfg() {
+  const r = await fetch('/api/config'); const d = await r.json();
+  $('curKey').value = d.hasKey ? ('已配置 ' + d.keyMask) : '未配置';
+}
+async function saveCfg() {
+  const body = { adminPass: PASS };
+  if ($('newKey').value.trim()) body.llmKey = $('newKey').value.trim();
+  if ($('newPass').value.trim()) body.newPass = $('newPass').value.trim();
+  const r = await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const d = await r.json();
+  const m = $('setMsg');
+  if (r.ok) { m.className='msg ok'; m.textContent='已保存'; if (body.newPass) PASS = body.newPass; $('newKey').value=''; $('newPass').value=''; loadCfg(); }
+  else { m.className='msg err'; m.textContent=d.error||'保存失败'; }
+}
+</script>
+</body>
+</html>
