@@ -4,7 +4,7 @@
 
 ## 发什么
 
-- 目录：`orders/19/code/`（会话 `2026-12-18-21-36-26` 会话级大仓，以工作区当前文件为准；本轮改动见最新提交「#19 柜台工单改版 + 内置 AI + 模板编辑 + 分类小试验」）
+- 目录：`orders/19/code/`（会话 `2026-12-18-21-36-26` 会话级大仓，以工作区当前文件为准；本轮改动在提交 ada9cf4「#19 柜台工单改版 + 内置 AI + 模板编辑 + 分类小试验」）
 - 覆盖目标：原 shareLink **https://review-reply-05944.app.workbuddy.host/?sharecode=KPM3DHH5H5**（2026-12-19 08:52 发布的旧版）
 - 参数沿用上次：`directory=orders/19/code`，`startCmd="node server.mjs"`，`installCmd=""`（零依赖）；服务监听 `process.env.PORT` + `0.0.0.0`。
 
