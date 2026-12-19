@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>豚豚性格和「豚豚日记」</title>
+<script>
+(function(){try{var t=localStorage.getItem('tuntu-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})();
+</script>
+<style>
+  :root{
+    --cream:#f7edf2; --paper:#fffcfd; --surface:#ffffff; --ink:#2a2028; --ink-2:#5a4a54; --ink-3:#6b5a65;
+    --pink:#e86a92; --pink-deep:#b83c66; --pink-soft:#fbe3ea; --pink-line:#f0b9c8; --pink-hover:#f9e4ec; --on-pink:#ffffff; --pink-hover-deep:#9c3055;
+    --green:#1f6f5c; --green-deep:#155245; --green-soft:#dcefe9; --green-line:#a9d4c8; --on-green:#ffffff;
+    --slate:#3f5a78; --slate-soft:#e3ebf4; --slate-line:#b6c8dc; --on-slate:#ffffff;
+    --amber:#8a5a10; --amber-soft:#f7ead2;
+    --line:#e6d9c6; --line-2:#d4c3aa; --rule:#f0e7d6; --turn-line:#eee3d2;
+    --seg-on-bg:#2a2028; --seg-on-fg:#ffffff; --toast-bg:#2a2028; --toast-fg:#ffffff; --toast-bad:#8d2a1f;
+    --modal-mask:rgba(42,36,32,.55);
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+    --hand:"Kaiti SC","STKaiti","KaiTi","楷体",serif;
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --cream:#221a20; --paper:#2c2229; --surface:#352a32; --ink:#f4ecef; --ink-2:#cfc0c8; --ink-3:#b3a3ac;
+    --pink:#e88aab; --pink-deep:#f095b3; --pink-soft:#462b36; --pink-line:#7c4a5c; --pink-hover:#4d303c; --on-pink:#2a1e26; --pink-hover-deep:#f6b3c9;
+    --green:#5aa38d; --green-deep:#82c9b3; --green-soft:#24382f; --green-line:#3f6152; --on-green:#1c2b24;
+    --slate:#a9c2df; --slate-soft:#2a3441; --slate-line:#46586e; --on-slate:#1e2733;
+    --amber:#e0b364; --amber-soft:#41341d;
+    --line:#4a3b44; --line-2:#635059; --rule:#3b2f37; --turn-line:#41333c;
+    --seg-on-bg:#f4ecef; --seg-on-fg:#2a2028; --toast-bg:#f4ecef; --toast-fg:#2a2028; --toast-bad:#e08a7d;
+    --modal-mask:rgba(10,6,9,.66);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--cream);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;font-size:14px;line-height:1.6}
+  html{scrollbar-color:var(--line-2) var(--cream)}
+  ::selection{background:var(--pink-soft);color:var(--ink)}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .wrap{max-width:1320px;margin:0 auto;padding:14px 18px 40px}
+
+  header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:4px 0 10px;border-bottom:2px solid var(--ink)}
+  header h1{margin:0;font-family:var(--hand);font-size:25px;letter-spacing:1px}
+  .lede{font-size:13px;color:var(--ink-2);flex:1;min-width:240px}
+  .lede b{color:var(--ink);font-family:var(--mono)}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2)}
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .btn{border:1px solid var(--line-2);background:var(--surface);color:var(--ink);padding:5px 12px;border-radius:999px;font-size:13px;text-decoration:none;display:inline-block;transition:transform .16s cubic-bezier(.2,.7,.3,1),box-shadow .16s,background .16s,border-color .16s}
+  .btn:hover{background:var(--pink-hover);transform:translateY(-1px);box-shadow:0 3px 10px rgba(42,32,40,.12)}
+  .btn:active{transform:translateY(0) scale(.96);box-shadow:none}
+  .btn.primary{background:var(--pink-deep);border-color:var(--pink-deep);color:var(--on-pink)}
+  .btn.primary:hover{background:var(--pink-hover-deep)}
+  .btn.sm{padding:3px 10px;font-size:12px}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--ink-2)}
+  .btn.loading{pointer-events:none;opacity:.75}
+  .btn.loading::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;vertical-align:-1px;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .cols{display:grid;grid-template-columns:370px minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
+  @media (max-width:980px){.cols{grid-template-columns:1fr}}
+
+  /* 侧边栏抽屉 */
+  .drawer{position:fixed;top:0;right:0;height:100dvh;width:min(470px,94vw);background:var(--paper);border-left:1px solid var(--line);box-shadow:-18px 0 48px rgba(20,10,16,.22);transform:translateX(105%);transition:transform .32s cubic-bezier(.22,.9,.3,1);z-index:50;display:flex;flex-direction:column}
+  .drawer.open{transform:none}
+  .drawer .dhead{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:2px solid var(--ink)}
+  .drawer .dhead b{font-family:var(--hand);font-size:19px;letter-spacing:1px;margin-right:auto}
+  .drawer .dbody{flex:1;overflow:auto;padding:14px 16px 28px;display:flex;flex-direction:column;gap:14px}
+  .drawer .dbody > section{flex:none}
+  .drawer .card{background:var(--surface)}
+  .dnav{display:flex;gap:6px;flex-wrap:wrap}
+  .dnav button{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--ink-2);transition:background .16s,color .16s,transform .16s}
+  .dnav button:hover{background:var(--pink-hover);transform:translateY(-1px)}
+  .dnav button.on{background:var(--seg-on-bg);color:var(--seg-on-fg);border-color:var(--seg-on-bg)}
+  .drawer .dbody section{scroll-margin-top:12px}
+  .scrim{position:fixed;inset:0;background:var(--modal-mask);opacity:0;pointer-events:none;transition:opacity .25s;z-index:45}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .drawer .bd{padding:12px 14px 14px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .card > h2{margin:0;padding:9px 14px;font-size:13px;font-family:var(--hand);font-size:17px;letter-spacing:.5px;border-bottom:1px dashed var(--line);display:flex;align-items:center;gap:8px}
+  .card > h2 .tag{margin-left:auto;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:400;font-size:12px;color:var(--ink-3)}
+
+  /* 我的豚豚 */
+  .mestage{display:flex;gap:12px;align-items:center;padding:12px 14px 6px}
+  .mascot{width:120px;height:112px;flex:none}
+  .mascot svg{width:100%;height:100%;display:block}
+  .minfo{flex:1;min-width:0}
+  .minfo .nm{font-family:var(--hand);font-size:26px;line-height:1.1}
+  .minfo .sub{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+  .seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);padding:2px;margin-top:8px}
+  .seg button{border:none;background:transparent;padding:3px 11px;border-radius:999px;font-size:12.5px;color:var(--ink-2);transition:background .2s,color .2s,transform .16s}
+  .seg button:hover{transform:translateY(-1px)}
+  .seg button.on{background:var(--seg-on-bg);color:var(--seg-on-fg)}
+  .seg button[data-p="lively"].on{background:var(--pink-deep);color:var(--on-pink)}
+  .seg button[data-p="steady"].on{background:var(--green-deep);color:var(--on-green)}
+  .seg button[data-p="concise"].on{background:var(--slate);color:var(--on-slate)}
+
+  .chat{display:flex;flex-direction:column;gap:7px;padding:6px 14px 4px;max-height:340px;overflow:auto}
+  .bub{max-width:86%;padding:6px 11px;border-radius:14px;font-size:13px;line-height:1.55;animation:pop .28s cubic-bezier(.2,.9,.3,1.15)}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+  .bub.owner{align-self:flex-end;background:var(--surface);border:1px solid var(--line);border-bottom-right-radius:4px}
+  .bub.dudu{align-self:flex-start;border:1px solid var(--pink-line);background:var(--pink-soft);border-bottom-left-radius:4px}
+  .bub.dudu.p-steady{border-color:var(--green-line);background:var(--green-soft)}
+  .bub.dudu.p-concise{border-color:var(--slate-line);background:var(--slate-soft)}
+  .bub .who{display:block;font-size:11px;color:var(--ink-3);margin-bottom:1px}
+  .bub .tone{display:inline-block;margin-left:6px;font-size:11px;padding:0 6px;border-radius:4px;border:1px solid currentColor;vertical-align:1px}
+  .tone.lively{color:var(--pink-deep)} .tone.steady{color:var(--green-deep)} .tone.concise{color:var(--slate)} .tone.bad{color:var(--amber)}
+  .pacerow{display:flex;align-items:center;gap:8px;padding:0 14px 6px;font-size:12px;color:var(--ink-2)}
+  .pacerow select{border:1px solid var(--line-2);border-radius:8px;padding:2px 6px;background:var(--surface);color:var(--ink);font-size:12px}
+  .sayrow{display:flex;gap:8px;padding:8px 14px 12px}
+  .sayrow input{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:999px;padding:6px 13px;background:var(--surface);font-size:13px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
+  .chips button{font-size:12px;padding:2px 9px;border-radius:999px;border:1px dashed var(--line-2);background:var(--surface);color:var(--ink-2);transition:background .16s,transform .16s,border-color .16s}
+  .chips button:hover{border-style:solid;background:var(--pink-hover);transform:translateY(-1px)}
+
+  /* 日记本 */
+  .notebook{padding:0 0 6px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 4px}
+  .tabs button{border:1px solid var(--line-2);background:var(--surface);border-radius:10px 10px 0 0;padding:4px 12px;font-size:12.5px;color:var(--ink-2);border-bottom-color:transparent;transition:background .18s,color .18s,transform .16s}
+  .tabs button:hover{transform:translateY(-1px)}
+  .tabs button.on{background:var(--pink-soft);border-color:var(--pink-line);color:var(--pink-deep);font-weight:600}
+  .page{margin:0 14px 10px;background:var(--surface);border:1px solid var(--line);border-radius:0 14px 14px 14px;padding:18px 22px 16px;position:relative;overflow:hidden;
+    background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 33px,var(--rule) 33px,var(--rule) 34px);background-position:0 52px}
+  .page .date{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .page h3{margin:2px 0 2px;font-family:var(--hand);font-size:28px;letter-spacing:1px}
+  .page .by{font-size:12.5px;color:var(--ink-2);margin-bottom:10px}
+  .page .body p{margin:0 0 8px;font-family:var(--hand);font-size:17px;line-height:34px;color:var(--ink)}
+  .page .snout{position:absolute;right:16px;top:12px;width:64px;height:56px;opacity:.92}
+
+  .sec{margin:12px 14px 0}
+  .sec h4{margin:0 0 6px;font-size:12.5px;color:var(--ink-2);font-weight:600;letter-spacing:.3px;display:flex;align-items:center;gap:6px}
+  .sec h4::after{content:"";flex:1;height:1px;background:var(--line)}
+  .turn{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:5px 0;border-bottom:1px dashed var(--turn-line);font-size:13px;align-items:start}
+  .turn:last-child{border-bottom:none}
+  .turn .who{font-weight:600;font-size:12.5px}
+  .turn .who small{display:block;font-weight:400;font-size:11px;color:var(--ink-3)}
+  .turn .tx{line-height:1.65}
+  .turn .tx .tm{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-right:6px}
+  .who-p-lively{color:var(--pink-deep)} .who-p-steady{color:var(--green-deep)} .who-p-concise{color:var(--slate)}
+  .dec{display:flex;gap:6px;flex-wrap:wrap}
+  .dec span{font-size:12.5px;padding:3px 10px;border-radius:8px;background:var(--green-soft);border:1px solid var(--green-line);color:var(--green-deep)}
+  .evid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  @media (max-width:700px){.evid{grid-template-columns:1fr}}
+  .ev{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;background:var(--surface);display:flex;gap:6px;align-items:baseline}
+  .ev b{white-space:nowrap}
+  .ev .ok{color:var(--green-deep);font-weight:600}
+  .ev .no{color:var(--amber);font-weight:600}
+
+  .custom .bd{padding:12px 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+  .custom label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink-2)}
+  .custom input,.custom select{border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;font-size:13px;background:var(--surface);width:100%}
+  .custom .wide{grid-column:1 / -1}
+  .custom .acts{grid-column:1 / -1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+  footer{margin-top:24px;text-align:center;color:var(--ink-3);font-size:12px;line-height:1.9}
+  footer .claim{display:inline-block;margin-top:4px;padding:5px 14px;border:1px dashed var(--pink-line);border-radius:999px;background:var(--surface);color:var(--pink-deep);font-weight:600}
+
+  .modal{position:fixed;inset:0;background:var(--modal-mask);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+  .negpage{position:fixed;inset:0;background:var(--modal-mask);display:none;align-items:center;justify-content:center;z-index:55;padding:16px}
+  .negpage.show{display:flex;animation:fadein .2s ease-out}
+  .negpage .npbox{background:var(--paper);border-radius:16px;width:min(94vw,560px);max-height:90dvh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}
+  .negpage.show .npbox{animation:zoom .26s cubic-bezier(.2,.9,.3,1.1)}
+  .nphead{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .nphead .npt{flex:1;min-width:0;font-size:14px}
+  .nphead .npt small{display:block;color:var(--ink-2);font-size:12px;font-weight:400;margin-top:2px}
+  .npchat{display:flex;flex-direction:column;gap:7px;padding:10px 14px;overflow:auto;max-height:56dvh}
+  .npfoot{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .npfoot .dec{font-size:12px;border:1px solid var(--line-2);border-radius:999px;padding:2px 9px;background:var(--surface);color:var(--ink-2)}
+  .pendhint{margin:0 14px 6px;padding:6px 11px;border-radius:10px;border:1px dashed var(--line-2);background:var(--surface);font-size:12px;color:var(--ink-2)}
+  .modal.show{display:flex;animation:fadein .2s ease-out}
+  @keyframes fadein{from{opacity:0}}
+  .modal .box{background:var(--paper);border-radius:16px;padding:14px;max-width:min(92vw,560px);max-height:92vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  .modal.show .box{animation:zoom .26s cubic-bezier(.2,.9,.3,1.1)}
+  @keyframes zoom{from{opacity:0;transform:translateY(14px) scale(.97)}}
+  .modal canvas{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+  .modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;background:var(--toast-bg);color:var(--toast-fg);padding:8px 15px;border-radius:999px;font-size:13px;transition:.18s;z-index:70;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.bad{background:var(--toast-bad);color:var(--toast-fg)}
+  html[data-theme="dark"] .toast.bad{color:#2a1512}
+  .muted{color:var(--ink-3);font-size:12px}
+
+  /* 日记本档案架 + 版本记录 */
+  .shelf .bd{padding:10px 14px 14px}
+  .hlist{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+  .hrow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface);font-size:13px}
+  .hrow.on{border-color:var(--pink-line);background:var(--pink-soft)}
+  .hrow .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hrow .t small{display:block;color:var(--ink-3);font-size:11px;font-family:var(--mono)}
+  .hrow .st{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--green-line);color:var(--green-deep);background:var(--green-soft);white-space:nowrap}
+  .hrow .st.no{border-color:var(--line-2);color:var(--amber);background:var(--amber-soft)}
+  .vlist{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+  .vrow{display:grid;grid-template-columns:74px 128px 1fr;gap:8px;padding:3px 0;border-bottom:1px dashed var(--turn-line);align-items:baseline}
+  .vrow:last-child{border-bottom:none}
+  .vrow code{font-family:var(--mono);color:var(--pink-deep)}
+  .vrow .vd{font-family:var(--mono);color:var(--ink-3);font-size:11.5px}
+  @media (max-width:640px){.vrow{grid-template-columns:64px 1fr}.vrow .vd{display:none}}
+  .toolsrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .viewnote{margin:0 14px 8px;padding:6px 12px;border:1px dashed var(--pink-line);border-radius:10px;background:var(--pink-soft);color:var(--pink-deep);font-size:12.5px;display:none;align-items:center;gap:8px}
+  .viewnote.show{display:flex}
+  .viewnote button{margin-left:auto}
+
+  /* AI 接入 */
+  .ai .bd{padding:12px 14px 14px;display:grid;grid-template-columns:1fr;gap:8px;align-items:end}
+  .ai label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink-2)}
+  .ai input{border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;font-size:13px;background:var(--surface);width:100%}
+  .ai .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .bub .aim{display:inline-block;margin-left:6px;font-size:10.5px;padding:0 5px;border-radius:4px;background:var(--slate-soft);color:var(--slate);border:1px solid var(--slate-line);vertical-align:1px}
+  .bub .aim.fb{background:var(--amber-soft);color:var(--amber);border-color:var(--line-2)}
+
+  /* 灵动：星光迸发 / 豚豚小动作 / 心里话 / 打字中 */
+  .spark{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:90;background:var(--pink);animation:sparkfly .62s cubic-bezier(.1,.7,.3,1) forwards}
+  .spark.star{width:9px;height:9px;border-radius:0;background:var(--amber);clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+  @keyframes sparkfly{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}
+  .mascot svg{animation:bob 3.6s ease-in-out infinite;transform-origin:50% 88%}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-3px) rotate(-1.2deg)}}
+  .mascot.hop svg{animation:hop .55s cubic-bezier(.3,1.4,.4,1)}
+  @keyframes hop{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-10px) scale(1.04,.96)}70%{transform:translateY(1px) scale(.97,1.03)}100%{transform:translateY(0) scale(1)}}
+  .mascot .eyes{animation:blink 4.6s infinite;transform-origin:60px 56px}
+  @keyframes blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.08)}97.5%{transform:scaleY(1)}}
+  .bub .inner{display:block;font-style:normal;color:var(--ink-3);font-size:12px;margin-top:2px}
+  .bub.dudu .inner{color:inherit;opacity:.72}
+  .typing{display:inline-flex;gap:4px;align-items:center;padding:2px 0}
+  .typing i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.4;animation:tdot 1s infinite}
+  .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+  @keyframes tdot{0%,100%{opacity:.25;transform:translateY(0)}45%{opacity:1;transform:translateY(-3px)}}
+  .turn.play{animation:turnin .4s cubic-bezier(.2,.9,.3,1.1)}
+  @keyframes turnin{from{opacity:0;transform:translateX(-10px)}}
+
+  /* 聊天里的商量现场：两只豚豚当面聊，聊完日记自动生成 */
+  .negblock{align-self:stretch;border:1px dashed var(--pink-line);border-radius:12px;background:var(--surface);padding:8px 11px;animation:pop .3s cubic-bezier(.2,.9,.3,1.15)}
+  .negblock .nbhead{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap}
+  .negblock .nbhead b{color:var(--pink-deep)}
+  .negblock .turn{grid-template-columns:56px 1fr;font-size:12.5px;padding:3px 0}
+  .negblock .nbfoot{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;align-items:center}
+  .negblock .nbfoot .dec{font-size:11.5px;padding:2px 8px;border-radius:8px;background:var(--green-soft);border:1px solid var(--green-line);color:var(--green-deep)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>豚豚性格和「豚豚日记」</h1>
+    <div class="lede" id="lede">加载中…</div>
+    <span class="badge" id="modeBadge"><i></i><span>本地规则</span></span>
+    <button class="btn" id="btnTheme" type="button" aria-label="切换明暗主题">夜间模式</button>
+    <button class="btn" id="btnTools" type="button" aria-haspopup="dialog" aria-expanded="false">更多功能</button>
+    <button class="btn primary" id="btnShare">生成分享图</button>
+  </header>
+
+  <div class="cols">
+    <!-- 我的豚豚 -->
+    <section class="card" aria-label="我的豚豚">
+      <h2>我的豚豚 <span class="tag" id="meTag"></span></h2>
+      <div class="mestage">
+        <div class="mascot" id="mascot" aria-label="豚豚示意形象（本单自绘）"></div>
+        <div class="minfo">
+          <div class="nm" id="meName">团子</div>
+          <div class="sub" id="meSub"></div>
+          <div class="seg" id="seg" role="tablist" aria-label="选择性格">
+            <button data-p="lively">活泼</button><button data-p="steady">稳重</button><button data-p="concise">简洁</button>
+          </div>
+        </div>
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="pendhint" id="pendHint" hidden></div>
+      <div class="chips" id="chips"></div>
+      <div class="pacerow"><label for="paceSel">聊天节奏</label><select id="paceSel" aria-label="调整聊天与商量播放节奏"><option value="fast">轻快</option><option value="normal" selected>适中</option><option value="slow">慢慢聊</option></select><span id="paceHint"></span></div>
+      <div class="sayrow">
+        <input type="text" id="sayIn" maxlength="100" placeholder="跟它说一句，看它用自己的性格回你…" aria-label="对豚豚说一句话" />
+        <button class="btn sm primary" id="btnSay" type="button">说一句</button>
+      </div>
+    </section>
+
+    <!-- 日记本 -->
+    <section class="card notebook" aria-label="豚豚日记">
+      <h2>豚豚日记 <span class="tag" id="diaryTag"></span></h2>
+      <div class="tabs" id="tabs" role="tablist" aria-label="3 份日记样例"></div>
+      <div class="viewnote" id="viewNote"><span id="viewNoteTx">正在回看历史日记（只读）</span><button class="btn sm" id="btnBackNow" type="button">回到当前</button></div>
+      <div class="page" id="page">
+        <svg class="snout" viewBox="0 0 64 56" aria-hidden="true">
+          <ellipse cx="32" cy="28" rx="28" ry="22" fill="#fbe3ea" stroke="#e86a92" stroke-width="2"/>
+          <ellipse cx="22" cy="28" rx="4.2" ry="6.5" fill="#b83c66" transform="rotate(-12 22 28)"/>
+          <ellipse cx="42" cy="28" rx="4.2" ry="6.5" fill="#b83c66" transform="rotate(12 42 28)"/>
+        </svg>
+        <div class="date" id="dDate"></div>
+        <h3 id="dTitle"></h3>
+        <div class="by" id="dBy"></div>
+        <div class="body" id="dBody"></div>
+      </div>
+      <div class="sec"><h4>两只豚豚的商量过程</h4><div id="dTurns"></div></div>
+      <div class="sec"><h4>说定的事</h4><div class="dec" id="dDec"></div></div>
+      <div class="sec"><h4>性格一致吗 · 逐句自检</h4><div class="evid" id="dEvid"></div></div>
+    </section>
+  </div>
+
+  <footer>
+    本页为 SAIG 比赛演示：豚豚形象为本单自绘的示意形象（内联 SVG），名字与情节均为虚构。<br/>
+    <span class="claim">豚豚形象仅用于本次比赛演示，不作商用</span><br/>
+    性格模板确定性生成（种子 <span id="seedTxt" style="font-family:var(--mono)"></span>），同一句话同一性格回复一致，可复现。
+  </footer>
+</div>
+
+<!-- 侧边栏：自由商量 / AI 接入 / 档案架 / 版本记录 -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="更多功能侧边栏">
+  <div class="dhead">
+    <b>更多功能</b>
+    <nav class="dnav" id="dnav" aria-label="侧边栏导航">
+      <button data-go="secCustom" type="button">自由商量</button>
+      <button data-go="secAI" type="button">AI 接入</button>
+      <button data-go="secShelf" type="button">档案架</button>
+      <button data-go="secVer" type="button">版本记录</button>
+    </nav>
+    <button class="btn sm" id="btnDrawerClose" type="button" aria-label="关闭侧边栏">收起</button>
+  </div>
+  <div class="dbody" id="dbody">
+    <!-- 自由商量 -->
+    <section class="card custom" id="secCustom" aria-label="两只豚豚自由商量">
+      <h2>两只豚豚自由商量 <span class="tag">写一句要办的事，现场生成一轮对话与日记</span></h2>
+      <div class="bd">
+        <label class="wide">要办的事<input type="text" id="cText" maxlength="80" placeholder="如：帮我把打印好的实验报告送到教学楼" /></label>
+        <label>我的豚豚性格<select id="cMe"><option value="lively">活泼</option><option value="steady">稳重</option><option value="concise">简洁</option></select></label>
+        <label>对方豚豚性格<select id="cPeer"><option value="steady">稳重</option><option value="lively">活泼</option><option value="concise">简洁</option></select></label>
+        <label>什么时候<input type="text" id="cSlot" maxlength="20" placeholder="如：明天下午三点前" /></label>
+        <label>送到哪 / 在哪见<input type="text" id="cPlace" maxlength="30" placeholder="如：松风2栋楼下" /></label>
+        <label class="wide">要带什么<input type="text" id="cItem" maxlength="40" placeholder="如：打印好的报告一份" /></label>
+        <div class="acts">
+          <button class="btn primary" id="btnGo" type="button">让两只豚豚商量</button>
+          <span class="muted">生成后主画面日记本会换成这一份，并自动存入档案架；点「生成分享图」可存成图片。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI 接入（可选） -->
+    <section class="card ai" id="secAI" aria-label="AI 接入设置">
+      <h2>AI 接入（可选） <span class="tag" id="aiTag">未配置 · 本地模板模式</span></h2>
+      <div class="bd">
+        <label>API 地址（OpenAI 兼容，到 /v1 为止）<input type="text" id="aiBase" maxlength="200" placeholder="网关地址，到 /v1 为止（以 https 开头）" autocomplete="off" /></label>
+        <label>API Key（只存服务端内存）<input type="password" id="aiKey" maxlength="200" placeholder="填一次即可，页面不回显" autocomplete="new-password" /></label>
+        <label>模型名<input type="text" id="aiModel" maxlength="60" placeholder="qwen3.8-max" autocomplete="off" /></label>
+        <div class="acts">
+          <button class="btn primary" id="aiSave" type="button">保存并启用</button>
+          <button class="btn" id="aiTest" type="button">测试连通</button>
+          <button class="btn ghost" id="aiClear" type="button">清除 Key</button>
+        </div>
+        <span class="muted">配好后：聊天与「自由商量」的每句台词都按各自性格由模型生成，仍过逐句自检，不达标自动回退模板；Key 不落盘、不进数据备份、刷新页面不回显。</span>
+      </div>
+    </section>
+
+    <!-- 日记档案架 -->
+    <section class="card shelf" id="secShelf" aria-label="日记档案架">
+      <h2>日记档案架 <span class="tag" id="histTag">每次商量自动存一篇</span></h2>
+      <div class="bd">
+        <div class="hlist" id="hlist"></div>
+        <div class="toolsrow">
+          <a class="btn sm" id="btnDb" href="/api/db/download">下载数据备份（JSON）</a>
+          <span class="muted">备份只含本页虚构数据，供主人自己留存。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 代码版本记录 -->
+    <section class="card shelf" id="secVer" aria-label="代码版本记录">
+      <h2>代码版本记录 <span class="tag" id="verTag">本地 git</span></h2>
+      <div class="bd">
+        <div class="vlist" id="vlist"></div>
+        <div class="toolsrow"><span class="muted">改动都有提交记录可回溯；数据文件不进版本库，用档案架里的备份按钮留存。</span></div>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- 分享图预览 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="分享图预览">
+  <div class="box">
+    <canvas id="cv" width="720" height="1040"></canvas>
+    <div class="acts">
+      <span class="muted" style="margin-right:auto">分享图仅用于本次演示，不作商用</span>
+      <button class="btn sm" id="btnClose" type="button">关闭</button>
+      <button class="btn sm primary" id="btnSave" type="button">保存为图片</button>
+    </div>
+  </div>
+</div>
+<!-- 商量现场：另一个对话页面（两只豚豚在这里聊，主聊天里只留一张记录卡） -->
+<div class="negpage" id="negPage" role="dialog" aria-modal="true" aria-label="商量现场对话页">
+  <div class="npbox">
+    <div class="nphead"><div class="npt"><b>商量现场</b><small id="npSub"></small></div><button class="btn sm" id="npClose" type="button">收起</button></div>
+    <div class="npchat" id="npChat"></div>
+    <div class="npfoot" id="npFoot"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = null, busy = false, _tt = null;
+const PAL = {
+  light: { lively:'#b83c66', steady:'#155245', concise:'#3f5a78', livelyBg:'#fbe3ea', steadyBg:'#dcefe9', conciseBg:'#e3ebf4',
+    cream:'#f7edf2', paper:'#fffcfd', ink:'#2a2028', ink2:'#5a4a54', ink3:'#6b5a65', rule:'#f0e7d6', snout:'#f7a8bf', eye:'#2a2420' },
+  dark: { lively:'#f095b3', steady:'#82c9b3', concise:'#a9c2df', livelyBg:'#462b36', steadyBg:'#24382f', conciseBg:'#2a3441',
+    cream:'#221a20', paper:'#2c2229', ink:'#f4ecef', ink2:'#cfc0c8', ink3:'#b3a3ac', rule:'#3b2f37', snout:'#d98aa4', eye:'#f4ecef' },
+};
+const theme = () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+const pal = () => PAL[theme()];
+const PCOL = new Proxy({}, { get: (_, k) => pal()[k] });
+const PBG = new Proxy({}, { get: (_, k) => pal()[k + 'Bg'] || pal().livelyBg });
+const PID = { lively: 'lively', steady: 'steady', concise: 'concise' };
+const PNAME = { lively: '活泼', steady: '稳重', concise: '简洁' };
+
+async function api(method, url, body) {
+  const res = await fetch(url, { method, headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error || ('请求失败 ' + res.status));
+  return d;
+}
+function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(_tt); _tt = setTimeout(() => { t.className = 'toast'; }, 3000); }
+async function act(fn) { if (busy) return; busy = true; try { await fn(); } catch (e) { toast(e.message || String(e), true); } finally { busy = false; } }
+async function withBtn(btn, fn) {
+  btn.classList.add('loading'); btn.setAttribute('aria-busy', 'true');
+  try { await fn(); } finally { btn.classList.remove('loading'); btn.removeAttribute('aria-busy'); }
+}
+
+/* ---------- 灵动小动作 ---------- */
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(x, y) {
+  if (reduceMotion()) return;
+  const cols = [pal().lively, pal().steady, pal().concise];
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement('i');
+    s.className = 'spark' + (i % 3 === 0 ? ' star' : '');
+    const a = (Math.PI * 2 * i) / 10 + Math.random() * .5, d = 26 + Math.random() * 30;
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    s.style.setProperty('--dx', Math.cos(a) * d + 'px');
+    s.style.setProperty('--dy', Math.sin(a) * d - 12 + 'px');
+    s.style.background = i % 3 === 0 ? '' : cols[i % 3];
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 700);
+  }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.btn, .seg button, .chips button, .tabs button, .dnav button');
+  if (b) burst(e.clientX || b.getBoundingClientRect().left + 12, e.clientY || b.getBoundingClientRect().top + 10);
+});
+function hopMascot() {
+  const m = $('#mascot'); if (!m || reduceMotion()) return;
+  m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop');
+}
+// 台词拆成「说出口的话」+「心里话」（括号里那句）
+const spoken = (t) => String(t || '').replace(/（[^）]*）/g, '').trim();
+const innerOf = (t) => { const m = String(t || '').match(/（([^）]*)）/); return m ? m[1] : ''; };
+const sayHTML = (t) => { const inner = innerOf(t); return esc(spoken(t)) + (inner ? `<em class="inner">（心里话：${esc(inner)}）</em>` : ''); };
+
+/* ---------- 侧边栏 ---------- */
+let lastFocus = null;
+function openDrawer(secId) {
+  lastFocus = document.activeElement;
+  $('#drawer').classList.add('open'); $('#scrim').classList.add('show');
+  $('#btnTools').setAttribute('aria-expanded', 'true');
+  $$('#dnav button').forEach((b) => b.classList.toggle('on', b.dataset.go === (secId || 'secCustom')));
+  const sec = $('#' + (secId || 'secCustom'));
+  requestAnimationFrame(() => sec.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  $('#btnDrawerClose').focus();
+}
+function closeDrawer() {
+  $('#drawer').classList.remove('open'); $('#scrim').classList.remove('show');
+  $('#btnTools').setAttribute('aria-expanded', 'false');
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+$('#btnTools').onclick = () => $('#drawer').classList.contains('open') ? closeDrawer() : openDrawer();
+$('#btnDrawerClose').onclick = closeDrawer;
+$('#scrim').onclick = closeDrawer;
+$('#dnav').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-go]'); if (!b) return;
+  $$('#dnav button').forEach((x) => x.classList.toggle('on', x === b));
+  $('#' + b.dataset.go).scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if ($('#modal').classList.contains('show')) $('#modal').classList.remove('show');
+  else if ($('#negPage').classList.contains('show')) closeNegPage();
+  else if ($('#drawer').classList.contains('open')) closeDrawer();
+});
+
+function mascotSVG(personality, name) {
+  const P = pal();
+  const col = P[personality] || P.lively;
+  const bg = P[personality + 'Bg'] || P.livelyBg;
+  const eye = personality === 'lively' ? 'circle' : (personality === 'steady' ? 'oval' : 'dot');
+  const mouth = personality === 'lively'
+    ? `<path d="M50 74 Q60 84 70 74" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`
+    : (personality === 'steady' ? `<path d="M50 76 L70 76" stroke="${col}" stroke-width="3" stroke-linecap="round"/>` : `<circle cx="60" cy="77" r="2.6" fill="${col}"/>`);
+  const eyes = eye === 'circle'
+    ? `<g class="eyes"><circle cx="46" cy="56" r="4.4" fill="${P.eye}"/><circle cx="74" cy="56" r="4.4" fill="${P.eye}"/><circle cx="47.6" cy="54.4" r="1.4" fill="${bg}"/><circle cx="75.6" cy="54.4" r="1.4" fill="${bg}"/></g>`
+    : (eye === 'oval' ? `<g class="eyes"><ellipse cx="46" cy="56" rx="3.8" ry="5.2" fill="${P.eye}"/><ellipse cx="74" cy="56" rx="3.8" ry="5.2" fill="${P.eye}"/></g>` : `<g class="eyes"><rect x="43" y="53" width="6" height="3" rx="1.5" fill="${P.eye}"/><rect x="71" y="53" width="6" height="3" rx="1.5" fill="${P.eye}"/></g>`);
+  return `<svg viewBox="0 0 120 112" role="img" aria-label="豚豚示意形象 ${esc(name || '')}">
+    <circle cx="60" cy="60" r="50" fill="${bg}"/>
+    <path d="M26 38 Q22 14 46 26 Z" fill="${col}" opacity=".85"/>
+    <path d="M94 38 Q98 14 74 26 Z" fill="${col}" opacity=".85"/>
+    <ellipse cx="60" cy="62" rx="40" ry="36" fill="${col}"/>
+    <ellipse cx="60" cy="68" rx="27" ry="23" fill="${bg}"/>
+    ${eyes}
+    <ellipse cx="60" cy="70" rx="13" ry="9.5" fill="${P.snout}"/>
+    <ellipse cx="55" cy="70" rx="2.4" ry="3.6" fill="${col}"/><ellipse cx="65" cy="70" rx="2.4" ry="3.6" fill="${col}"/>
+    ${mouth}
+    <ellipse cx="36" cy="68" rx="6" ry="3.6" fill="${col}" opacity=".35"/>
+    <ellipse cx="84" cy="68" rx="6" ry="3.6" fill="${col}" opacity=".35"/>
+  </svg>`;
+}
+
+function renderMe() {
+  const me = S.me; const p = S.personas.find((x) => x.id === me.personality) || S.personas[0];
+  $('#meName').textContent = me.name;
+  $('#meSub').innerHTML = `性格：<b style="color:${PCOL[p.id]}">${esc(p.name)}</b> · ${esc(p.desc)}`;
+  $('#mascot').innerHTML = mascotSVG(p.id, me.name);
+  $$('#seg button').forEach((b) => b.classList.toggle('on', b.dataset.p === p.id));
+  $('#meTag').textContent = `${p.name} · 标记词 ${p.markers.length} 个`;
+}
+function negTurnsHTML(m, live) {
+  return (m.lines || []).map((l) => `<div class="turn${live ? ' play' : ''}"><div class="who who-p-${esc(l.personality)}">${esc(l.who)}<small>${esc(l.personalityName)}</small></div><div class="tx">${sayHTML(l.text)}</div></div>`).join('');
+}
+function negBlockHTML(m, live) {
+  if (live) return `<div class="negblock" id="negNow"><div class="nbhead"><b>${esc(S.me.name)}</b> 去找 <b>${esc(m.peerName || '阿墨')}</b> 商量了，去「商量现场」看它俩聊…</div></div>`;
+  return `<div class="negblock slim"><div class="nbhead">${esc(S.me.name)} 找 ${esc(m.peerName || '阿墨')} 商量好了${m.aiUsed ? `（${m.aiUsed} 句 AI）` : ''}，日记已写好</div>
+    <div class="nbfoot"><button class="btn sm" data-open-neg type="button">看商量现场</button>
+    <button class="btn sm primary" data-see-diary type="button">看日记</button>
+    <button class="btn sm" data-share-now type="button">生成分享图</button></div></div>`;
+}
+function renderChat() {
+  const p = S.me.personality;
+  $('#chat').innerHTML = (S.chat || []).map((m) => {
+    if (m.by === 'owner') return `<div class="bub owner"><span class="who">主人</span>${esc(m.text)}</div>`;
+    if (m.by === 'neg') return negBlockHTML(m, false);
+    const ok = m.tone && m.tone.ok;
+    const hits = (m.tone && m.tone.hits) ? m.tone.hits.slice(0, 2).join(' ') : '';
+    const aim = m.mode === 'online' ? '<span class="aim">AI</span>' : (m.mode === 'fallback' ? '<span class="aim fb">模板兜底</span>' : '');
+    return `<div class="bub dudu p-${esc(m.personality)}"><span class="who">${esc(m.name)} · ${esc(m.personalityName)}</span>${sayHTML(m.text)}<span class="tone ${ok ? m.personality : 'bad'}">${ok ? '✓ ' + esc(hits) : '串味'}</span>${aim}</div>`;
+  }).join('') || `<div class="muted" style="padding:6px 2px">还没聊过。跟${esc(S.me.name)}说一句要办的事（比如「帮我带一份午饭」），它会自己去找另一只豚豚商量，日记自动写好。</div>`;
+  const box = $('#chat'); box.scrollTop = box.scrollHeight;
+}
+$('#chat').addEventListener('click', (e) => {
+  if (e.target.closest('[data-see-diary]')) $('.notebook').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+  if (e.target.closest('[data-share-now]')) share();
+  const on = e.target.closest('[data-open-neg]');
+  if (on) {
+    const cards = $$('#chat .negblock');
+    const idx = cards.indexOf(on.closest('.negblock'));
+    const negs = (S.chat || []).filter((m) => m.by === 'neg');
+    if (negs[idx]) openNegPage(negs[idx]);
+  }
+});
+/* ---------- 商量现场对话页 ---------- */
+function openNegPage(m) {
+  $('#npSub').textContent = `${S.me.name} × ${m.peerName || '阿墨'} · 商量好了，日记已写好`;
+  $('#npChat').innerHTML = negTurnsHTML(m, false);
+  $('#npFoot').innerHTML = `<button class="btn sm primary" data-see-diary type="button" style="margin-left:auto">看日记</button><button class="btn sm" data-share-now type="button">生成分享图</button>`;
+  $('#negPage').classList.add('show');
+  $('#npClose').focus();
+  const c = $('#npChat'); c.scrollTop = c.scrollHeight;
+}
+function closeNegPage() { $('#negPage').classList.remove('show'); }
+$('#npClose').onclick = closeNegPage;
+$('#negPage').addEventListener('click', (e) => {
+  if (e.target.id === 'negPage') closeNegPage();
+  if (e.target.closest('[data-see-diary]')) { closeNegPage(); $('.notebook').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); }
+  if (e.target.closest('[data-share-now]')) { closeNegPage(); share(); }
+});
+function renderTabs() {
+  $('#tabs').innerHTML = S.demos.map((d) => `<button data-id="${d.id}" class="${d.id === S.demoId && S.diaryIsSample ? 'on' : ''}">样例 ${d.id.slice(1)} · ${esc(d.title)}</button>`).join('')
+    + (S.diaryIsSample || S.viewingId ? '' : `<button class="on" data-id="custom">本次商量 · ${esc((S.diary && S.diary.title) || '')}</button>`);
+  const vn = $('#viewNote');
+  vn.classList.toggle('show', !!S.viewingId);
+  if (S.viewingId) $('#viewNoteTx').textContent = `正在回看历史日记「${(S.diary && S.diary.title) || ''}」（只读，不影响当前数据）`;
+}
+function renderHistory() {
+  const hs = S.history || [];
+  $('#histTag').textContent = `${hs.length} / ${S.historyCap} 篇 · 每次商量自动存档`;
+  $('#hlist').innerHTML = hs.length ? hs.map((h) => `<div class="hrow${h.id === S.viewingId ? ' on' : ''}">
+      <div class="t">${esc(h.title)}<small>${esc(h.savedAt.replace('T', ' ').slice(0, 16))} · ${esc(h.owner)}</small></div>
+      <span class="st${h.agreed ? '' : ' no'}">${h.agreed ? '已说定' : '没谈成'}</span>
+      <button class="btn sm" data-view="${esc(h.id)}" type="button">${h.id === S.viewingId ? '正在看' : '回看'}</button>
+      <button class="btn sm ghost" data-del="${esc(h.id)}" type="button" aria-label="删除这篇历史日记">删除</button>
+    </div>`).join('')
+    : '<div class="muted">还没有存档。打开侧边栏「自由商量」生成一篇，就会自动存进这里，可随时回看。</div>';
+}
+function renderVersions() {
+  const v = S.versions || { available: false, commits: [] };
+  $('#verTag').textContent = v.available ? `本地 git · ${v.commits.length} 次提交${v.dirty ? ' · 有未提交改动' : ''}` : '版本信息不可用';
+  $('#vlist').innerHTML = v.available && v.commits.length
+    ? v.commits.map((c) => `<div class="vrow"><code>${esc(c.hash)}</code><span class="vd">${esc(c.date)}</span><span>${esc(c.subject)}</span></div>`).join('')
+    : `<div class="muted">${esc(v.reason || '没有提交记录')}。代码改动仍按 git 提交管理，页面这里只做展示降级。</div>`;
+}
+function renderDiary() {
+  const d = S.diary; if (!d) return;
+  $('#diaryTag').textContent = (S.viewingId ? '历史回看' : (S.diaryIsSample ? '样例' : '本次生成')) + ' · ' + d.date;
+  $('#dDate').textContent = d.date;
+  $('#dTitle').textContent = d.title;
+  $('#dBy').innerHTML = `记录：<b>${esc(d.owner)}</b>（我的豚豚）· 对方：<b>${esc((d.lines[1] || {}).who || '')}</b> · 主人：${esc(d.meName || '主人')} · ${d.agreed ? '已说定' : '没谈成'}`;
+  $('#dBody').innerHTML = d.body.map((p) => `<p>${esc(p)}</p>`).join('');
+  $('#dTurns').innerHTML = d.lines.map((l, i) => `<div class="turn"><div class="who who-p-${esc(l.personality)}">${esc(l.who)}<small>${esc(l.personalityName)}</small></div><div class="tx"><span class="tm">${esc(l.at)}</span>${sayHTML(l.text)}</div></div>`).join('');
+  $('#dDec').innerHTML = d.decisions.length ? d.decisions.map((x) => `<span>${esc(x)}</span>`).join('') : '<span class="muted">这次没说定。</span>';
+  const ev = d.consistency || [];
+  $('#dEvid').innerHTML = ev.map((x) => `<div class="ev"><b style="color:${PCOL[x.personality || 'lively']}">${esc(x.who)}</b>
+    <span>${x.ok ? `<span class="ok">✓ 像${esc(x.personalityName)}</span>（命中 ${esc((x.hits || []).join(' '))}）` : `<span class="no">✗ 串味</span>`}</span></div>`).join('');
+}
+function renderAI() {
+  const c = S.llm || { enabled: false };
+  $('#aiTag').textContent = c.enabled ? `已启用 · ${c.model} · Key ${c.keyMask}` : '未配置 · 本地模板模式';
+  $('#modeBadge').lastElementChild.textContent = c.enabled ? 'AI 按性格生成' : '本地规则';
+  if (c.baseUrl && !$('#aiBase').value) $('#aiBase').value = c.baseUrl;
+  if (c.model && !$('#aiModel').value) $('#aiModel').value = c.model;
+  $('#aiKey').placeholder = c.enabled ? `已存 ${c.keyMask}（要换就重填）` : '填一次即可，页面不回显';
+}
+function renderAll() { if (!S) return; renderMe(); renderChat(); renderTabs(); renderDiary(); renderHistory(); renderVersions(); renderAI();
+  $('#lede').innerHTML = `跟 <b>${esc(S.me.name)}</b>（${esc(PNAME[S.me.personality])}）说一句要办的事，它会先问清细节，再去「商量现场」找另一只豚豚聊，日记自动写好`;
+  const ph = $('#pendHint');
+  if (S.pending) { ph.hidden = false; ph.innerHTML = `${esc(S.me.name)}在等你说个大概时间（比如「中午十二点」），也可以说「都行」让它自己安排`; }
+  else ph.hidden = true;
+  const chipList = S.pending ? ['中午十二点', '下午三点前', '都行，你安排'] : ['帮我带一份午饭', '帮我去取快递吧', '今天中午吃什么？', '你在干什么呀'];
+  $('#chips').innerHTML = chipList.map((t) => `<button data-say="${esc(t)}">${esc(t)}</button>`).join('');
+  $('#seedTxt').textContent = S.seed;
+}
+
+async function refresh(msg) { S = await api('GET', '/api/state'); renderAll(); if (msg) toast(msg); }
+
+/* ---------- 事件 ---------- */
+function syncThemeBtn() { $('#btnTheme').textContent = theme() === 'dark' ? '日间模式' : '夜间模式'; }
+$('#btnTheme').onclick = () => {
+  const next = theme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('tuntu-theme', next); } catch (e) { /* 隐私模式存不了也照常切 */ }
+  syncThemeBtn(); renderAll();
+  if ($('#modal').classList.contains('show')) drawShare();
+  toast(next === 'dark' ? '已切到夜间模式，刷新也会记住' : '已切到日间模式');
+};
+$('#hlist').addEventListener('click', (e) => {
+  const v = e.target.closest('button[data-view]');
+  if (v) return act(async () => { await api('POST', '/api/diary/view', { id: v.dataset.view }); await refresh('已打开这篇历史日记（只读回看）'); closeDrawer(); });
+  const d = e.target.closest('button[data-del]');
+  if (d) return act(async () => { await api('POST', '/api/diary/delete', { id: d.dataset.del }); await refresh('已删除这一篇历史日记'); });
+});
+$('#btnBackNow').onclick = () => act(async () => { await api('POST', '/api/diary/view', { id: '' }); await refresh('已回到当前日记'); });
+$('#aiSave').onclick = () => act(() => withBtn($('#aiSave'), async () => {
+  const baseUrl = $('#aiBase').value.trim(), apiKey = $('#aiKey').value.trim(), model = $('#aiModel').value.trim();
+  if (!apiKey && !(S.llm && S.llm.enabled)) throw new Error('先填 API Key 再保存。');
+  const r = await api('POST', '/api/llm/config', { baseUrl, apiKey, model });
+  $('#aiKey').value = '';
+  S = await api('GET', '/api/state'); renderAll();
+  toast(r.llm.enabled ? `AI 已启用（${r.llm.model}）：聊天和商量都会按性格生成` : '已保存设置');
+}));
+$('#aiTest').onclick = () => act(() => withBtn($('#aiTest'), async () => {
+  toast('正在测试连通…');
+  const r = await api('POST', '/api/llm/test', {});
+  const t = r.result;
+  if (t.mode === 'online') toast(`连通成功（${t.ms}ms）：模型回了「${t.sample}」`);
+  else toast(`没连通（${t.mode}${t.status && t.status !== 200 ? ' · HTTP ' + t.status : ''}），已自动用本地模板，不影响演示`, true);
+}));
+$('#aiClear').onclick = () => act(() => withBtn($('#aiClear'), async () => {
+  await api('POST', '/api/llm/clear', {});
+  $('#aiKey').value = '';
+  S = await api('GET', '/api/state'); renderAll();
+  toast('已清除 Key，回到本地模板模式');
+}));
+$('#seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-p]'); if (!b) return;
+  act(async () => { await api('POST', '/api/me', { name: S.me.name, personality: b.dataset.p }); await refresh(`已切换为「${PNAME[b.dataset.p]}」—— 下面说的话会变个语气，但性格前后一致`); });
+});
+$('#btnSay').onclick = () => act(() => withBtn($('#btnSay'), async () => {
+  const text = $('#sayIn').value.trim(); if (!text) throw new Error('先说一句话。');
+  $('#sayIn').value = '';
+  const box = $('#chat');
+  box.insertAdjacentHTML('beforeend', `<div class="bub owner"><span class="who">主人</span>${esc(text)}</div><div class="bub dudu p-${esc(S.me.personality)}" id="typingBub"><span class="who">${esc(S.me.name)} 正在想…</span><span class="typing"><i></i><i></i><i></i></span></div>`);
+  box.scrollTop = box.scrollHeight;
+  try {
+    const t0 = Date.now();
+    const cr = await api('POST', '/api/chat', { text });
+    const wait = pace().think - (Date.now() - t0);
+    if (wait > 0 && !reduceMotion()) await new Promise((r) => setTimeout(r, wait));
+    S = await api('GET', '/api/state'); renderAll(); hopMascot();
+    if (cr.goNegotiate) await chatNegotiate(cr.task, { slot: cr.slot || '', peerPersonality: cr.peerPersonality });
+  } catch (e) { $('#typingBub')?.remove(); throw e; }
+}));
+
+/* ---------- 聊天 → 商量 → 日记：一条线 ---------- */
+const PACE = { fast: { think: 420, turn: 300 }, normal: { think: 1100, turn: 900 }, slow: { think: 2000, turn: 1800 } };
+function pace() { try { const v = localStorage.getItem('tuntu-pace'); if (PACE[v]) return PACE[v]; } catch (e) { /* 存不了用默认 */ } return PACE.normal; }
+(function initPace() {
+  const sel = $('#paceSel');
+  try { const v = localStorage.getItem('tuntu-pace'); if (PACE[v]) sel.value = v; } catch (e) { /* 忽略 */ }
+  const hint = () => { $('#paceHint').textContent = `每句商量隔 ${(pace().turn / 1000).toFixed(1)} 秒`; };
+  sel.onchange = () => { try { localStorage.setItem('tuntu-pace', sel.value); } catch (e) { /* 忽略 */ } hint(); toast(`聊天节奏已调成「${sel.selectedOptions[0].textContent}」`); };
+  hint();
+})();
+const isTask = (t) => /帮|替|带|取|送|借|还|买|拿|寄|贴|搬|打印|交给/.test(t) && t.length >= 4;
+function peerPick() {
+  const mine = S.me.personality;
+  const other = ['lively', 'steady', 'concise'].filter((x) => x !== mine);
+  return other[Math.floor(Math.random() * other.length)];
+}
+async function chatNegotiate(text, opts = {}) {
+  const box = $('#chat');
+  const peerP = opts.peerPersonality || peerPick();
+  const payload = { text, mePersonality: S.me.personality, peerPersonality: peerP, meName: S.me.name, peerName: '阿墨', slot: opts.slot || '', fromChat: true };
+  const pre = await api('POST', '/api/negotiate/preview', payload);
+  const done = api('POST', '/api/negotiate', payload);
+  box.insertAdjacentHTML('beforeend', negBlockHTML({ peerName: '阿墨', peerPersonality: peerP, lines: [] }, true));
+  box.scrollTop = box.scrollHeight;
+  // 商量在另一个对话页面里逐句上演
+  $('#npSub').textContent = `${S.me.name} × 阿墨 · 正在商量「${text.slice(0, 16)}」`;
+  $('#npChat').innerHTML = '';
+  $('#npFoot').innerHTML = '<span class="muted" style="font-size:12px">两只豚豚聊完，日记会自动写好…</span>';
+  $('#negPage').classList.add('show');
+  const nc = $('#npChat');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (const l of pre.diary.lines) {
+    nc.insertAdjacentHTML('beforeend', `<div class="turn play"><div class="who who-p-${esc(l.personality)}">${esc(l.who)}<small>${esc(l.personalityName)}</small></div><div class="tx">${sayHTML(l.text)}</div></div>`);
+    nc.scrollTop = nc.scrollHeight;
+    if (!reduceMotion()) await sleep(pace().turn);
+  }
+  const r = await done;
+  S = await api('GET', '/api/state'); renderAll();
+  const negs = (S.chat || []).filter((m) => m.by === 'neg');
+  if (negs.length) openNegPage(negs[negs.length - 1]);
+  hopMascot();
+}
+$('#sayIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btnSay').click(); });
+$('#chips').addEventListener('click', (e) => { const b = e.target.closest('button[data-say]'); if (b) { $('#sayIn').value = b.dataset.say; $('#btnSay').click(); } });
+$('#tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-id]'); if (!b || b.dataset.id === 'custom') return;
+  act(async () => { await api('POST', '/api/demo', { id: b.dataset.id }); await refresh(); });
+});
+$('#btnGo').onclick = () => act(() => withBtn($('#btnGo'), async () => {
+  const text = $('#cText').value.trim(); if (text.length < 2) throw new Error('先写一句要办的事（2~80 字）。');
+  const payload = {
+    text, mePersonality: $('#cMe').value, peerPersonality: $('#cPeer').value,
+    meName: S.me.name, peerName: '阿墨', slot: $('#cSlot').value, place: $('#cPlace').value, item: $('#cItem').value,
+  };
+  const aiOn = S.llm && S.llm.enabled;
+  // 先拿本地版立刻开演，AI 版回来再换台词，不用干等
+  const pre = await api('POST', '/api/negotiate/preview', payload);
+  closeDrawer();
+  const turnsBox = $('#dTurns');
+  turnsBox.innerHTML = '';
+  $('#dTitle').textContent = pre.diary.title;
+  $('#diaryTag').textContent = aiOn ? '商量中 · AI 润色台词稍后到' : '本次生成';
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const play = async () => {
+    for (const l of pre.diary.lines) {
+      turnsBox.insertAdjacentHTML('beforeend', `<div class="turn play"><div class="who who-p-${esc(l.personality)}">${esc(l.who)}<small>${esc(l.personalityName)}</small></div><div class="tx"><span class="tm">${esc(l.at)}</span>${sayHTML(l.text)}</div></div>`);
+      if (!reduceMotion()) await sleep(Math.round(pace().turn * 0.9));
+    }
+  };
+  if (aiOn) toast('两只豚豚先聊起来了，AI 版台词几秒后替换…');
+  const done = api('POST', '/api/negotiate', payload);
+  await play();
+  const r = await done;
+  const ai = r.aiUsed ? `（其中 ${r.aiUsed} 句由 AI 按性格生成）` : '';
+  await refresh('两只豚豚商量完了' + ai + '，日记已更新并存入档案架 — 点「生成分享图」可存成图片');
+}));
+
+/* ---------- 分享图（canvas 手绘，一次一张） ---------- */
+function wrap(ctx, text, x, y, maxW, lh, maxLines) {
+  const chars = [...String(text || '')]; let line = '', n = 0, yy = y;
+  for (const ch of chars) {
+    if (ctx.measureText(line + ch).width > maxW && line) {
+      ctx.fillText(line, x, yy); line = ch; n++; yy += lh;
+      if (maxLines && n >= maxLines) { return yy; }
+    } else line += ch;
+  }
+  if (line) { ctx.fillText(line, x, yy); }
+  return yy + lh;
+}
+function drawShare() {
+  const d = S.diary; const cv = $('#cv'); const ctx = cv.getContext('2d');
+  const P = pal(); const dark = theme() === 'dark';
+  const W = cv.width, H = cv.height; const meP = S.me.personality; const col = P[meP] || P.lively;
+  const bandInk = dark ? '#2a1e26' : '#ffffff';
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = P.cream; ctx.fillRect(0, 0, W, H);
+  // 顶部性格色带
+  ctx.fillStyle = col; ctx.fillRect(0, 0, W, 150);
+  ctx.fillStyle = bandInk; ctx.font = '600 22px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('豚豚日记', 44, 64);
+  ctx.font = '400 15px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.globalAlpha = .92;
+  ctx.fillText(`${d.date} · 记录：${d.owner}（我的豚豚）`, 44, 98);
+  ctx.fillText(`主人：${d.meName || '主人'} · ${d.agreed ? '已说定' : '没谈成'}`, 44, 124);
+  ctx.globalAlpha = 1;
+  // 右侧小豚豚
+  ctx.save(); ctx.translate(W - 150, 26); ctx.scale(1.05, 1.05);
+  ctx.fillStyle = P.paper; ctx.beginPath(); ctx.arc(56, 46, 46, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(56, 50, 34, 30, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = P[meP + 'Bg'] || P.livelyBg; ctx.beginPath(); ctx.ellipse(56, 56, 23, 20, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = P.eye; ctx.beginPath(); ctx.arc(43, 46, 4, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(69, 46, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = P.snout; ctx.beginPath(); ctx.ellipse(56, 58, 11, 8, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(51, 58, 2, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(61, 58, 2, 3, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // 标题
+  ctx.fillStyle = P.ink; ctx.font = '700 34px "Kaiti SC","STKaiti","KaiTi",serif';
+  ctx.fillText(d.title, 44, 212);
+  // 横线纸
+  ctx.strokeStyle = P.rule; ctx.lineWidth = 1;
+  for (let y = 250; y < H - 120; y += 40) { ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W - 40, y); ctx.stroke(); }
+  // 正文
+  ctx.fillStyle = P.ink; ctx.font = '400 21px "Kaiti SC","STKaiti","KaiTi",serif';
+  let y = 256;
+  for (const p of d.body) y = wrap(ctx, p, 44, y, W - 88, 40, 5) + 6;
+  // 商量过程（节选）
+  y += 8; ctx.fillStyle = P.ink2; ctx.font = '600 15px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('两只豚豚的商量过程（节选）', 44, y); y += 26;
+  for (const l of d.lines.slice(0, 4)) {
+    const c = P[l.personality] || P.lively;
+    ctx.fillStyle = c; ctx.font = '600 15px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(l.who, 44, y);
+    ctx.fillStyle = P.ink; ctx.font = '400 17px "PingFang SC","Microsoft YaHei",sans-serif';
+    wrap(ctx, l.text, 132, y, W - 176, 26, 1); y += 30;
+  }
+  // 说定的事
+  y += 6; ctx.fillStyle = P.ink2; ctx.font = '600 15px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('说定的事', 44, y); y += 26;
+  ctx.font = '400 17px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.fillStyle = P.ink;
+  for (const x of d.decisions) { y = wrap(ctx, '· ' + x, 48, y, W - 96, 26, 1); }
+  // 页脚声明
+  ctx.fillStyle = P.ink3; ctx.font = '400 13px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('豚豚形象仅用于本次比赛演示，不作商用', 44, H - 54);
+  ctx.globalAlpha = .18; ctx.fillStyle = col;
+  ctx.beginPath(); ctx.arc(W - 90, H - 70, 46, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+const share = () => act(async () => {
+  drawShare();
+  $('#modal').classList.add('show');
+});
+$('#btnShare').onclick = share;
+$('#btnClose').onclick = () => $('#modal').classList.remove('show');
+$('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('#modal').classList.remove('show'); });
+$('#btnSave').onclick = () => {
+  const a = document.createElement('a');
+  a.download = '豚豚日记-' + (S.diary.title || '分享图') + '.png';
+  a.href = $('#cv').toDataURL('image/png');
+  a.click();
+  toast('已保存到本机（图片底部带「不作商用」声明）');
+};
+
+(async function init() {
+  syncThemeBtn();
+  try { S = await api('GET', '/api/state'); renderAll(); } catch (e) { toast('连不上服务：' + e.message, true); }
+})();
+</script>
+</body>
+</html>
